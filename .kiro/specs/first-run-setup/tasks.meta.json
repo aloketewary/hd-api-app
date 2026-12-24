@@ -87,6 +87,11 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620343
+      },
+      {
+        "executionId": "0f0cb42d-b2ce-4b24-a9d6-6eef2c9351f2",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142783101
       }
     ],
     "2.2 Create `supabase/migrations/<timestamp>_first_run_setup.sql`. Its first statement drops `users.password`, because that `not null` column blocks every insert. Then add the `app_settings` table, its singleton row, RLS enabled, and an `authenticated` select policy. Store only the Setup Code hash.": [
@@ -128,6 +133,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620428
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143523324
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143583274
       }
     ],
     "2.5 Add `complete_setup()`. Lock the singleton row with `for update`. Raise when setup is complete, when the caller has no session, or when no Pending Setup matches the session email. Otherwise insert into `users` with `id = auth.uid()::text`, insert into `user_roles` with `user_id = auth.uid()::text` and the `roles.id` found by `name = 'ROLE_ADMIN'`, set `setup_completed`, and clear the Pending Setup, all in one transaction.": [
@@ -197,6 +212,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620627
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143527461
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143583631
       }
     ],
     "3.5 Create `StatusErrorComponent` in `src/app/shared/component/`, with a message and a retry button.": [
@@ -319,6 +344,20 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141621138
+      }
+    ],
+    "1.4 Checkpoint: the build and tests pass, and the dev server serves the app and its login page. The Supabase project is fresh with no users, so login and the dashboard are checked after setup in 5.5.": [
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143512828
+      }
+    ],
+    "1. Move the UI to the repository root and remove the API": [
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143512878
       }
     ]
   }

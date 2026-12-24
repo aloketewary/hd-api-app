@@ -8,14 +8,14 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
 
 ## Tasks
 
-- [ ] 1. Move the UI to the repository root and remove the API
+- [x] 1. Move the UI to the repository root and remove the API
   - [x] 1.1 Delete the root Spring/Kotlin API files: `src/main/kotlin` (and the root `src/` tree), `pom.xml`, `mvnw`, `mvnw.cmd`, `gradle/`, `gradlew`, `gradlew.bat`, `lib/`, `resources/`, `target/`, `HELP.md`, and `test/`. Keep `.agents/`, `.idea/`, `e2e/`, and `server.js`.
     - _Requirements: 8.1_
   - [x] 1.2 Move the contents of `ui/` to the repository root. Delete the generated folders `ui/dist`, `ui/.angular`, and `ui/node_modules`. Merge `ui/.gitignore` into the root `.gitignore`.
     - _Requirements: 8.1_
   - [x] 1.3 Update `angular.json` and any `tsconfig` paths that assumed `ui/`. Run `yarn install`, then `ng build` and `ng test`, to confirm the baseline.
     - _Requirements: 8.1_
-  - [~] 1.4 Checkpoint: the build and tests pass, and the existing login and dashboard load against the current Supabase project.
+  - [x] 1.4 Checkpoint: the build and tests pass, and the dev server serves the app and its login page. The Supabase project is fresh with no users, so login and the dashboard are checked after setup in 5.5.
     - _Requirements: 8.1_
 
 - [ ] 2. Build the Supabase setup objects
@@ -25,7 +25,7 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
     - _Requirements: 7.2, 5.1, 6.1, 3.1_
   - [x] 2.3 Add `generate_setup_code()` and `get_setup_status()` as `security definer` functions with `set search_path = ''`. Revoke execute on `generate_setup_code` from `public`, `anon`, and `authenticated`. Grant `get_setup_status` to `anon` and `authenticated`. `get_setup_status` returns only the boolean.
     - _Requirements: 3.5, 6.2_
-  - [~] 2.4 Add `begin_setup(p_setup_code, p_company_name, p_admin_fullname, p_admin_email)`. Raise when setup is complete or when the code hash does not match. Validate input lengths and the email format. Store the company name and the Pending Setup.
+  - [x] 2.4 Add `begin_setup(p_setup_code, p_company_name, p_admin_fullname, p_admin_email)`. Raise when setup is complete or when the code hash does not match. Validate input lengths and the email format. Store the company name and the Pending Setup.
     - _Requirements: 3.2, 3.4_
   - [~] 2.5 Add `complete_setup()`. Lock the singleton row with `for update`. Raise when setup is complete, when the caller has no session, or when no Pending Setup matches the session email. Otherwise insert into `users` with `id = auth.uid()::text`, insert into `user_roles` with `user_id = auth.uid()::text` and the `roles.id` found by `name = 'ROLE_ADMIN'`, set `setup_completed`, and clear the Pending Setup, all in one transaction.
     - _Requirements: 5.2, 5.3, 5.4, 5.5_
@@ -43,7 +43,7 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
     - _Requirements: 1.1, 3.2, 4.2, 4.8, 7.1_
   - [ ]* 3.3 Add unit tests for `SetupService` with a mocked `SupabaseService`. Check the RPC names, the arguments, the caching, and that a failed status read is not cached.
     - _Requirements: 1.4, 4.8_
-  - [~] 3.4 Create `SetupRequiredGuard` (redirects to `/setup` when the status is false, and to the status error route when the status cannot be read) and `SetupCompleteGuard` (redirects to `/auth/login` when the status is true) in `src/app/shared/guard/`.
+  - [x] 3.4 Create `SetupRequiredGuard` (redirects to `/setup` when the status is false, and to the status error route when the status cannot be read) and `SetupCompleteGuard` (redirects to `/auth/login` when the status is true) in `src/app/shared/guard/`.
     - _Requirements: 1.1, 1.3, 1.4_
   - [x] 3.5 Create `StatusErrorComponent` in `src/app/shared/component/`, with a message and a retry button.
     - _Requirements: 1.4_
