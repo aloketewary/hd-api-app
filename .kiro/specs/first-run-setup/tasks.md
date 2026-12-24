@@ -57,7 +57,7 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
     - _Requirements: 1.1_
   - [x] 4.2 Build a reactive form with required-field, email, minimum-8-character password, and password-mismatch validators. Show an inline error for each field, using the OpenNG (Optimus UI) form components.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
-  - [~] 4.3 On valid submit, first check that `APP_BASE_URL` is not empty, and show "App base URL is not configured" if it is. Then call `beginSetup()`, then `signUpAdmin()`. Show the confirm-email state. Map the wrong-code and already-complete errors to fixed messages. Do not call `signUpAdmin()` when `beginSetup()` fails.
+  - [x] 4.3 On valid submit, first check that `APP_BASE_URL` is not empty, and show "App base URL is not configured" if it is. Then call `beginSetup()`, then `signUpAdmin()`. Show the confirm-email state. Map the wrong-code and already-complete errors to fixed messages. Do not call `signUpAdmin()` when `beginSetup()` fails.
     - _Requirements: 2.2, 3.2, 3.3, 4.1, 4.8_
   - [~] 4.4 Handle the already-registered case by showing the sign-in form for that email. Also handle the link opened in a browser with no session: the sign-in form calls `signInAdmin()`, then `completeSetup()`.
     - _Requirements: 4.3, 4.4_

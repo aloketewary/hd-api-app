@@ -339,6 +339,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620815
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798144023577
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798144117046
       }
     ],
     "4.4 Handle the already-registered case by showing the sign-in form for that email. Also handle the link opened in a browser with no session: the sign-in form calls `signInAdmin()`, then `completeSetup()`.": [

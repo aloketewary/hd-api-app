@@ -7,6 +7,9 @@ import {
   ValidationErrors,
   Validators
 } from '@angular/forms';
+import { Router } from '@angular/router';
+import { environment } from 'src/environments/environment';
+import { SetupService } from '../../service/setup.service';
 
 export type SetupFieldName =
   | 'setupCode'
@@ -26,6 +29,11 @@ export function passwordsMatch(group: AbstractControl): ValidationErrors | null 
   return password === confirmPassword ? null : { mismatch: true };
 }
 
+function lowerCaseMessage(error: unknown): string {
+  const message = (error as { message?: unknown } | null)?.message;
+  return typeof message === 'string' ? message.toLowerCase() : '';
+}
+
 @Component({
   selector: 'app-setup-wizard',
   templateUrl: './setup-wizard.component.html',
@@ -36,9 +44,14 @@ export class SetupWizardComponent {
   state: 'form' | 'confirm-email' | 'sign-in' | 'finishing' | 'error' = 'form';
   errorMessage: string | null = null;
   submitted = false;
+  busy = false;
   setupForm: UntypedFormGroup;
 
-  constructor(private formBuilder: UntypedFormBuilder) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private setup: SetupService,
+    private router: Router
+  ) {
     this.setupForm = this.formBuilder.group({
       setupCode: new UntypedFormControl(
         '',
@@ -87,11 +100,52 @@ export class SetupWizardComponent {
     return null;
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
+    if (this.busy) {
+      return;
+    }
     this.submitted = true;
+    this.errorMessage = null;
     if (this.setupForm.invalid) {
       return;
     }
-    // Task 4.3 wires the submit path here.
+    if (!environment.APP_BASE_URL) {
+      this.errorMessage = 'App base URL is not configured.';
+      return;
+    }
+
+    this.busy = true;
+    try {
+      const { setupCode, companyName, adminFullName, adminEmail } = this.setupForm.value;
+      try {
+        await this.setup.beginSetup({ setupCode, companyName, adminFullName, adminEmail });
+      } catch (error) {
+        this.showBeginError(error);
+        return;
+      }
+
+      try {
+        const result = await this.setup.signUpAdmin(adminEmail, this.setupForm.value.password);
+        this.state = result.alreadyRegistered ? 'sign-in' : 'confirm-email';
+      } catch (error) {
+        console.error('Admin sign-up failed.', error);
+        this.errorMessage = 'Account could not be created. Check your details and try again.';
+      }
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private showBeginError(error: unknown): void {
+    console.error('Begin setup failed.', error);
+    const message = lowerCaseMessage(error);
+    if (message.includes('invalid setup code')) {
+      this.errorMessage = 'The Setup Code is incorrect.';
+    } else if (message.includes('setup is already complete')) {
+      this.errorMessage = 'Setup is already complete. Sign in instead.';
+      this.router.navigate(['/auth/login']);
+    } else {
+      this.errorMessage = 'Setup could not start. Check your details and try again.';
+    }
   }
 }

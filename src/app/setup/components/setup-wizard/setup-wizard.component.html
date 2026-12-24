@@ -3,6 +3,10 @@
 
   @if (state === 'form') {
     <form class="setup-form fx-layout-column fx-layoutgap-10px" [formGroup]="setupForm" (ngSubmit)="onSubmit()" novalidate>
+      @if (errorMessage) {
+        <p class="font-regular-14 p-error" role="alert">{{ errorMessage }}</p>
+      }
+
       <div class="fx-layout-column">
         <p-floatlabel variant="on" styleClass="flex-full">
           <input pInputText id="setupCode" class="flex-full" formControlName="setupCode" autocomplete="off" required
@@ -78,13 +82,13 @@
       </div>
 
       <div class="m-t-10 fx-layout-row fx-layoutalign-center">
-        <p-button type="submit" styleClass="flex-full" label="Create admin account" />
+        <p-button type="submit" styleClass="flex-full" label="Create admin account" [disabled]="busy" />
       </div>
     </form>
   }
 
   @if (state === 'confirm-email') {
-    <p class="font-regular-14">Confirm-email placeholder.</p>
+    <p class="font-regular-14" role="status">Check your email to confirm the admin address, then open the link. Setup finishes after you confirm.</p>
   }
 
   @if (state === 'sign-in') {
