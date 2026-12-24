@@ -1,0 +1,23 @@
+<div class="fx-layout-column fx-layoutalign-center-center fx-layoutgap-10px">
+  <h1 class="school-font size-20 weight-500">First-time setup</h1>
+
+  @if (state === 'form') {
+    <p class="font-regular-14">Setup form placeholder.</p>
+  }
+
+  @if (state === 'confirm-email') {
+    <p class="font-regular-14">Confirm-email placeholder.</p>
+  }
+
+  @if (state === 'sign-in') {
+    <p class="font-regular-14">Sign-in placeholder.</p>
+  }
+
+  @if (state === 'finishing') {
+    <p class="font-regular-14">Finishing setup placeholder.</p>
+  }
+
+  @if (state === 'error') {
+    <p class="font-regular-14 p-error" role="alert">{{ errorMessage }}</p>
+  }
+</div>

@@ -27,16 +27,16 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
     - _Requirements: 3.5, 6.2_
   - [x] 2.4 Add `begin_setup(p_setup_code, p_company_name, p_admin_fullname, p_admin_email)`. Raise when setup is complete or when the code hash does not match. Validate input lengths and the email format. Store the company name and the Pending Setup.
     - _Requirements: 3.2, 3.4_
-  - [~] 2.5 Add `complete_setup()`. Lock the singleton row with `for update`. Raise when setup is complete, when the caller has no session, or when no Pending Setup matches the session email. Otherwise insert into `users` with `id = auth.uid()::text`, insert into `user_roles` with `user_id = auth.uid()::text` and the `roles.id` found by `name = 'ROLE_ADMIN'`, set `setup_completed`, and clear the Pending Setup, all in one transaction.
+  - [x] 2.5 Add `complete_setup()`. Lock the singleton row with `for update`. Raise when setup is complete, when the caller has no session, or when no Pending Setup matches the session email. Otherwise insert into `users` with `id = auth.uid()::text`, insert into `user_roles` with `user_id = auth.uid()::text` and the `roles.id` found by `name = 'ROLE_ADMIN'`, set `setup_completed`, and clear the Pending Setup, all in one transaction.
     - _Requirements: 5.2, 5.3, 5.4, 5.5_
-  - [~] 2.6 Make `complete_setup()` raise and change nothing when no `roles` row named `ROLE_ADMIN` exists, so an admin is never created without a role.
+  - [x] 2.6 Make `complete_setup()` raise and change nothing when no `roles` row named `ROLE_ADMIN` exists, so an admin is never created without a role.
     - _Requirements: 5.2_
   - [~] 2.7 Write `supabase/tests/first_run_setup_checks.sql`. It covers the access rules and Property 1 (completed setup is immutable). It uses fixed examples, not a property-based library.
     - _Requirements: 6.1, 6.2, 3.4, 3.5, 5.3_
   - [~] 2.8 Checkpoint: run the migration on a non-production Supabase project, then run the checks script. Every check passes.
     - _Requirements: 6.1, 6.2, 7.2_
 
-- [ ] 3. Add the setup service, environment key, and guards
+- [x] 3. Add the setup service, environment key, and guards
   - [x] 3.1 Add `APP_BASE_URL` to `src/environments/environment.ts` with the value `http://localhost:4200`. Add the same key to `environment.prod.ts` with an empty string, so the production build still compiles and holds no URL.
     - _Requirements: 4.8_
   - [x] 3.2 Create `src/app/setup/service/setup.service.ts`. Implement `getStatus()`, which caches only a `true` result. Implement `beginSetup()`, `signUpAdmin()` with `emailRedirectTo` set from `APP_BASE_URL`, `signInAdmin()`, `completeSetup()`, and `markCompleted()`. The service must not write the password to any table.
@@ -47,13 +47,13 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
     - _Requirements: 1.1, 1.3, 1.4_
   - [x] 3.5 Create `StatusErrorComponent` in `src/app/shared/component/`, with a message and a retry button.
     - _Requirements: 1.4_
-  - [~] 3.6 Wire the routes in `app-routing.module.ts`: a lazy `setup` route guarded by `SetupCompleteGuard`, a `status-error` route, and `SetupRequiredGuard` placed before the existing guards on the `home` and `auth` routes.
+  - [x] 3.6 Wire the routes in `app-routing.module.ts`: a lazy `setup` route guarded by `SetupCompleteGuard`, a `status-error` route, and `SetupRequiredGuard` placed before the existing guards on the `home` and `auth` routes.
     - _Requirements: 1.1, 1.2, 1.3, 8.1_
-  - [~] 3.7 Add guard unit tests for each status and error case.
+  - [x] 3.7 Add guard unit tests for each status and error case.
     - _Requirements: 1.1, 1.2, 1.3, 1.4_
 
 - [ ] 4. Build the Setup Wizard
-  - [~] 4.1 Create `SetupModule`, its routing module, and a `SetupWizardComponent` shell in `src/app/setup/`.
+  - [x] 4.1 Create `SetupModule`, its routing module, and a `SetupWizardComponent` shell in `src/app/setup/`.
     - _Requirements: 1.1_
   - [~] 4.2 Build a reactive form with required-field, email, minimum-8-character password, and password-mismatch validators. Show an inline error for each field, using the OpenNG (Optimus UI) form components.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_

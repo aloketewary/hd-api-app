@@ -150,6 +150,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620457
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143601443
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143686258
       }
     ],
     "2.6 Make `complete_setup()` raise and change nothing when no `roles` row named `ROLE_ADMIN` exists, so an admin is never created without a role.": [
@@ -157,6 +167,11 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620485
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143694652
       }
     ],
     "2.7 Write `supabase/tests/first_run_setup_checks.sql`. It covers the access rules and Property 1 (completed setup is immutable). It uses fixed examples, not a property-based library.": [
@@ -246,6 +261,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620699
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143606332
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143687168
       }
     ],
     "3.7 Add guard unit tests for each status and error case.": [
@@ -253,6 +278,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620725
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143610704
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143687683
       }
     ],
     "4.1 Create `SetupModule`, its routing module, and a `SetupWizardComponent` shell in `src/app/setup/`.": [
@@ -260,6 +295,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620754
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143700135
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143758662
       }
     ],
     "4.2 Build a reactive form with required-field, email, minimum-8-character password, and password-mismatch validators. Show an inline error for each field, using the OpenNG (Optimus UI) form components.": [
@@ -358,6 +403,13 @@
         "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798143512878
+      }
+    ],
+    "3. Add the setup service, environment key, and guards": [
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143687700
       }
     ]
   }
