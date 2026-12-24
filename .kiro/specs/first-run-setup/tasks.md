@@ -23,7 +23,7 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
     - _Requirements: 5.2_
   - [x] 2.2 Create `supabase/migrations/<timestamp>_first_run_setup.sql`. Its first statement drops `users.password`, because that `not null` column blocks every insert. Then add the `app_settings` table, its singleton row, RLS enabled, and an `authenticated` select policy. Store only the Setup Code hash.
     - _Requirements: 7.2, 5.1, 6.1, 3.1_
-  - [~] 2.3 Add `generate_setup_code()` and `get_setup_status()` as `security definer` functions with `set search_path = ''`. Revoke execute on `generate_setup_code` from `public`, `anon`, and `authenticated`. Grant `get_setup_status` to `anon` and `authenticated`. `get_setup_status` returns only the boolean.
+  - [x] 2.3 Add `generate_setup_code()` and `get_setup_status()` as `security definer` functions with `set search_path = ''`. Revoke execute on `generate_setup_code` from `public`, `anon`, and `authenticated`. Grant `get_setup_status` to `anon` and `authenticated`. `get_setup_status` returns only the boolean.
     - _Requirements: 3.5, 6.2_
   - [~] 2.4 Add `begin_setup(p_setup_code, p_company_name, p_admin_fullname, p_admin_email)`. Raise when setup is complete or when the code hash does not match. Validate input lengths and the email format. Store the company name and the Pending Setup.
     - _Requirements: 3.2, 3.4_
@@ -39,13 +39,13 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
 - [ ] 3. Add the setup service, environment key, and guards
   - [x] 3.1 Add `APP_BASE_URL` to `src/environments/environment.ts` with the value `http://localhost:4200`. Add the same key to `environment.prod.ts` with an empty string, so the production build still compiles and holds no URL.
     - _Requirements: 4.8_
-  - [~] 3.2 Create `src/app/setup/service/setup.service.ts`. Implement `getStatus()`, which caches only a `true` result. Implement `beginSetup()`, `signUpAdmin()` with `emailRedirectTo` set from `APP_BASE_URL`, `signInAdmin()`, `completeSetup()`, and `markCompleted()`. The service must not write the password to any table.
+  - [x] 3.2 Create `src/app/setup/service/setup.service.ts`. Implement `getStatus()`, which caches only a `true` result. Implement `beginSetup()`, `signUpAdmin()` with `emailRedirectTo` set from `APP_BASE_URL`, `signInAdmin()`, `completeSetup()`, and `markCompleted()`. The service must not write the password to any table.
     - _Requirements: 1.1, 3.2, 4.2, 4.8, 7.1_
   - [ ]* 3.3 Add unit tests for `SetupService` with a mocked `SupabaseService`. Check the RPC names, the arguments, the caching, and that a failed status read is not cached.
     - _Requirements: 1.4, 4.8_
   - [~] 3.4 Create `SetupRequiredGuard` (redirects to `/setup` when the status is false, and to the status error route when the status cannot be read) and `SetupCompleteGuard` (redirects to `/auth/login` when the status is true) in `src/app/shared/guard/`.
     - _Requirements: 1.1, 1.3, 1.4_
-  - [~] 3.5 Create `StatusErrorComponent` in `src/app/shared/component/`, with a message and a retry button.
+  - [x] 3.5 Create `StatusErrorComponent` in `src/app/shared/component/`, with a message and a retry button.
     - _Requirements: 1.4_
   - [~] 3.6 Wire the routes in `app-routing.module.ts`: a lazy `setup` route guarded by `SetupCompleteGuard`, a `status-error` route, and `SetupRequiredGuard` placed before the existing guards on the `home` and `auth` routes.
     - _Requirements: 1.1, 1.2, 1.3, 8.1_

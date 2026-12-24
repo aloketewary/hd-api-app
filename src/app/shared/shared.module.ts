@@ -13,6 +13,7 @@ import { FourZeroFourComponent } from './component/four-zero-four/four-zero-four
 import { HttpLoaderComponent } from './component/http-loader/http-loader.component';
 import { NoDataComponent } from './component/no-data/no-data.component';
 import { NoNetworkComponent } from './component/no-network/no-network.component';
+import { StatusErrorComponent } from './component/status-error/status-error.component';
 import { AuthGuard } from './guard/auth.guard';
 import { HomeGuard } from './guard/home.guard';
 import { SharedRoutingModule } from './shared-routing.module';
@@ -21,7 +22,8 @@ import { SharedRoutingModule } from './shared-routing.module';
 
 @NgModule({
   declarations: [FourZeroFourComponent, HttpLoaderComponent,
-    ComponentLoadingComponent, NoNetworkComponent, CommonConfirmDialogComponent, NoDataComponent, AppSvgIconComponent],
+    ComponentLoadingComponent, NoNetworkComponent, CommonConfirmDialogComponent, NoDataComponent, AppSvgIconComponent,
+    StatusErrorComponent],
   imports: [
     CommonModule,
     SharedRoutingModule,
@@ -43,6 +45,7 @@ import { SharedRoutingModule } from './shared-routing.module';
     NoNetworkComponent,
     NoDataComponent,
     AppSvgIconComponent,
+    StatusErrorComponent,
   ]
 })
 /**
