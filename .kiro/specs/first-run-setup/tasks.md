@@ -31,7 +31,7 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
     - _Requirements: 5.2, 5.3, 5.4, 5.5_
   - [x] 2.6 Make `complete_setup()` raise and change nothing when no `roles` row named `ROLE_ADMIN` exists, so an admin is never created without a role.
     - _Requirements: 5.2_
-  - [~] 2.7 Write `supabase/tests/first_run_setup_checks.sql`. It covers the access rules and Property 1 (completed setup is immutable). It uses fixed examples, not a property-based library.
+  - [x] 2.7 Write `supabase/tests/first_run_setup_checks.sql`. It covers the access rules and Property 1 (completed setup is immutable). It uses fixed examples, not a property-based library.
     - _Requirements: 6.1, 6.2, 3.4, 3.5, 5.3_
   - [~] 2.8 Checkpoint: run the migration on a non-production Supabase project, then run the checks script. Every check passes.
     - _Requirements: 6.1, 6.2, 7.2_
@@ -55,7 +55,7 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
 - [ ] 4. Build the Setup Wizard
   - [x] 4.1 Create `SetupModule`, its routing module, and a `SetupWizardComponent` shell in `src/app/setup/`.
     - _Requirements: 1.1_
-  - [~] 4.2 Build a reactive form with required-field, email, minimum-8-character password, and password-mismatch validators. Show an inline error for each field, using the OpenNG (Optimus UI) form components.
+  - [x] 4.2 Build a reactive form with required-field, email, minimum-8-character password, and password-mismatch validators. Show an inline error for each field, using the OpenNG (Optimus UI) form components.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
   - [~] 4.3 On valid submit, first check that `APP_BASE_URL` is not empty, and show "App base URL is not configured" if it is. Then call `beginSetup()`, then `signUpAdmin()`. Show the confirm-email state. Map the wrong-code and already-complete errors to fixed messages. Do not call `signUpAdmin()` when `beginSetup()` fails.
     - _Requirements: 2.2, 3.2, 3.3, 4.1, 4.8_

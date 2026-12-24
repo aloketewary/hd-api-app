@@ -179,6 +179,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620516
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143772135
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143998943
       }
     ],
     "2.8 Checkpoint: run the migration on a non-production Supabase project, then run the checks script. Every check passes.": [
@@ -312,6 +322,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620787
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143777725
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143999459
       }
     ],
     "4.3 On valid submit, first check that `APP_BASE_URL` is not empty, and show \"App base URL is not configured\" if it is. Then call `beginSetup()`, then `signUpAdmin()`. Show the confirm-email state. Map the wrong-code and already-complete errors to fixed messages. Do not call `signUpAdmin()` when `beginSetup()` fails.": [

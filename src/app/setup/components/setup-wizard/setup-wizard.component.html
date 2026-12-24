@@ -2,7 +2,85 @@
   <h1 class="school-font size-20 weight-500">First-time setup</h1>
 
   @if (state === 'form') {
-    <p class="font-regular-14">Setup form placeholder.</p>
+    <form class="setup-form fx-layout-column fx-layoutgap-10px" [formGroup]="setupForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="fx-layout-column">
+        <p-floatlabel variant="on" styleClass="flex-full">
+          <input pInputText id="setupCode" class="flex-full" formControlName="setupCode" autocomplete="off" required
+            [attr.aria-invalid]="fieldError('setupCode') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('setupCode') ? 'setupCode-error' : null" />
+          <label for="setupCode">Setup Code</label>
+        </p-floatlabel>
+        @if (fieldError('setupCode'); as error) {
+          <small id="setupCode-error" class="p-error">{{ error }}</small>
+        }
+      </div>
+
+      <div class="fx-layout-column">
+        <p-floatlabel variant="on" styleClass="flex-full">
+          <input pInputText id="companyName" class="flex-full" formControlName="companyName" required
+            [attr.aria-invalid]="fieldError('companyName') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('companyName') ? 'companyName-error' : null" />
+          <label for="companyName">Company name</label>
+        </p-floatlabel>
+        @if (fieldError('companyName'); as error) {
+          <small id="companyName-error" class="p-error">{{ error }}</small>
+        }
+      </div>
+
+      <div class="fx-layout-column">
+        <p-floatlabel variant="on" styleClass="flex-full">
+          <input pInputText id="adminFullName" class="flex-full" formControlName="adminFullName" required
+            [attr.aria-invalid]="fieldError('adminFullName') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('adminFullName') ? 'adminFullName-error' : null" />
+          <label for="adminFullName">Admin full name</label>
+        </p-floatlabel>
+        @if (fieldError('adminFullName'); as error) {
+          <small id="adminFullName-error" class="p-error">{{ error }}</small>
+        }
+      </div>
+
+      <div class="fx-layout-column">
+        <p-floatlabel variant="on" styleClass="flex-full">
+          <input pInputText id="adminEmail" class="flex-full" formControlName="adminEmail" type="email" required
+            [attr.aria-invalid]="fieldError('adminEmail') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('adminEmail') ? 'adminEmail-error' : null" />
+          <label for="adminEmail">Admin email</label>
+        </p-floatlabel>
+        @if (fieldError('adminEmail'); as error) {
+          <small id="adminEmail-error" class="p-error">{{ error }}</small>
+        }
+      </div>
+
+      <div class="fx-layout-column">
+        <p-floatlabel variant="on" styleClass="flex-full">
+          <input pInputText id="password" class="flex-full" formControlName="password" type="password"
+            autocomplete="new-password" required
+            [attr.aria-invalid]="fieldError('password') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('password') ? 'password-error' : null" />
+          <label for="password">Password</label>
+        </p-floatlabel>
+        @if (fieldError('password'); as error) {
+          <small id="password-error" class="p-error">{{ error }}</small>
+        }
+      </div>
+
+      <div class="fx-layout-column">
+        <p-floatlabel variant="on" styleClass="flex-full">
+          <input pInputText id="confirmPassword" class="flex-full" formControlName="confirmPassword" type="password"
+            autocomplete="new-password" required
+            [attr.aria-invalid]="fieldError('confirmPassword') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('confirmPassword') ? 'confirmPassword-error' : null" />
+          <label for="confirmPassword">Confirm password</label>
+        </p-floatlabel>
+        @if (fieldError('confirmPassword'); as error) {
+          <small id="confirmPassword-error" class="p-error">{{ error }}</small>
+        }
+      </div>
+
+      <div class="m-t-10 fx-layout-row fx-layoutalign-center">
+        <p-button type="submit" styleClass="flex-full" label="Create admin account" />
+      </div>
+    </form>
   }
 
   @if (state === 'confirm-email') {
