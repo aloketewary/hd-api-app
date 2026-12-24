@@ -9,11 +9,11 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
 ## Tasks
 
 - [ ] 1. Move the UI to the repository root and remove the API
-  - [-] 1.1 Delete the root Spring/Kotlin API files: `src/main/kotlin` (and the root `src/` tree), `pom.xml`, `mvnw`, `mvnw.cmd`, `gradle/`, `gradlew`, `gradlew.bat`, `lib/`, `resources/`, `target/`, `HELP.md`, and `test/`. Keep `.agents/`, `.idea/`, `e2e/`, and `server.js`.
+  - [x] 1.1 Delete the root Spring/Kotlin API files: `src/main/kotlin` (and the root `src/` tree), `pom.xml`, `mvnw`, `mvnw.cmd`, `gradle/`, `gradlew`, `gradlew.bat`, `lib/`, `resources/`, `target/`, `HELP.md`, and `test/`. Keep `.agents/`, `.idea/`, `e2e/`, and `server.js`.
     - _Requirements: 8.1_
-  - [-] 1.2 Move the contents of `ui/` to the repository root. Delete the generated folders `ui/dist`, `ui/.angular`, and `ui/node_modules`. Merge `ui/.gitignore` into the root `.gitignore`.
+  - [x] 1.2 Move the contents of `ui/` to the repository root. Delete the generated folders `ui/dist`, `ui/.angular`, and `ui/node_modules`. Merge `ui/.gitignore` into the root `.gitignore`.
     - _Requirements: 8.1_
-  - [~] 1.3 Update `angular.json` and any `tsconfig` paths that assumed `ui/`. Run `yarn install`, then `ng build` and `ng test`, to confirm the baseline.
+  - [ ] 1.3 Update `angular.json` and any `tsconfig` paths that assumed `ui/`. Run `yarn install`, then `ng build` and `ng test`, to confirm the baseline.
     - _Requirements: 8.1_
   - [~] 1.4 Checkpoint: the build and tests pass, and the existing login and dashboard load against the current Supabase project.
     - _Requirements: 8.1_
@@ -21,7 +21,7 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
 - [ ] 2. Build the Supabase setup objects
   - [x] 2.1 Confirm the live schema. Done: the column list is recorded in design.md under Data Models. The ID columns are `varchar`, and `users.password` is `not null`.
     - _Requirements: 5.2_
-  - [~] 2.2 Create `supabase/migrations/<timestamp>_first_run_setup.sql`. Its first statement drops `users.password`, because that `not null` column blocks every insert. Then add the `app_settings` table, its singleton row, RLS enabled, and an `authenticated` select policy. Store only the Setup Code hash.
+  - [x] 2.2 Create `supabase/migrations/<timestamp>_first_run_setup.sql`. Its first statement drops `users.password`, because that `not null` column blocks every insert. Then add the `app_settings` table, its singleton row, RLS enabled, and an `authenticated` select policy. Store only the Setup Code hash.
     - _Requirements: 7.2, 5.1, 6.1, 3.1_
   - [~] 2.3 Add `generate_setup_code()` and `get_setup_status()` as `security definer` functions with `set search_path = ''`. Revoke execute on `generate_setup_code` from `public`, `anon`, and `authenticated`. Grant `get_setup_status` to `anon` and `authenticated`. `get_setup_status` returns only the boolean.
     - _Requirements: 3.5, 6.2_
@@ -37,7 +37,7 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
     - _Requirements: 6.1, 6.2, 7.2_
 
 - [ ] 3. Add the setup service, environment key, and guards
-  - [~] 3.1 Add `APP_BASE_URL` to `src/environments/environment.ts` with the value `http://localhost:4200`. Add the same key to `environment.prod.ts` with an empty string, so the production build still compiles and holds no URL.
+  - [x] 3.1 Add `APP_BASE_URL` to `src/environments/environment.ts` with the value `http://localhost:4200`. Add the same key to `environment.prod.ts` with an empty string, so the production build still compiles and holds no URL.
     - _Requirements: 4.8_
   - [~] 3.2 Create `src/app/setup/service/setup.service.ts`. Implement `getStatus()`, which caches only a `true` result. Implement `beginSetup()`, `signUpAdmin()` with `emailRedirectTo` set from `APP_BASE_URL`, `signInAdmin()`, `completeSetup()`, and `markCompleted()`. The service must not write the password to any table.
     - _Requirements: 1.1, 3.2, 4.2, 4.8, 7.1_

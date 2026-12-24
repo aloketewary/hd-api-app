@@ -31,6 +31,11 @@
         "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798142213541
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142305240
       }
     ],
     "1.2 Move the contents of `ui/` to the repository root. Delete the generated folders `ui/dist`, `ui/.angular`, and `ui/node_modules`. Merge `ui/.gitignore` into the root `.gitignore`.": [
@@ -43,6 +48,11 @@
         "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798142246225
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142305747
       }
     ],
     "1.3 Update `angular.json` and any `tsconfig` paths that assumed `ui/`. Run `yarn install`, then `ng build` and `ng test`, to confirm the baseline.": [
@@ -50,6 +60,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620312
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142314989
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142414402
       }
     ],
     "1.4 Checkpoint: the build and tests pass, and the existing login and dashboard load against the current Supabase project.": [
@@ -64,6 +84,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620376
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142319083
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142412781
       }
     ],
     "2.3 Add `generate_setup_code()` and `get_setup_status()` as `security definer` functions with `set search_path = ''`. Revoke execute on `generate_setup_code` from `public`, `anon`, and `authenticated`. Grant `get_setup_status` to `anon` and `authenticated`. `get_setup_status` returns only the boolean.": [
@@ -113,6 +143,16 @@
         "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
         "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
         "timestamp": 1798141620571
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142321704
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142413601
       }
     ],
     "3.2 Create `src/app/setup/service/setup.service.ts`. Implement `getStatus()`, which caches only a `true` result. Implement `beginSetup()`, `signUpAdmin()` with `emailRedirectTo` set from `APP_BASE_URL`, `signInAdmin()`, `completeSetup()`, and `markCompleted()`. The service must not write the password to any table.": [

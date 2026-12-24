@@ -10,4 +10,5 @@ export const environment = {
   USER_DATA_KEY: 'user_data',
   SUPABASE_URL: 'https://wxxqgkonworbooxasjln.supabase.co',
   SUPABASE_ANON_KEY: '<anon-key>',
+  APP_BASE_URL: '',
 };

@@ -13,6 +13,7 @@ export const environment = {
   USER_DATA_KEY: 'user_data',
   SUPABASE_URL: 'https://wxxqgkonworbooxasjln.supabase.co',
   SUPABASE_ANON_KEY: '<anon-key>',
+  APP_BASE_URL: 'http://localhost:4200',
 };
 /*
  * For easier debugging in development mode, you can import the following file
