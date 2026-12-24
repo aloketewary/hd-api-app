@@ -1,0 +1,112 @@
+<div class="file-upload fx-layout-column fx-layoutalign-center-start">
+  <p-toolbar styleClass="app-primary-toolbar">
+    <ng-template #start>
+      <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+        {{'ADMIN.PRODUCT_UNIT.HEADER.TITLE' | translate:locale.language}}
+      </div>
+    </ng-template>
+  </p-toolbar>
+  <form id=formId (ngSubmit)="submitHandler()" #refForm="ngForm" class="flex-full" [formGroup]="productForm">
+    <div class="flex-full fx-layout-column fx-layoutalign-center-start">
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'alphabetical'"></app-svg-icon></p-inputicon>
+                <input pInputText id="name" class="flex-full" formControlName="name" maxlength="50" required />
+              </p-iconfield>
+              <label for="name">{{'ADMIN.PRODUCT_UNIT.FORM.NAME.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['name'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT_UNIT.FORM.NAME.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'close-box-multiple-outline'"></app-svg-icon></p-inputicon>
+                <input pInputText type="number" id="multiple" class="flex-full" formControlName="multiple" maxlength="50" required />
+              </p-iconfield>
+              <label for="multiple">{{'ADMIN.PRODUCT_UNIT.FORM.MULTIPLE.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['multiple'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT_UNIT.FORM.MULTIPLE.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'close-box-multiple-outline'"></app-svg-icon></p-inputicon>
+                <p-autocomplete formControlName="multipleWith" inputId="multipleWith" ariaLabel="Multiple with" class="flex-full"
+                  [suggestions]="multipleWithSuggestions" [forceSelection]="false"
+                  (completeMethod)="filterMultipleWith($event)" (onSelect)="onMultipleWithSelect($event.value)" />
+              </p-iconfield>
+              <label for="multipleWith">{{'ADMIN.PRODUCT_UNIT.FORM.MULTIPLEWITH.TITLE' | translate:locale.language}}</label>
+            </p-floatlabel>
+            @if (productForm.controls['multipleWith'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT_UNIT.FORM.MULTIPLEWITH.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'weight-gram'"></app-svg-icon></p-inputicon>
+                <input pInputText id="unit" class="flex-full" formControlName="unit" maxlength="50" required />
+              </p-iconfield>
+              <label for="unit">{{'ADMIN.PRODUCT_UNIT.FORM.UNIT.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['unit'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT_UNIT.FORM.UNIT.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <label class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+              {{'ADMIN.PRODUCT_UNIT.FORM.READONLY.TITLE' | translate:locale.language}}
+              <p-toggleswitch formControlName="readOnly" />
+            </label>
+          </div>
+        </div>
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <label class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+              {{'ADMIN.PRODUCT_UNIT.FORM.IS_ACTIVE.TITLE' | translate:locale.language}}
+              <p-toggleswitch formControlName="isActive" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex-full m-b-20 p-r-20 fx-layout-row fx-layoutalign-end-center fx-layoutgap-10px">
+      <p-button type="submit" label="SUBMIT" />
+      <p-button type="button" label="CANCEL" severity="secondary" [outlined]="true" (onClick)="dialogRef.close()" />
+    </div>
+  </form>
+</div>

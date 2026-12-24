@@ -1,0 +1,25 @@
+<ng-template #loadingTemplate>
+  <span class="flex-full">
+    @switch (type) {
+      @case ('circular') {
+        <div
+          class="flex-full m-t-10 m-b-10 fx-layout-row fx-layoutalign-center-center fx-layoutgap-10px">
+          <p-progressspinner strokeWidth="2" [style]="{ width: '40px', height: '40px' }" styleClass="col-accent" />
+        </div>
+      }
+      @default {
+        <div class="loading-container">
+          <div class="loader">
+            <div class="loading-slide">
+              <div class="slide"></div>
+              <div class="slide"></div>
+              <div class="slide"></div>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </span>
+</ng-template>
+<ng-container *ngTemplateOutlet="!isLoading ? bodyTemplate : loadingTemplate"></ng-container>
+<!-- <ng-template #thenTemplate *ngTemplateOutlet="bodyTemplate"></ng-template> -->

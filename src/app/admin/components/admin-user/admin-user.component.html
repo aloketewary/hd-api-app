@@ -1,0 +1,68 @@
+<div class="file-upload fx-layout-column fx-layoutalign-center-start">
+  <p-toolbar styleClass="app-primary-toolbar">
+    <ng-template #start>
+      <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+        {{'ADMIN.CONFIG.HEADER.TITLE' | translate:locale.language}}
+      </div>
+    </ng-template>
+  </p-toolbar>
+  <form id=formId (ngSubmit)="submitHandler()" #refForm="ngForm" class="flex-full" [formGroup]="userForm">
+    <div class="flex-full fx-layout-column fx-layoutalign-center-start">
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'key'"></app-svg-icon></p-inputicon>
+                <input pInputText id="email" class="flex-full" formControlName="email" maxlength="50" required />
+              </p-iconfield>
+              <label for="email">{{'ADMIN.CONFIG.FORM.KEY.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (userForm.controls['email'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.CONFIG.FORM.KEY.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'alphabetical'"></app-svg-icon></p-inputicon>
+                <input pInputText id="password" class="flex-full" formControlName="password" maxlength="50" required />
+              </p-iconfield>
+              <label for="password">{{'ADMIN.CONFIG.FORM.VALUE.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (userForm.controls['password'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.CONFIG.FORM.VALUE.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'format-list-bulleted-square'"></app-svg-icon></p-inputicon>
+                <input pInputText id="usedFor" class="flex-full" disabled />
+              </p-iconfield>
+              <label for="usedFor">{{'ADMIN.CONFIG.FORM.USED_FOR.TITLE' | translate:locale.language}}</label>
+            </p-floatlabel>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex-full m-b-20 p-r-20 fx-layout-row fx-layoutalign-end-center fx-layoutgap-10px">
+      <p-button type="submit" label="SUBMIT" />
+      <p-button type="button" label="CANCEL" severity="secondary" [outlined]="true" (onClick)="dialogRef.close()" />
+    </div>
+  </form>
+</div>

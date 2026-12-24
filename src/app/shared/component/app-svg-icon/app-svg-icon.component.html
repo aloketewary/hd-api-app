@@ -1,0 +1,5 @@
+@if (customSrc) {
+  <img class="app-svg-icon" [src]="customSrc" alt="" />
+} @else {
+  <svg class="app-svg-icon" aria-hidden="true" focusable="false"><use [attr.href]="spriteHref"></use></svg>
+}

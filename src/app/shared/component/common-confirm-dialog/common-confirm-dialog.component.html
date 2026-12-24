@@ -1,0 +1,68 @@
+@if (isThemeAvailable) {
+  <div class="dialog-card fx-layout-column fx-layoutalign-start-center">
+    <p-toolbar [ngClass]="{
+      'bg-light-blue': theme == 'info',
+      'bg-green': theme == 'success',
+      'bg-red': theme == 'error',
+      'bg-orange ': theme == 'warning',
+      'col-white': true
+    }">
+      <ng-template #start>
+        @if (svgIconName) {
+          <app-svg-icon [name]="svgIconName" class="m-r-10"></app-svg-icon>
+        }
+        <div class="p-l-0">
+          {{ title | translate:locale.language }}
+        </div>
+      </ng-template>
+    </p-toolbar>
+    <p-card styleClass="flex-full" [style]="{ padding: '0px' }">
+      @for (msg of messageList; track msg) {
+        <h3 class="school-font size-16 m-l-10 m-r-10 m-t-10 m-b-10"> {{ msg | translate:locale.language }} </h3>
+      }
+      <div class="m-r-10 m-l-10 m-b-10 m-t-30 fx-layout-row fx-layoutalign-end-center fx-layoutgap-10px">
+        @if (!isAlert) {
+          <p-button type="button" severity="secondary" [outlined]="true" (onClick)="dialogRef.close()" [label]="cancelButton | translate:locale.language" />
+        }
+        <p-button type="button" [severity]="theme == 'error' ? 'danger' : 'primary'" (onClick)="dialogRef.close(true)" [label]="okButton | translate:locale.language" />
+      </div>
+    </p-card>
+  </div>
+} @else {
+  <div class="container">
+    <div class="row">
+      <div class="modalbox m-t-55 success col-sm-8 col-md-6 col-lg-5 center animate">
+        <div class="icon">
+          <app-svg-icon class="icon-alert" [name]="svgIconName"></app-svg-icon>
+        </div>
+        <!--/.icon-->
+        <h2>{{ title }}</h2>
+        @for (msg of messageList; track msg) {
+          <p class="font-regular-14"> {{ msg }}</p>
+        }
+      </div>
+      <!--/.success-->
+    </div>
+    <!--/.row-->
+  </div>
+  <!--/.container-->
+  <div
+    [ngClass]="{'m-t-10': message !== '', 'flex-full': true}" class="fx-layout-row fx-layoutalign-end-center fx-layoutgap-10px">
+    @if (!isAlert && !isAccessEnabled) {
+      <p-button type="button" [severity]="cancelSeverity" [outlined]="cancelSeverity === 'secondary'"
+      (onClick)="dialogRef.close(false)" [label]="cancelButton" />
+    }
+    @if (!isAccessEnabled) {
+      <p-button type="button" [severity]="okSeverity"
+      (onClick)="dialogRef.close(true)" [label]="okButton" />
+    }
+    @if (isAccessEnabled && !isAlert) {
+      <p-button type="button" [severity]="cancelSeverity" [outlined]="cancelSeverity === 'secondary'"
+      (onClick)="dialogRef.close(false)" [label]="cancelButton" />
+    }
+    @if (isAccessEnabled) {
+      <p-button type="button" [severity]="okSeverity"
+      (onClick)="dialogRef.close(true)" [label]="okButton" />
+    }
+  </div>
+}

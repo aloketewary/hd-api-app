@@ -1,0 +1,11 @@
+<div [ngClass]="{'app-dark-theme': dataHandler.isDarkMode}">
+  <p-toast position="top-right" />
+  @if (onlineOffline | async) {
+    <app-http-loader></app-http-loader>
+    <div class="app-root-style">
+      <router-outlet></router-outlet>
+    </div>
+  } @else {
+    <app-no-network></app-no-network>
+  }
+</div>

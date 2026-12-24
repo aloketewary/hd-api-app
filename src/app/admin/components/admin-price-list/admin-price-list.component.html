@@ -1,0 +1,174 @@
+<div class="inner-sidenav-content">
+  <div class="p-b-0">
+    <div class="primary-info-div flex-full fx-layout-row fx-layoutalign-start-center">
+      <p-card styleClass="primary-info-card flex-full">
+        <p-toolbar styleClass="app-primary-toolbar">
+          <ng-template #start>
+            @if (isSearch) {
+              <div class="flex-full fx-layout-row fx-layoutalign-start-center">
+                <p-iconfield iconPosition="right" class="flex-full">
+                  <p-inputicon><svg pIcon="search"></svg></p-inputicon>
+                  <input pInputText class="flex-full" placeholder="Search" (keyup)="applyFilter($any($event).target.value)" />
+                </p-iconfield>
+                <p-button [text]="true" [rounded]="true" (onClick)="applyFilter(null)" ariaLabel="Close search">
+                  <ng-template #icon><svg pIcon="times"></svg></ng-template>
+                </p-button>
+              </div>
+            } @else {
+              <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+                {{'ADMIN.PRICE_LIST.HEADER.TITLE' | translate:locale.language}}
+              </div>
+            }
+          </ng-template>
+          <ng-template #end>
+            @if (!isSearch) {
+              @if (productDataSource.length() > 0) {
+                <p-button [text]="true" [rounded]="true" (onClick)="isSearch = !isSearch" ariaLabel="Search">
+                  <ng-template #icon><svg pIcon="search"></svg></ng-template>
+                </p-button>
+              }
+              <p-button [text]="true" [rounded]="true" (onClick)="uploadFileDialog()" ariaLabel="Upload file">
+                <ng-template #icon><svg pIcon="upload"></svg></ng-template>
+              </p-button>
+              <p-button [raised]="true" [rounded]="true" pTooltip="Add new config" tooltipPosition="left"
+                (onClick)="manageProductDialog()" ariaLabel="Add new config">
+                <ng-template #icon><svg pIcon="plus"></svg></ng-template>
+              </p-button>
+            }
+          </ng-template>
+        </p-toolbar>
+        <div class="example-container">
+          @if (productDataSource.loading$ | async) {
+            <div class="example-loading-shade"></div>
+          }
+
+          <div class="example-table-container">
+            <div [style.display]="(productDataSource.counter$ | async) > 0 ? null : 'none'">
+              <p-table [value]="(productRows$ | async) || []" [lazy]="true" [lazyLoadOnInit]="false"
+                [paginator]="true" [rows]="rowsPerPage" [totalRecords]="(productDataSource.counter$ | async) ?? 0"
+                [rowsPerPageOptions]="dataHandler.tablePageSize" [first]="firstRow"
+                [sortField]="sortField" [sortOrder]="sortOrder"
+                [loading]="(productDataSource.loading$ | async) ?? false"
+                dataKey="id" selectionMode="multiple" [(selection)]="selection"
+                [expandedRowKeys]="expandedRowKeys" (onLazyLoad)="onLazyLoad($event)"
+                [showCurrentPageReport]="false" styleClass="flex-full">
+                <ng-template pTemplate="header">
+                  <tr>
+                    @for (column of columns; track column.columnDef; let cIndex = $index) {
+                      @if (cIndex === 0) {
+                        <th style="width: 3rem"><p-tableHeaderCheckbox /></th>
+                      } @else {
+                        <th [pSortableColumn]="column.columnDef">
+                          {{column.header}} <p-sortIcon [field]="column.columnDef" />
+                        </th>
+                      }
+                    }
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-row>
+                  <tr class="element-row" [class.expanded-row]="expandedRowKeys[row.id]"
+                    [class.bg-accent-light]="expandedRowKeys[row.id]" (click)="toggleExpand(row)">
+                    @for (column of columns; track column.columnDef; let cIndex = $index) {
+                      @if (cIndex === 0) {
+                        <td (click)="$event.stopPropagation()"><p-tableCheckbox [value]="row" /></td>
+                      } @else {
+                        <td>
+                          {{ column.cell(row) == 'null' ? 'NA' : column.cell(row) == 'undefined' ? 'NA' : column.cell(row) }}
+                        </td>
+                      }
+                    }
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="rowexpansion" let-element>
+                  <tr class="detail-row" (click)="onRowClicked(element)">
+                    <td [attr.colspan]="displayedColumns.length">
+                      <div class="element-detail">
+                        <div class="m-t-10 m-b-10 flex-full fx-layout-column fx-layoutalign-center-start">
+                          <div class="flex-full m-b-20 fx-layout-row fx-layoutalign-start-center">
+                            <span class="m-l-40 fx-layout-column fx-layoutalign-center-start">
+                              <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+                                <span class="school-font size-14 weight-400">{{'ADMIN.PRODUCT.NAME' |
+                                  translate:locale.language}}: </span>
+                                <span class="school-font size-20 weight-700">{{element?.productName}}</span>
+                              </div>
+                              <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+                                <span class="school-font size-14 weight-400">{{'ADMIN.PRODUCT.NAME_TRANS' |
+                                  translate:locale.language}}: </span>
+                                <span class="school-font size-20 weight-700">{{$safeNavigationMigration(element?.multiText) | translate:locale.language}}</span>
+                              </div>
+                              <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+                                <span class="school-font size-14 weight-400">{{'ADMIN.PRODUCT.ID' |
+                                  translate:locale.language}}:
+                                </span>
+                                <span class="school-font size-18 weight-700">{{element?.id}}</span>
+                              </div>
+                              <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+                                <span class="school-font size-14 weight-400">{{'ADMIN.PRODUCT.BUY_PRICE'
+                                  |
+                                  translate:locale.language}}: </span>
+                                <span class="school-font size-18 weight-700">{{element?.buyPrice}}</span>
+                              </div>
+                              <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+                                <span class="school-font size-14 weight-400">{{'ADMIN.PRODUCT.WHOLE_SALE_PRICE' |
+                                  translate:locale.language}}: </span>
+                                <span class="school-font size-18 weight-700">{{element?.wholeSalePrice}}</span>
+                              </div>
+                              <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+                                <span class="school-font size-14 weight-400">{{'ADMIN.PRODUCT.STOCK' |
+                                  translate:locale.language}}: </span>
+                                <span class="school-font size-18 weight-700">{{element?.stockTotal}}</span>
+                              </div>
+                              <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+                                <span class="school-font size-14 weight-400">{{'ADMIN.PRODUCT.SELLING_PRICE' |
+                                  translate:locale.language}}:
+                                </span>
+                                <span class="school-font size-18 weight-700">{{element?.sellingPrice}}</span>
+                              </div>
+                              <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+                                <span class="school-font size-14 weight-400">{{'ADMIN.PRODUCT.ON_SALE_PRICE'
+                                  |
+                                  translate:locale.language}}: </span>
+                                <span class="school-font size-18 weight-700">{{element?.onSalePrice}}</span>
+                              </div>
+                              <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+                                <span class="school-font size-14 weight-400">{{'ADMIN.PRODUCT.UNIT'
+                                  |
+                                  translate:locale.language}}: </span>
+                                <span class="school-font size-18 weight-700">{{element?.unit}}</span>
+                              </div>
+                            </span>
+                          </div>
+                          <div class="flex-full fx-layout-row fx-layoutalign-end-center fx-layoutgap-10px">
+                            <p-button (onClick)="manageProductDialog(element)"
+                              [label]="'ADMIN.PRODUCT.FIRST_SELECTION_MENU' | translate:locale.language">
+                              <ng-template #icon><svg pIcon="pencil"></svg></ng-template>
+                            </p-button>
+                            <p-button severity="danger" (onClick)="deleteProduct(element)"
+                              [label]="'ADMIN.PRODUCT.SECOND_SELECTION_MENU' | translate:locale.language">
+                              <ng-template #icon><svg pIcon="trash"></svg></ng-template>
+                            </p-button>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+              </p-table>
+              @if (selection.length > 0) {
+                <div class="flex-full fx-layout-column fx-layoutalign-gt-sm-end-center fx-layout-gt-sm-row fx-layoutalign-center-end">
+                  <div class="spaceIn flex-full m-r-10 fx-layout-row fx-layoutalign-end-center">
+                    <p-button (onClick)="deleteListProduct()"
+                      [label]="'ADMIN.PRODUCT.DELETE_MULTIPLE_DATA' | translate:locale.language:{selectedLength: selection.length}" />
+                  </div>
+                </div>
+              }
+            </div>
+            @if ((productDataSource.counter$ | async) <= 0) {
+              <app-no-data></app-no-data>
+            }
+          </div>
+        </div>
+      </p-card>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,50 @@
+<div class="inner-sidenav-content">
+  <div class="p-b-0">
+    <div class="primary-info-div flex-full fx-layout-row fx-layoutalign-start-center">
+      <p-card styleClass="primary-info-card flex-full">
+        <p-toolbar styleClass="app-primary-toolbar">
+          <ng-template #start>
+            <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+              {{'ADMIN.USERS.HEADER.TITLE' | translate:locale.language}}
+            </div>
+          </ng-template>
+        </p-toolbar>
+        <div>
+          <ng-template #serviceData>
+            @if (userProfileList?.length > 0) {
+              <ul class="app-nav-list">
+                @for (user of userProfileList; track user) {
+                  <li class="app-nav-item">
+                    <div class="flex-full">
+                      <div>{{user.email}}</div>
+                      <p class="m-0">{{toJoinString(user.roles)}}</p>
+                    </div>
+                    <p-button [text]="true" [rounded]="true"
+                      [pTooltip]="'ADMIN.CONFIG.BUTTON.EDIT' | translate:locale.language:{name: user.email}"
+                      tooltipPosition="top" ariaLabel="Edit">
+                      <ng-template #icon><svg pIcon="pencil"></svg></ng-template>
+                    </p-button>
+                    <p-button [text]="true" [rounded]="true" severity="danger"
+                      [pTooltip]="'ADMIN.CONFIG.BUTTON.DELETE' | translate:locale.language:{name: user.email}"
+                      tooltipPosition="top" ariaLabel="Delete">
+                      <ng-template #icon><svg pIcon="trash"></svg></ng-template>
+                    </p-button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <app-no-data></app-no-data>
+            }
+          </ng-template>
+          <app-component-loading [type]="'circular'" [isLoading]="isLoading" [bodyTemplate]="serviceData"></app-component-loading>
+        </div>
+      </p-card>
+      <div class="fab-container">
+        <p-button [rounded]="true" [raised]="true" class="fab-toggler" pTooltip="Add new user" tooltipPosition="left"
+          (onClick)="manageUserDialog()" ariaLabel="Add user">
+          <ng-template #icon><svg pIcon="plus"></svg></ng-template>
+        </p-button>
+      </div>
+    </div>
+  </div>
+</div>

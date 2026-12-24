@@ -1,0 +1,17 @@
+@import "./variables/helper.scss";
+@import "./variables/palettes.scss";
+@import "./variables/colors.scss";
+@import "./variables/badge.scss";
+@import "./variables/fonts.scss";
+@import "./variables/spacemanager.scss";
+@import "./app-sidemenu.scss";
+
+@include app-sidemenu();
+@include setMatColors('false');
+
+.app-dark-theme {
+  @include setMatColors('true');
+  .inner-sidenav-content {
+    background-color: #676565 !important;
+  }
+}

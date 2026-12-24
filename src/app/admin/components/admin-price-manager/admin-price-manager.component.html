@@ -1,0 +1,222 @@
+<div class="file-upload fx-layout-column fx-layoutalign-center-start">
+  <p-toolbar styleClass="app-primary-toolbar">
+    <ng-template #start>
+      <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+        {{'ADMIN.PRODUCT.HEADER.TITLE' | translate:locale.language:{addOrEdit: addOrEditText} }}
+      </div>
+    </ng-template>
+  </p-toolbar>
+  <form id=formId (ngSubmit)="submitHandler()" #refForm="ngForm" class="flex-full" [formGroup]="productForm">
+    <div class="flex-full inner-modal-content fx-layout-column fx-layoutalign-center-start">
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'rename-box'"></app-svg-icon></p-inputicon>
+                <input pInputText id="productName" class="flex-full" formControlName="productName" maxlength="50" required />
+              </p-iconfield>
+              <label for="productName">{{'ADMIN.PRODUCT.FORM.NAME.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['productName'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT.FORM.NAME.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'cash-100'"></app-svg-icon></p-inputicon>
+                <input pInputText type="number" id="buyPrice" class="flex-full" formControlName="buyPrice" maxlength="50" required />
+              </p-iconfield>
+              <label for="buyPrice">{{'ADMIN.PRODUCT.FORM.BUY_PRICE.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['buyPrice'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT.FORM.BUY_PRICE.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'rename-box'"></app-svg-icon></p-inputicon>
+                <input pInputText id="variant" class="flex-full" formControlName="variant" maxlength="50" required />
+              </p-iconfield>
+              <label for="variant">{{'ADMIN.PRODUCT.FORM.VARIANT.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['variant'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT.FORM.VARIANT.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'rename-box'"></app-svg-icon></p-inputicon>
+                <input pInputText id="variantName" class="flex-full" formControlName="variantName" maxlength="50" required />
+              </p-iconfield>
+              <label for="variantName">{{'ADMIN.PRODUCT.FORM.VARIANT_NAME.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['variantName'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT.FORM.VARIANT_NAME.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'cash-100'"></app-svg-icon></p-inputicon>
+                <input pInputText type="number" id="onSalePrice" class="flex-full" formControlName="onSalePrice" maxlength="50" required />
+              </p-iconfield>
+              <label for="onSalePrice">{{'ADMIN.PRODUCT.FORM.ON_SALE_PRICE.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['onSalePrice'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT.FORM.ON_SALE_PRICE.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <label class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+              {{'ADMIN.PRODUCT.FORM.ON_SALE.TITLE' | translate:locale.language}}
+              <p-toggleswitch formControlName="onSale" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'identifier'"></app-svg-icon></p-inputicon>
+                <input pInputText id="parentId" class="flex-full" formControlName="parentId" maxlength="50" required />
+              </p-iconfield>
+              <label for="parentId">{{'ADMIN.PRODUCT.FORM.PARENT_ID.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['parentId'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT.FORM.PARENT_ID.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'cash-100'"></app-svg-icon></p-inputicon>
+                <input pInputText type="number" id="sellingPrice" class="flex-full" formControlName="sellingPrice" maxlength="50" required />
+              </p-iconfield>
+              <label for="sellingPrice">{{'ADMIN.PRODUCT.FORM.SELLING_PRICE.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['sellingPrice'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT.FORM.SELLING_PRICE.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'stocking'"></app-svg-icon></p-inputicon>
+                <input pInputText type="number" id="stockTotal" class="flex-full" formControlName="stockTotal" maxlength="50" required />
+              </p-iconfield>
+              <label for="stockTotal">{{'ADMIN.PRODUCT.FORM.STOCK.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['stockTotal'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT.FORM.STOCK.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'cash-100'"></app-svg-icon></p-inputicon>
+                <input pInputText type="number" id="wholeSalePrice" class="flex-full" formControlName="wholeSalePrice" maxlength="50" required />
+              </p-iconfield>
+              <label for="wholeSalePrice">{{'ADMIN.PRODUCT.FORM.WHOLE_SALE_PRICE.TITLE' | translate:locale.language}}@if (!dataHandler.showRequiredMarker) { *}</label>
+            </p-floatlabel>
+            @if (productForm.controls['wholeSalePrice'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT.FORM.WHOLE_SALE_PRICE.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex-full fx-layout-row fx-layout-lt-md-column fx-layoutalign-start-center fx-layoutalign-lt-md-center-start">
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <label class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+              {{'ADMIN.CONFIG.FORM.IS_ACTIVE.TITLE' | translate:locale.language}}
+              <p-toggleswitch formControlName="isActive" />
+            </label>
+          </div>
+        </div>
+        <div class="spaceIn flex-full fx-layout-row fx-layoutalign-space-around-center">
+          <div class="fx-flex-100">
+            <p-floatlabel variant="on" class="flex-full">
+              <p-iconfield iconPosition="right" class="flex-full">
+                <p-inputicon class="col-primary"><app-svg-icon [name]="'cash-100'"></app-svg-icon></p-inputicon>
+                <p-autocomplete formControlName="unit" inputId="unit" class="flex-full" [suggestions]="unitSuggestions"
+                  (completeMethod)="filterUnits($event)" />
+              </p-iconfield>
+              <label for="unit">{{'ADMIN.PRODUCT.FORM.UNIT.TITLE' | translate:locale.language}}</label>
+            </p-floatlabel>
+            @if (productForm.controls['unit'].hasError('required')) {
+              <small class="p-error">
+                {{'ADMIN.PRODUCT.FORM.UNIT.TITLE' | translate:locale.language}}
+                <strong> {{'COMMON.REQUIRED' | translate:locale.language}}</strong>
+              </small>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex-full m-b-20 p-r-20 fx-layout-row fx-layoutalign-end-center fx-layoutgap-10px">
+      <p-button type="submit" label="SUBMIT" />
+      <p-button type="button" label="CANCEL" severity="secondary" [outlined]="true" (onClick)="dialogRef.close()" />
+    </div>
+  </form>
+</div>

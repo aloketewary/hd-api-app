@@ -1,0 +1,53 @@
+<div class="inner-sidenav-content">
+  <div class="p-b-0">
+    <div class="primary-info-div flex-full fx-layout-row fx-layoutalign-start-center">
+      <p-card styleClass="primary-info-card flex-full">
+        <p-toolbar styleClass="app-primary-toolbar">
+          <ng-template #start>
+            <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+              {{'ADMIN.PRODUCT_UNIT.HEADER.TITLE' | translate:locale.language}}
+            </div>
+          </ng-template>
+        </p-toolbar>
+        <div>
+          <ng-template #serviceData>
+            @if (productUnitList.length > 0) {
+              <ul class="app-nav-list">
+                @for (productUnit of productUnitList; track productUnit) {
+                  <li class="app-nav-item">
+                    <svg pIcon="receipt"></svg>
+                    <div class="flex-full">
+                      <div>1 {{productUnit.name}}</div>
+                      <p class="m-0">{{productUnit.multiple}} {{productUnit.multipleWith ? '' : productUnit.unit }} {{getMultipleWithName(productUnit.multipleWith)}}</p>
+                    </div>
+                    @if (!productUnit.readOnly) {
+                      <p-button [text]="true" [rounded]="true" (onClick)="manageProductUnitDialog(productUnit)"
+                        [pTooltip]="'ADMIN.PRODUCT_UNIT.BUTTON.EDIT' | translate:locale.language:{name: productUnit.name}"
+                        tooltipPosition="top" ariaLabel="Edit">
+                        <ng-template #icon><svg pIcon="pencil"></svg></ng-template>
+                      </p-button>
+                      <p-button [text]="true" [rounded]="true" severity="danger" (onClick)="deleteConfig(productUnit)"
+                        [pTooltip]="'ADMIN.PRODUCT_UNIT.BUTTON.DELETE' | translate:locale.language:{name: productUnit.name}"
+                        tooltipPosition="top" ariaLabel="Delete">
+                        <ng-template #icon><svg pIcon="trash"></svg></ng-template>
+                      </p-button>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <app-no-data></app-no-data>
+            }
+          </ng-template>
+          <app-component-loading [type]="'circular'" [isLoading]="isLoading" [bodyTemplate]="serviceData"></app-component-loading>
+        </div>
+      </p-card>
+      <div class="fab-container">
+        <p-button [rounded]="true" [raised]="true" class="fab-toggler" pTooltip="Add new Product Unit" tooltipPosition="left"
+          (onClick)="manageProductUnitDialog()" ariaLabel="Add product unit">
+          <ng-template #icon><svg pIcon="plus"></svg></ng-template>
+        </p-button>
+      </div>
+    </div>
+  </div>
+</div>
