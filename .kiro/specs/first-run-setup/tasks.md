@@ -13,7 +13,7 @@ Database tasks run against a non-production Supabase project first. Task 2.8 mus
     - _Requirements: 8.1_
   - [x] 1.2 Move the contents of `ui/` to the repository root. Delete the generated folders `ui/dist`, `ui/.angular`, and `ui/node_modules`. Merge `ui/.gitignore` into the root `.gitignore`.
     - _Requirements: 8.1_
-  - [ ] 1.3 Update `angular.json` and any `tsconfig` paths that assumed `ui/`. Run `yarn install`, then `ng build` and `ng test`, to confirm the baseline.
+  - [x] 1.3 Update `angular.json` and any `tsconfig` paths that assumed `ui/`. Run `yarn install`, then `ng build` and `ng test`, to confirm the baseline.
     - _Requirements: 8.1_
   - [~] 1.4 Checkpoint: the build and tests pass, and the existing login and dashboard load against the current Supabase project.
     - _Requirements: 8.1_

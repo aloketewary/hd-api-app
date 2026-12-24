@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { HttpLoaderComponent } from './http-loader.component';
 
@@ -6,7 +6,7 @@ describe('HttpLoaderComponent', () => {
   let component: HttpLoaderComponent;
   let fixture: ComponentFixture<HttpLoaderComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ HttpLoaderComponent ]
     })

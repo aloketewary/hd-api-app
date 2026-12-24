@@ -1,7 +1,8 @@
+import { ProductService } from '../service/product.service';
 import { PriceDatasource } from './price-datasource';
-
 describe('PriceDatasource', () => {
   it('should create an instance', () => {
-    expect(new PriceDatasource()).toBeTruthy();
+    const productService = jasmine.createSpyObj<ProductService>('ProductService', ['getPageableProductList']);
+    expect(new PriceDatasource(productService)).toBeTruthy();
   });
 });

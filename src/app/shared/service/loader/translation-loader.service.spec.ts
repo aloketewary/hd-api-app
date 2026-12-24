@@ -1,16 +1,11 @@
-import { TestBed } from '@angular/core/testing';
-
+import { L10nConfig } from 'angular-l10n';
 import { TranslationLoaderService } from './translation-loader.service';
-
 describe('TranslationLoaderService', () => {
-  let service: TranslationLoaderService;
-
+  let config: L10nConfig;
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(TranslationLoaderService);
+    config = TranslationLoaderService;
   });
-
   it('should be created', () => {
-    expect(service).toBeTruthy();
+    expect(config).toBeTruthy();
   });
 });
