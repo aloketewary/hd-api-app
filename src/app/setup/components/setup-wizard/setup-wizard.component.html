@@ -175,36 +175,102 @@
       }
 
       @if (state === 'confirm-email') {
-        <section class="setup-status fx-layout-column fx-layoutalign-center-center fx-layoutgap-10px" role="status">
+        <section class="setup-status fx-layout-column fx-layoutalign-center-center fx-layoutgap-10px" aria-labelledby="confirm-email-title">
           <svg pIcon="envelope" class="setup-status-icon" aria-hidden="true"></svg>
-          <h2 class="school-font size-20 weight-500">Confirm your admin email</h2>
+          <h2 id="confirm-email-title" class="school-font size-20 weight-500">Confirm your admin email</h2>
           <p class="font-regular-14">
             We sent a confirmation link to <strong>{{ setupForm.value.adminEmail }}</strong>.
           </p>
           <ol class="setup-steps font-regular-14">
             <li>Open the confirmation email. Check the spam folder if it is missing.</li>
-            <li>Open the link. Setup finishes after the email is confirmed.</li>
+            <li>Open the link in this browser. Setup finishes after your email is confirmed.</li>
           </ol>
+          <p class="font-regular-14">If you opened the link in another browser, sign in here to finish setup.</p>
+          <p-button type="button" label="Sign in to finish setup" severity="secondary" (onClick)="useSignIn()" />
         </section>
       }
 
       @if (state === 'sign-in') {
-        <section class="setup-status fx-layout-column fx-layoutalign-center-center" role="status">
-          <p class="font-regular-14">Sign-in placeholder.</p>
+        <section class="setup-status fx-layout-column fx-layoutgap-10px" aria-labelledby="setup-sign-in-title">
+          <div class="setup-step-intro">
+            <h2 id="setup-sign-in-title" class="school-font size-18 weight-500">Sign in to finish setup</h2>
+            <p class="font-regular-14 col-grey">Use the admin email and password entered during setup.</p>
+          </div>
+          @if (signInNotice) {
+            <p class="font-regular-14" role="status">{{ signInNotice }}</p>
+          }
+          @if (confirmationExpired) {
+            <div class="setup-banner p-error" role="alert">
+              <svg pIcon="exclamation-triangle" aria-hidden="true"></svg>
+              <span>This confirmation link is invalid or expired. Sign in or request a new confirmation email.</span>
+            </div>
+          }
+          @if (resendMessage) {
+            <p class="font-regular-14" role="status">{{ resendMessage }}</p>
+          }
+          @if (errorMessage) {
+            <div class="setup-banner p-error" role="alert">
+              <svg pIcon="exclamation-triangle" aria-hidden="true"></svg>
+              <span>{{ errorMessage }}</span>
+            </div>
+          }
+          <form class="setup-form fx-layout-column" [formGroup]="signInForm" (ngSubmit)="onSignInSubmit()" novalidate>
+            <div class="setup-field">
+              <p-floatlabel variant="on" styleClass="flex-full">
+                <input pInputText id="signInEmail" class="flex-full" formControlName="email" type="email" autocomplete="email" required
+                  [attr.aria-invalid]="signInFieldError('email') ? 'true' : null"
+                  [attr.aria-describedby]="signInFieldError('email') ? 'signInEmail-error' : null" />
+                <label for="signInEmail">Admin email</label>
+              </p-floatlabel>
+              @if (signInFieldError('email'); as error) {
+                <small id="signInEmail-error" class="p-error">{{ error }}</small>
+              }
+            </div>
+            <div class="setup-field">
+              <p-floatlabel variant="on" styleClass="flex-full">
+                <input pInputText id="signInPassword" class="flex-full" formControlName="password" type="password" autocomplete="current-password" required
+                  [attr.aria-invalid]="signInFieldError('password') ? 'true' : null"
+                  [attr.aria-describedby]="signInFieldError('password') ? 'signInPassword-error' : null" />
+                <label for="signInPassword">Password</label>
+              </p-floatlabel>
+              @if (signInFieldError('password'); as error) {
+                <small id="signInPassword-error" class="p-error">{{ error }}</small>
+              }
+            </div>
+            <div class="setup-actions">
+              <p-button type="submit" [label]="busy ? 'Signing in...' : 'Sign in and finish setup'" [disabled]="busy" />
+              @if (confirmationExpired || resendMessage) {
+                <p-button type="button" [label]="busy ? 'Sending...' : 'Resend confirmation email'" severity="secondary" [disabled]="busy" (onClick)="resendConfirmation()" />
+              }
+            </div>
+          </form>
+        </section>
+      }
+
+      @if (state === 'checking-session') {
+        <section class="setup-status fx-layout-column fx-layoutalign-center-center fx-layoutgap-10px" role="status" aria-live="polite">
+          <p class="font-regular-14">Checking your confirmation session.</p>
         </section>
       }
 
       @if (state === 'finishing') {
-        <section class="setup-status fx-layout-column fx-layoutalign-center-center" role="status">
-          <p class="font-regular-14">Finishing setup placeholder.</p>
+        <section class="setup-status fx-layout-column fx-layoutalign-center-center fx-layoutgap-10px" role="status" aria-live="polite">
+          <svg pIcon="wrench" class="setup-status-icon" aria-hidden="true"></svg>
+          <h2 class="school-font size-20 weight-500">Finishing setup</h2>
+          <p class="font-regular-14">Saving the admin account and opening the login page.</p>
         </section>
       }
 
       @if (state === 'error') {
-        <div class="setup-banner p-error" role="alert">
-          <svg pIcon="exclamation-triangle" aria-hidden="true"></svg>
-          <span>{{ errorMessage }}</span>
-        </div>
+        <section class="setup-status fx-layout-column fx-layoutalign-center-center fx-layoutgap-10px" aria-labelledby="setup-error-title">
+          <div class="setup-banner p-error" role="alert">
+            <svg pIcon="exclamation-triangle" aria-hidden="true"></svg>
+            <span id="setup-error-title">{{ errorMessage }}</span>
+          </div>
+          @if (errorAction) {
+            <p-button type="button" label="Try again" [disabled]="busy" (onClick)="retryError()" />
+          }
+        </section>
       }
     </div>
   </p-card>

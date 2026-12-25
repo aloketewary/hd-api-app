@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   AbstractControl,
   UntypedFormBuilder,
@@ -9,7 +9,8 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { environment } from 'src/environments/environment';
-import { SetupService } from '../../service/setup.service';
+import { SupabaseService } from 'src/app/shared/service/supabase/supabase.service';
+import { SignUpAdminResult, SetupService } from '../../service/setup.service';
 
 export type SetupFieldName =
   | 'setupCode'
@@ -18,6 +19,10 @@ export type SetupFieldName =
   | 'adminEmail'
   | 'password'
   | 'confirmPassword';
+
+type SignInFieldName = 'email' | 'password';
+type CompletionStage = 'complete' | 'sign-out' | 'navigate';
+type ErrorAction = 'check-session' | CompletionStage | null;
 
 interface SetupStep {
   label: string;
@@ -36,9 +41,13 @@ export function passwordsMatch(group: AbstractControl): ValidationErrors | null 
   return password === confirmPassword ? null : { mismatch: true };
 }
 
-function lowerCaseMessage(error: unknown): string {
+function errorMessage(error: unknown, fallback: string): string {
   const message = (error as { message?: unknown } | null)?.message;
-  return typeof message === 'string' ? message.toLowerCase() : '';
+  return typeof message === 'string' && message.trim() ? message : fallback;
+}
+
+function lowerCaseMessage(error: unknown): string {
+  return errorMessage(error, '').toLowerCase();
 }
 
 @Component({
@@ -47,10 +56,15 @@ function lowerCaseMessage(error: unknown): string {
   styleUrls: ['./setup-wizard.component.scss'],
   standalone: false
 })
-export class SetupWizardComponent {
-  state: 'form' | 'confirm-email' | 'sign-in' | 'finishing' | 'error' = 'form';
+export class SetupWizardComponent implements OnInit {
+  state: 'form' | 'confirm-email' | 'sign-in' | 'checking-session' | 'finishing' | 'error' = 'form';
   errorMessage: string | null = null;
+  signInNotice: string | null = null;
+  resendMessage: string | null = null;
+  confirmationExpired = false;
+  errorAction: ErrorAction = null;
   submitted = false;
+  signInSubmitted = false;
   busy = false;
   hidePassword = true;
   hideConfirmPassword = true;
@@ -77,10 +91,14 @@ export class SetupWizardComponent {
     }
   ];
   setupForm: UntypedFormGroup;
+  signInForm: UntypedFormGroup;
+
+  private completionStage: CompletionStage | null = null;
 
   constructor(
     private formBuilder: UntypedFormBuilder,
     private setup: SetupService,
+    private supabase: SupabaseService,
     private router: Router
   ) {
     this.setupForm = this.formBuilder.group({
@@ -109,12 +127,20 @@ export class SetupWizardComponent {
         Validators.compose([Validators.required])
       )
     }, { validators: passwordsMatch });
+    this.signInForm = this.formBuilder.group({
+      email: new UntypedFormControl('', Validators.compose([Validators.required, Validators.email])),
+      password: new UntypedFormControl('', Validators.compose([Validators.required]))
+    });
 
     this.steps.forEach((step, stepIndex) => {
       step.fields.forEach((field) => {
         this.setupForm.controls[field].valueChanges.subscribe(() => this.clearCompletedStepsFrom(stepIndex));
       });
     });
+  }
+
+  ngOnInit(): void {
+    void this.resumeSetup();
   }
 
   get currentStep(): SetupStep {
@@ -143,6 +169,20 @@ export class SetupWizardComponent {
     }
     if (name === 'confirmPassword' && this.setupForm.hasError('mismatch')) {
       return 'Passwords do not match.';
+    }
+    return null;
+  }
+
+  signInFieldError(name: SignInFieldName): string | null {
+    const control = this.signInForm.controls[name];
+    if (!control.touched && !this.signInSubmitted) {
+      return null;
+    }
+    if (control.hasError('required')) {
+      return 'This field is required.';
+    }
+    if (control.hasError('email')) {
+      return 'Enter a valid email address.';
     }
     return null;
   }
@@ -211,8 +251,9 @@ export class SetupWizardComponent {
     }
 
     this.busy = true;
+    this.completionStage = null;
     try {
-      const { setupCode, companyName, adminFullName, adminEmail } = this.setupForm.value;
+      const { setupCode, companyName, adminFullName, adminEmail, password } = this.setupForm.value;
       try {
         await this.setup.beginSetup({ setupCode, companyName, adminFullName, adminEmail });
       } catch (error) {
@@ -220,15 +261,212 @@ export class SetupWizardComponent {
         return;
       }
 
+      let result: SignUpAdminResult;
       try {
-        const result = await this.setup.signUpAdmin(adminEmail, this.setupForm.value.password);
-        this.state = result.alreadyRegistered ? 'sign-in' : 'confirm-email';
+        result = await this.setup.signUpAdmin(adminEmail, password);
       } catch (error) {
         console.error('Admin sign-up failed.', error);
-        this.errorMessage = 'Account could not be created. Check your details and try again.';
+        this.errorMessage = errorMessage(error, 'Account could not be created. Check your details and try again.');
+        return;
+      }
+
+      if (result.alreadyRegistered) {
+        this.setSignInEmail(adminEmail);
+        this.signInNotice = 'This email already has an account. Sign in to finish setup.';
+        this.confirmationExpired = false;
+        this.state = 'sign-in';
+      } else {
+        this.confirmationExpired = false;
+        this.resendMessage = null;
+        this.state = 'confirm-email';
       }
     } finally {
       this.busy = false;
+    }
+  }
+
+  async onSignInSubmit(): Promise<void> {
+    if (this.busy) {
+      return;
+    }
+    this.signInSubmitted = true;
+    this.errorMessage = null;
+    if (this.signInForm.invalid) {
+      this.signInForm.markAllAsTouched();
+      return;
+    }
+
+    this.busy = true;
+    try {
+      const { email, password } = this.signInForm.value;
+      try {
+        await this.setup.signInAdmin(email, password);
+      } catch (error) {
+        console.error('Admin sign-in failed.', error);
+        this.errorMessage = errorMessage(error, 'Sign-in failed. Check your email and password, then try again.');
+        return;
+      }
+      await this.completeSetupAndFinish();
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async resumeSetup(): Promise<void> {
+    if (this.busy) {
+      return;
+    }
+    this.busy = true;
+    try {
+      await this.checkSessionAndResume();
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async retryError(): Promise<void> {
+    if (this.busy) {
+      return;
+    }
+    this.busy = true;
+    try {
+      if (this.errorAction === 'check-session') {
+        await this.checkSessionAndResume();
+      } else if (this.errorAction) {
+        await this.completeSetupAndFinish();
+      }
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  useSignIn(): void {
+    this.setSignInEmail(this.setupForm.value.adminEmail);
+    this.signInNotice = null;
+    this.confirmationExpired = false;
+    this.resendMessage = null;
+    this.errorMessage = null;
+    this.state = 'sign-in';
+  }
+
+  async resendConfirmation(): Promise<void> {
+    if (this.busy) {
+      return;
+    }
+    this.signInSubmitted = true;
+    this.signInForm.controls.email.markAsTouched();
+    this.resendMessage = null;
+    this.errorMessage = null;
+    const emailControl = this.signInForm.controls.email;
+    if (emailControl.invalid) {
+      return;
+    }
+    if (!environment.APP_BASE_URL) {
+      this.errorMessage = 'App base URL is not configured.';
+      return;
+    }
+
+    this.busy = true;
+    try {
+      const { error } = await this.supabase.auth.resend({
+        type: 'signup',
+        email: emailControl.value,
+        options: { emailRedirectTo: `${environment.APP_BASE_URL}/setup` }
+      });
+      if (error) {
+        throw error;
+      }
+      this.confirmationExpired = false;
+      this.resendMessage = `A new confirmation link was sent to ${emailControl.value}.`;
+    } catch (error) {
+      console.error('Confirmation email resend failed.', error);
+      this.errorMessage = errorMessage(error, 'Could not resend the confirmation email. Check the address and try again.');
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private async checkSessionAndResume(): Promise<void> {
+    this.state = 'checking-session';
+    this.errorMessage = null;
+    this.errorAction = null;
+    try {
+      const { data, error } = await this.supabase.getSession();
+      if (error) {
+        throw error;
+      }
+      if (data.session) {
+        await this.completeSetupAndFinish();
+      } else if (this.isAuthCallback()) {
+        this.setSignInEmail(this.setupForm.value.adminEmail);
+        this.confirmationExpired = this.isExpiredConfirmationCallback();
+        this.signInNotice = null;
+        this.resendMessage = null;
+        this.state = 'sign-in';
+      } else {
+        this.confirmationExpired = false;
+        this.state = 'form';
+      }
+    } catch (error) {
+      console.error('Could not resume first-run setup.', error);
+      this.errorMessage = errorMessage(error, 'Could not check the confirmation session. Try again.');
+      this.errorAction = 'check-session';
+      this.state = 'error';
+    }
+  }
+
+  private async completeSetupAndFinish(): Promise<void> {
+    this.state = 'finishing';
+    this.errorMessage = null;
+    this.errorAction = null;
+    try {
+      if (this.completionStage === null || this.completionStage === 'complete') {
+        this.completionStage = 'complete';
+        await this.setup.completeSetup();
+        this.setup.markCompleted();
+        this.completionStage = 'sign-out';
+      }
+      if (this.completionStage === 'sign-out') {
+        const { error } = await this.supabase.signOut();
+        if (error) {
+          throw error;
+        }
+        this.completionStage = 'navigate';
+      }
+      const navigated = await this.router.navigate(['/auth/login']);
+      if (!navigated) {
+        throw new Error('Setup is complete, but the login page could not be opened.');
+      }
+      this.completionStage = null;
+    } catch (error) {
+      console.error('Setup completion failed.', error);
+      this.errorMessage = errorMessage(error, 'Setup could not finish. Try again.');
+      this.errorAction = this.completionStage;
+      this.state = 'error';
+    }
+  }
+
+  private callbackParameters(): URLSearchParams {
+    const callbackData = this.router.url.split(/[?#]/).slice(1).join('&').replace(/&amp;/g, '&');
+    return new URLSearchParams(callbackData);
+  }
+
+  private isAuthCallback(): boolean {
+    const parameters = this.callbackParameters();
+    return ['code', 'access_token', 'error', 'error_code'].some((name) => parameters.has(name));
+  }
+
+  private isExpiredConfirmationCallback(): boolean {
+    const parameters = this.callbackParameters();
+    const code = parameters.get('error_code');
+    const description = parameters.get('error_description') ?? '';
+    return code === 'otp_expired' ||
+      (parameters.get('error') === 'access_denied' && /invalid|expired/i.test(description));
+  }
+
+  private setSignInEmail(email: string | null | undefined): void {
+    if (!this.signInForm.controls.email.value && email) {
+      this.signInForm.controls.email.setValue(email);
     }
   }
 
@@ -260,9 +498,11 @@ export class SetupWizardComponent {
       this.errorMessage = 'The Setup Code is incorrect.';
     } else if (message.includes('setup is already complete')) {
       this.errorMessage = 'Setup is already complete. Sign in instead.';
-      this.router.navigate(['/auth/login']);
+      void this.router.navigate(['/auth/login']).catch((navigationError) => {
+        console.error('Could not open the login page.', navigationError);
+      });
     } else {
-      this.errorMessage = 'Setup could not start. Check your details and try again.';
+      this.errorMessage = errorMessage(error, 'Setup could not start. Check your details and try again.');
     }
   }
 }
