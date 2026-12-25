@@ -109,6 +109,12 @@ export class SetupWizardComponent {
         Validators.compose([Validators.required])
       )
     }, { validators: passwordsMatch });
+
+    this.steps.forEach((step, stepIndex) => {
+      step.fields.forEach((field) => {
+        this.setupForm.controls[field].valueChanges.subscribe(() => this.clearCompletedStepsFrom(stepIndex));
+      });
+    });
   }
 
   get currentStep(): SetupStep {
@@ -169,7 +175,7 @@ export class SetupWizardComponent {
       return;
     }
     if (!this.validateStep(this.currentStepIndex)) {
-      this.completedSteps.delete(this.currentStepIndex);
+      this.clearCompletedStepsFrom(this.currentStepIndex);
       return;
     }
     this.completedSteps.add(this.currentStepIndex);

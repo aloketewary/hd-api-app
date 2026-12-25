@@ -120,8 +120,12 @@
                         [type]="hidePassword ? 'password' : 'text'" autocomplete="new-password" required
                         [attr.aria-invalid]="fieldError('password') ? 'true' : null"
                         [attr.aria-describedby]="describedBy('password', 'password-hint')" />
-                      <p-inputicon (click)="hidePassword = !hidePassword" class="cur-pointer">
-                        <svg [pIcon]="hidePassword ? 'eye-slash' : 'eye'" [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"></svg>
+                      <p-inputicon>
+                        <button type="button" class="password-toggle"
+                          [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"
+                          (click)="hidePassword = !hidePassword">
+                          <svg [pIcon]="hidePassword ? 'eye-slash' : 'eye'" aria-hidden="true"></svg>
+                        </button>
                       </p-inputicon>
                     </p-iconfield>
                     <label for="password">Password</label>
@@ -139,8 +143,12 @@
                         [type]="hideConfirmPassword ? 'password' : 'text'" autocomplete="new-password" required
                         [attr.aria-invalid]="fieldError('confirmPassword') ? 'true' : null"
                         [attr.aria-describedby]="describedBy('confirmPassword')" />
-                      <p-inputicon (click)="hideConfirmPassword = !hideConfirmPassword" class="cur-pointer">
-                        <svg [pIcon]="hideConfirmPassword ? 'eye-slash' : 'eye'" [attr.aria-label]="hideConfirmPassword ? 'Show password' : 'Hide password'"></svg>
+                      <p-inputicon>
+                        <button type="button" class="password-toggle"
+                          [attr.aria-label]="hideConfirmPassword ? 'Show password' : 'Hide password'"
+                          (click)="hideConfirmPassword = !hideConfirmPassword">
+                          <svg [pIcon]="hideConfirmPassword ? 'eye-slash' : 'eye'" aria-hidden="true"></svg>
+                        </button>
                       </p-inputicon>
                     </p-iconfield>
                     <label for="confirmPassword">Confirm password</label>
