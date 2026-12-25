@@ -19,6 +19,13 @@ export type SetupFieldName =
   | 'password'
   | 'confirmPassword';
 
+interface SetupStep {
+  label: string;
+  title: string;
+  description: string;
+  fields: SetupFieldName[];
+}
+
 export function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   const password = group.get('password')?.value;
   const confirmPassword = group.get('confirmPassword')?.value;
@@ -45,6 +52,30 @@ export class SetupWizardComponent {
   errorMessage: string | null = null;
   submitted = false;
   busy = false;
+  hidePassword = true;
+  hideConfirmPassword = true;
+  currentStepIndex = 0;
+  readonly completedSteps = new Set<number>();
+  readonly steps: SetupStep[] = [
+    {
+      label: 'Setup Code',
+      title: 'Enter the Setup Code',
+      description: 'Use the one-time code generated in the Supabase SQL editor to authorize this first-time setup.',
+      fields: ['setupCode']
+    },
+    {
+      label: 'Company details',
+      title: 'Add company details',
+      description: 'Choose the company name that will appear in HardwareDash.',
+      fields: ['companyName']
+    },
+    {
+      label: 'Admin account',
+      title: 'Create the admin account',
+      description: 'Use an email address you can open. HardwareDash sends a confirmation link there.',
+      fields: ['adminFullName', 'adminEmail', 'password', 'confirmPassword']
+    }
+  ];
   setupForm: UntypedFormGroup;
 
   constructor(
@@ -80,6 +111,16 @@ export class SetupWizardComponent {
     }, { validators: passwordsMatch });
   }
 
+  get currentStep(): SetupStep {
+    return this.steps[this.currentStepIndex];
+  }
+
+  /** Lists the hint and error element IDs that describe a field, for screen readers. */
+  describedBy(name: SetupFieldName, hintId?: string): string | null {
+    const ids = [hintId, this.fieldError(name) ? `${name}-error` : null].filter(Boolean);
+    return ids.length ? ids.join(' ') : null;
+  }
+
   fieldError(name: SetupFieldName): string | null {
     const control = this.setupForm.controls[name];
     if (!control.touched && !this.submitted) {
@@ -100,15 +141,64 @@ export class SetupWizardComponent {
     return null;
   }
 
+  isStepCompleted(stepIndex: number): boolean {
+    return this.completedSteps.has(stepIndex);
+  }
+
+  canNavigateToStep(stepIndex: number): boolean {
+    return stepIndex >= 0 && stepIndex < this.steps.length &&
+      (stepIndex <= this.currentStepIndex || this.completedSteps.has(stepIndex));
+  }
+
+  goToStep(stepIndex: number): void {
+    if (this.busy || !this.canNavigateToStep(stepIndex)) {
+      return;
+    }
+    if (stepIndex !== this.currentStepIndex) {
+      this.currentStepIndex = stepIndex;
+      this.errorMessage = null;
+    }
+  }
+
+  previousStep(): void {
+    this.goToStep(this.currentStepIndex - 1);
+  }
+
+  nextStep(): void {
+    if (this.busy || this.currentStepIndex >= this.steps.length - 1) {
+      return;
+    }
+    if (!this.validateStep(this.currentStepIndex)) {
+      this.completedSteps.delete(this.currentStepIndex);
+      return;
+    }
+    this.completedSteps.add(this.currentStepIndex);
+    this.currentStepIndex += 1;
+    this.errorMessage = null;
+  }
+
   async onSubmit(): Promise<void> {
     if (this.busy) {
       return;
     }
-    this.submitted = true;
-    this.errorMessage = null;
-    if (this.setupForm.invalid) {
+    if (this.currentStepIndex < this.steps.length - 1) {
+      this.nextStep();
       return;
     }
+
+    this.submitted = true;
+    this.errorMessage = null;
+    this.setupForm.updateValueAndValidity();
+    if (this.setupForm.invalid) {
+      this.setupForm.markAllAsTouched();
+      const firstInvalidStep = this.steps.findIndex((step) => this.stepHasErrors(step));
+      if (firstInvalidStep !== -1) {
+        this.clearCompletedStepsFrom(firstInvalidStep);
+        this.currentStepIndex = firstInvalidStep;
+      }
+      return;
+    }
+    this.completedSteps.add(this.currentStepIndex);
     if (!environment.APP_BASE_URL) {
       this.errorMessage = 'App base URL is not configured.';
       return;
@@ -134,6 +224,27 @@ export class SetupWizardComponent {
     } finally {
       this.busy = false;
     }
+  }
+
+  private validateStep(stepIndex: number): boolean {
+    const step = this.steps[stepIndex];
+    step.fields.forEach((name) => this.setupForm.controls[name].markAsTouched());
+    this.setupForm.updateValueAndValidity();
+    return !this.stepHasErrors(step);
+  }
+
+  private stepHasErrors(step: SetupStep): boolean {
+    const hasInvalidControl = step.fields.some((name) => this.setupForm.controls[name].invalid);
+    const hasPasswordMismatch = step.fields.includes('confirmPassword') && this.setupForm.hasError('mismatch');
+    return hasInvalidControl || hasPasswordMismatch;
+  }
+
+  private clearCompletedStepsFrom(stepIndex: number): void {
+    this.completedSteps.forEach((completedStep) => {
+      if (completedStep >= stepIndex) {
+        this.completedSteps.delete(completedStep);
+      }
+    });
   }
 
   private showBeginError(error: unknown): void {

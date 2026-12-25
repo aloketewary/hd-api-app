@@ -1,8 +1,240 @@
 :host {
   display: block;
+}
+
+.setup-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 2rem 1rem;
+  background: var(--p-surface-100, #f4f5f7);
+}
+
+.setup-card {
+  width: min(100%, 30rem);
+}
+
+.setup-body {
   padding: 2rem;
 }
 
+.setup-logo {
+  width: 3rem;
+  height: 3rem;
+}
+
+.setup-lead {
+  margin: 0;
+  text-align: center;
+  line-height: 1.5;
+}
+
 .setup-form {
-  width: min(100%, 28rem);
+  gap: 1.25rem;
+}
+
+.setup-progress-list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-progress-item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+
+  &:not(:last-child)::after {
+    position: absolute;
+    z-index: 0;
+    top: 0.75rem;
+    right: calc(-50% + 0.75rem);
+    left: calc(50% + 0.75rem);
+    height: 1px;
+    background: var(--p-surface-300, #d1d5db);
+    content: '';
+  }
+
+  &.is-complete:not(:last-child)::after {
+    background: var(--p-primary-color, #2563eb);
+  }
+}
+
+.setup-progress-button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.25rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--p-text-muted-color, #6b7280);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    border-radius: 0.5rem;
+    outline: 2px solid var(--p-primary-color, #2563eb);
+    outline-offset: 2px;
+  }
+
+  &.is-current {
+    color: var(--p-text-color, #1f2937);
+    font-weight: 600;
+  }
+}
+
+.setup-progress-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  box-sizing: border-box;
+  border: 1px solid var(--p-surface-400, #9ca3af);
+  border-radius: 50%;
+  background: var(--p-surface-0, #fff);
+  color: inherit;
+  font-size: 0.75rem;
+  line-height: 1;
+
+  svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+}
+
+.setup-progress-button.is-current .setup-progress-marker,
+.setup-progress-item.is-complete .setup-progress-marker {
+  border-color: var(--p-primary-color, #2563eb);
+  background: var(--p-primary-color, #2563eb);
+  color: var(--p-primary-contrast-color, #fff);
+}
+
+.setup-progress-label {
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.setup-step-intro {
+  margin-bottom: 1.25rem;
+
+  h2 {
+    margin: 0 0 0.4rem;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+.setup-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.setup-group-title {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--p-text-muted-color, #6b7280);
+}
+
+.setup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+
+  small {
+    display: block;
+  }
+}
+
+.setup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.setup-actions p-button:only-child {
+  margin-left: auto;
+}
+
+.setup-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+
+  svg {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.125rem;
+  }
+}
+
+.setup-status {
+  text-align: center;
+
+  p,
+  ol {
+    margin: 0;
+  }
+}
+
+.setup-status-icon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--p-primary-color, #2563eb);
+}
+
+.setup-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  text-align: left;
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .setup-page {
+    padding: 1rem 0.5rem;
+  }
+
+  .setup-body {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .setup-progress-label {
+    font-size: 0.6875rem;
+  }
 }

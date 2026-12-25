@@ -1,105 +1,203 @@
-<div class="fx-layout-column fx-layoutalign-center-center fx-layoutgap-10px">
-  <h1 class="school-font size-20 weight-500">First-time setup</h1>
+<div class="setup-page fx-layout-column fx-layoutalign-center-center">
+  <p-card styleClass="setup-card">
+    <div class="setup-body fx-layout-column fx-layoutgap-10px">
+      <header class="fx-layout-column fx-layoutalign-center-center fx-layoutgap-10px">
+        <svg pIcon="wrench" class="logo-font setup-logo" aria-hidden="true"></svg>
+        <h1 class="school-font size-20 weight-500">Set up HardwareDash</h1>
+        @if (state === 'form') {
+          <p class="font-regular-14 col-grey setup-lead">
+            Create the company and the first admin account. You need the Setup Code from the person who set up this Supabase project.
+          </p>
+        }
+      </header>
 
-  @if (state === 'form') {
-    <form class="setup-form fx-layout-column fx-layoutgap-10px" [formGroup]="setupForm" (ngSubmit)="onSubmit()" novalidate>
-      @if (errorMessage) {
-        <p class="font-regular-14 p-error" role="alert">{{ errorMessage }}</p>
+      @if (state === 'form') {
+        <form class="setup-form fx-layout-column" [formGroup]="setupForm" (ngSubmit)="onSubmit()" novalidate>
+          @if (errorMessage) {
+            <div class="setup-banner p-error" role="alert">
+              <svg pIcon="exclamation-triangle" aria-hidden="true"></svg>
+              <span>{{ errorMessage }}</span>
+            </div>
+          }
+
+          <nav class="setup-progress" aria-label="Setup progress">
+            <ol class="setup-progress-list">
+              @for (step of steps; track step.label; let index = $index) {
+                <li class="setup-progress-item" [class.is-complete]="isStepCompleted(index)">
+                  <button type="button" class="setup-progress-button"
+                    [class.is-current]="currentStepIndex === index"
+                    [disabled]="busy || !canNavigateToStep(index)"
+                    [attr.aria-current]="currentStepIndex === index ? 'step' : null"
+                    [attr.aria-label]="step.label + (isStepCompleted(index) ? ', completed' : '')"
+                    (click)="goToStep(index)">
+                    <span class="setup-progress-marker" aria-hidden="true">
+                      @if (isStepCompleted(index)) {
+                        <svg pIcon="check" aria-hidden="true"></svg>
+                      } @else {
+                        {{ index + 1 }}
+                      }
+                    </span>
+                    <span class="setup-progress-label">{{ step.label }}</span>
+                  </button>
+                </li>
+              }
+            </ol>
+          </nav>
+
+          <section class="setup-step-panel" aria-labelledby="setup-step-title">
+            <div class="setup-step-intro">
+              <h2 id="setup-step-title" class="school-font size-18 weight-500">{{ currentStep.title }}</h2>
+              <p class="font-regular-14 col-grey">{{ currentStep.description }}</p>
+            </div>
+
+            @if (currentStepIndex === 0) {
+              <fieldset class="setup-group">
+                <legend class="setup-group-title">Setup code</legend>
+                <div class="setup-field">
+                  <p-floatlabel variant="on" styleClass="flex-full">
+                    <input pInputText id="setupCode" class="flex-full" formControlName="setupCode" autocomplete="off" required autofocus
+                      [attr.aria-invalid]="fieldError('setupCode') ? 'true' : null"
+                      [attr.aria-describedby]="describedBy('setupCode', 'setupCode-hint')" />
+                    <label for="setupCode">Setup Code</label>
+                  </p-floatlabel>
+                  <small id="setupCode-hint" class="col-grey">Generated once in the Supabase SQL editor.</small>
+                  @if (fieldError('setupCode'); as error) {
+                    <small id="setupCode-error" class="p-error">{{ error }}</small>
+                  }
+                </div>
+              </fieldset>
+            }
+
+            @if (currentStepIndex === 1) {
+              <fieldset class="setup-group">
+                <legend class="setup-group-title">Company details</legend>
+                <div class="setup-field">
+                  <p-floatlabel variant="on" styleClass="flex-full">
+                    <input pInputText id="companyName" class="flex-full" formControlName="companyName" autocomplete="organization" required
+                      [attr.aria-invalid]="fieldError('companyName') ? 'true' : null"
+                      [attr.aria-describedby]="describedBy('companyName')" />
+                    <label for="companyName">Company name</label>
+                  </p-floatlabel>
+                  @if (fieldError('companyName'); as error) {
+                    <small id="companyName-error" class="p-error">{{ error }}</small>
+                  }
+                </div>
+              </fieldset>
+            }
+
+            @if (currentStepIndex === 2) {
+              <fieldset class="setup-group">
+                <legend class="setup-group-title">Admin account</legend>
+                <div class="setup-field">
+                  <p-floatlabel variant="on" styleClass="flex-full">
+                    <input pInputText id="adminFullName" class="flex-full" formControlName="adminFullName" autocomplete="name" required
+                      [attr.aria-invalid]="fieldError('adminFullName') ? 'true' : null"
+                      [attr.aria-describedby]="describedBy('adminFullName')" />
+                    <label for="adminFullName">Admin full name</label>
+                  </p-floatlabel>
+                  @if (fieldError('adminFullName'); as error) {
+                    <small id="adminFullName-error" class="p-error">{{ error }}</small>
+                  }
+                </div>
+
+                <div class="setup-field">
+                  <p-floatlabel variant="on" styleClass="flex-full">
+                    <input pInputText id="adminEmail" class="flex-full" formControlName="adminEmail" type="email" autocomplete="email" required
+                      [attr.aria-invalid]="fieldError('adminEmail') ? 'true' : null"
+                      [attr.aria-describedby]="describedBy('adminEmail', 'adminEmail-hint')" />
+                    <label for="adminEmail">Admin email</label>
+                  </p-floatlabel>
+                  <small id="adminEmail-hint" class="col-grey">We send a confirmation link here. Setup finishes after you open it.</small>
+                  @if (fieldError('adminEmail'); as error) {
+                    <small id="adminEmail-error" class="p-error">{{ error }}</small>
+                  }
+                </div>
+
+                <div class="setup-field">
+                  <p-floatlabel variant="on" styleClass="flex-full">
+                    <p-iconfield iconPosition="right" class="flex-full">
+                      <input pInputText id="password" class="flex-full" formControlName="password"
+                        [type]="hidePassword ? 'password' : 'text'" autocomplete="new-password" required
+                        [attr.aria-invalid]="fieldError('password') ? 'true' : null"
+                        [attr.aria-describedby]="describedBy('password', 'password-hint')" />
+                      <p-inputicon (click)="hidePassword = !hidePassword" class="cur-pointer">
+                        <svg [pIcon]="hidePassword ? 'eye-slash' : 'eye'" [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"></svg>
+                      </p-inputicon>
+                    </p-iconfield>
+                    <label for="password">Password</label>
+                  </p-floatlabel>
+                  <small id="password-hint" class="col-grey">At least 8 characters.</small>
+                  @if (fieldError('password'); as error) {
+                    <small id="password-error" class="p-error">{{ error }}</small>
+                  }
+                </div>
+
+                <div class="setup-field">
+                  <p-floatlabel variant="on" styleClass="flex-full">
+                    <p-iconfield iconPosition="right" class="flex-full">
+                      <input pInputText id="confirmPassword" class="flex-full" formControlName="confirmPassword"
+                        [type]="hideConfirmPassword ? 'password' : 'text'" autocomplete="new-password" required
+                        [attr.aria-invalid]="fieldError('confirmPassword') ? 'true' : null"
+                        [attr.aria-describedby]="describedBy('confirmPassword')" />
+                      <p-inputicon (click)="hideConfirmPassword = !hideConfirmPassword" class="cur-pointer">
+                        <svg [pIcon]="hideConfirmPassword ? 'eye-slash' : 'eye'" [attr.aria-label]="hideConfirmPassword ? 'Show password' : 'Hide password'"></svg>
+                      </p-inputicon>
+                    </p-iconfield>
+                    <label for="confirmPassword">Confirm password</label>
+                  </p-floatlabel>
+                  @if (fieldError('confirmPassword'); as error) {
+                    <small id="confirmPassword-error" class="p-error">{{ error }}</small>
+                  }
+                </div>
+              </fieldset>
+            }
+          </section>
+
+          <div class="setup-actions">
+            @if (currentStepIndex > 0) {
+              <p-button type="button" label="Back" severity="secondary" [disabled]="busy" (onClick)="previousStep()" />
+            }
+            @if (currentStepIndex < steps.length - 1) {
+              <p-button type="button" label="Continue" [disabled]="busy" (onClick)="nextStep()" />
+            } @else {
+              <p-button type="submit" [label]="busy ? 'Creating account...' : 'Create admin account'" [disabled]="busy" />
+            }
+          </div>
+        </form>
       }
 
-      <div class="fx-layout-column">
-        <p-floatlabel variant="on" styleClass="flex-full">
-          <input pInputText id="setupCode" class="flex-full" formControlName="setupCode" autocomplete="off" required
-            [attr.aria-invalid]="fieldError('setupCode') ? 'true' : null"
-            [attr.aria-describedby]="fieldError('setupCode') ? 'setupCode-error' : null" />
-          <label for="setupCode">Setup Code</label>
-        </p-floatlabel>
-        @if (fieldError('setupCode'); as error) {
-          <small id="setupCode-error" class="p-error">{{ error }}</small>
-        }
-      </div>
+      @if (state === 'confirm-email') {
+        <section class="setup-status fx-layout-column fx-layoutalign-center-center fx-layoutgap-10px" role="status">
+          <svg pIcon="envelope" class="setup-status-icon" aria-hidden="true"></svg>
+          <h2 class="school-font size-20 weight-500">Confirm your admin email</h2>
+          <p class="font-regular-14">
+            We sent a confirmation link to <strong>{{ setupForm.value.adminEmail }}</strong>.
+          </p>
+          <ol class="setup-steps font-regular-14">
+            <li>Open the confirmation email. Check the spam folder if it is missing.</li>
+            <li>Open the link. Setup finishes after the email is confirmed.</li>
+          </ol>
+        </section>
+      }
 
-      <div class="fx-layout-column">
-        <p-floatlabel variant="on" styleClass="flex-full">
-          <input pInputText id="companyName" class="flex-full" formControlName="companyName" required
-            [attr.aria-invalid]="fieldError('companyName') ? 'true' : null"
-            [attr.aria-describedby]="fieldError('companyName') ? 'companyName-error' : null" />
-          <label for="companyName">Company name</label>
-        </p-floatlabel>
-        @if (fieldError('companyName'); as error) {
-          <small id="companyName-error" class="p-error">{{ error }}</small>
-        }
-      </div>
+      @if (state === 'sign-in') {
+        <section class="setup-status fx-layout-column fx-layoutalign-center-center" role="status">
+          <p class="font-regular-14">Sign-in placeholder.</p>
+        </section>
+      }
 
-      <div class="fx-layout-column">
-        <p-floatlabel variant="on" styleClass="flex-full">
-          <input pInputText id="adminFullName" class="flex-full" formControlName="adminFullName" required
-            [attr.aria-invalid]="fieldError('adminFullName') ? 'true' : null"
-            [attr.aria-describedby]="fieldError('adminFullName') ? 'adminFullName-error' : null" />
-          <label for="adminFullName">Admin full name</label>
-        </p-floatlabel>
-        @if (fieldError('adminFullName'); as error) {
-          <small id="adminFullName-error" class="p-error">{{ error }}</small>
-        }
-      </div>
+      @if (state === 'finishing') {
+        <section class="setup-status fx-layout-column fx-layoutalign-center-center" role="status">
+          <p class="font-regular-14">Finishing setup placeholder.</p>
+        </section>
+      }
 
-      <div class="fx-layout-column">
-        <p-floatlabel variant="on" styleClass="flex-full">
-          <input pInputText id="adminEmail" class="flex-full" formControlName="adminEmail" type="email" required
-            [attr.aria-invalid]="fieldError('adminEmail') ? 'true' : null"
-            [attr.aria-describedby]="fieldError('adminEmail') ? 'adminEmail-error' : null" />
-          <label for="adminEmail">Admin email</label>
-        </p-floatlabel>
-        @if (fieldError('adminEmail'); as error) {
-          <small id="adminEmail-error" class="p-error">{{ error }}</small>
-        }
-      </div>
-
-      <div class="fx-layout-column">
-        <p-floatlabel variant="on" styleClass="flex-full">
-          <input pInputText id="password" class="flex-full" formControlName="password" type="password"
-            autocomplete="new-password" required
-            [attr.aria-invalid]="fieldError('password') ? 'true' : null"
-            [attr.aria-describedby]="fieldError('password') ? 'password-error' : null" />
-          <label for="password">Password</label>
-        </p-floatlabel>
-        @if (fieldError('password'); as error) {
-          <small id="password-error" class="p-error">{{ error }}</small>
-        }
-      </div>
-
-      <div class="fx-layout-column">
-        <p-floatlabel variant="on" styleClass="flex-full">
-          <input pInputText id="confirmPassword" class="flex-full" formControlName="confirmPassword" type="password"
-            autocomplete="new-password" required
-            [attr.aria-invalid]="fieldError('confirmPassword') ? 'true' : null"
-            [attr.aria-describedby]="fieldError('confirmPassword') ? 'confirmPassword-error' : null" />
-          <label for="confirmPassword">Confirm password</label>
-        </p-floatlabel>
-        @if (fieldError('confirmPassword'); as error) {
-          <small id="confirmPassword-error" class="p-error">{{ error }}</small>
-        }
-      </div>
-
-      <div class="m-t-10 fx-layout-row fx-layoutalign-center">
-        <p-button type="submit" styleClass="flex-full" label="Create admin account" [disabled]="busy" />
-      </div>
-    </form>
-  }
-
-  @if (state === 'confirm-email') {
-    <p class="font-regular-14" role="status">Check your email to confirm the admin address, then open the link. Setup finishes after you confirm.</p>
-  }
-
-  @if (state === 'sign-in') {
-    <p class="font-regular-14">Sign-in placeholder.</p>
-  }
-
-  @if (state === 'finishing') {
-    <p class="font-regular-14">Finishing setup placeholder.</p>
-  }
-
-  @if (state === 'error') {
-    <p class="font-regular-14 p-error" role="alert">{{ errorMessage }}</p>
-  }
+      @if (state === 'error') {
+        <div class="setup-banner p-error" role="alert">
+          <svg pIcon="exclamation-triangle" aria-hidden="true"></svg>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+    </div>
+  </p-card>
 </div>
