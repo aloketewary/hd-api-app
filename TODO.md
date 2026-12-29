@@ -15,9 +15,9 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Forgot password.** The sign-in page has no reset link.
 
 ## Billing
-- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270111000000_bill_prefix.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
+- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270112000000_import_tax_rate.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
 - [x] **Discount limit per role in the UI.** Done on the Roles page (shown for roles that can apply discounts). Seeded limits: Billing 5, Sales 5, Store Manager 20 (the Store Manager role also holds `discounts.override`, so its limit does not bind).
-- [x] **Tax rate on a product.** Done: a Tax (%) field on the Products form. Still open: the Excel import does not read a tax column, so imported products start at 0 percent.
+- [x] **Tax rate on a product.** Done: a Tax (%) field on the Products form. The Excel import reads a "Tax %" column too (migration `20270112000000_import_tax_rate.sql`); a blank cell means 0.
 - [x] **Workspace billing settings in the UI.** Done: Workspace > Billing (GST number, financial year start, time zone).
 - [x] **Editable bill number prefix.** Done: Locations > Edit > Bill number prefix (migration `20270111000000_bill_prefix.sql`). A change applies at once to a series that has issued nothing; otherwise from the next financial year.
 - [ ] **Cost on bills for margin reports.** `bill_items.unit_cost` is stored and hidden from clients. A permission-checked reader (for `products.cost.view`) comes with the margin report.

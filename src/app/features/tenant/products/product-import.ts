@@ -17,6 +17,8 @@ export interface ImportRow {
   sellingPrice: number;
   onSale: boolean;
   salePrice: number;
+  /** Tax in percent, for example 18. A blank cell means 0. */
+  taxRate: number;
 }
 
 export interface ParsedImport {
@@ -27,12 +29,12 @@ export interface ParsedImport {
 /** Column titles of the downloadable template, in order. */
 export const TEMPLATE_HEADERS = [
   'Product', 'Local name', 'Code', 'Variant', 'Unit', 'Stock',
-  'Buy price', 'Wholesale price', 'Selling price', 'On sale', 'Sale price'
+  'Buy price', 'Wholesale price', 'Selling price', 'On sale', 'Sale price', 'Tax %'
 ];
 
 export const TEMPLATE_EXAMPLES: Array<Array<string | number>> = [
-  ['Hex bolt', '', 'HB-8-40', 'M8 x 40 mm', 'pc', 120, 2.5, 3, 4, 'no', 0],
-  ['Hex bolt', '', 'HB-8-60', 'M8 x 60 mm', 'pc', 80, 3, 3.5, 5, 'yes', 4.5]
+  ['Hex bolt', '', 'HB-8-40', 'M8 x 40 mm', 'pc', 120, 2.5, 3, 4, 'no', 0, 18],
+  ['Hex bolt', '', 'HB-8-60', 'M8 x 60 mm', 'pc', 80, 3, 3.5, 5, 'yes', 4.5, 18]
 ];
 
 type Field = keyof Omit<ImportRow, 'row'>;
@@ -49,15 +51,16 @@ const HEADER_ALIASES: Record<Field, string[]> = {
   wholesalePrice: ['wholesaleprice', 'wholesale'],
   sellingPrice: ['sellingprice', 'retailprice', 'price', 'mrp'],
   onSale: ['onsale', 'sale', 'offer'],
-  salePrice: ['saleprice', 'onsaleprice', 'offerprice']
+  salePrice: ['saleprice', 'onsaleprice', 'offerprice'],
+  taxRate: ['tax', 'taxpct', 'taxpercent', 'taxrate', 'gst', 'gstpct', 'gstrate', 'gstpercent']
 };
 
 const FIELD_TITLES: Record<Field, string> = {
   product: 'Product', localName: 'Local name', code: 'Code', variant: 'Variant', unit: 'Unit', stock: 'Stock',
-  buyPrice: 'Buy price', wholesalePrice: 'Wholesale price', sellingPrice: 'Selling price', onSale: 'On sale', salePrice: 'Sale price'
+  buyPrice: 'Buy price', wholesalePrice: 'Wholesale price', sellingPrice: 'Selling price', onSale: 'On sale', salePrice: 'Sale price', taxRate: 'Tax %'
 };
 
-const NUMBER_FIELDS: Field[] = ['stock', 'buyPrice', 'wholesalePrice', 'sellingPrice', 'salePrice'];
+const NUMBER_FIELDS: Field[] = ['stock', 'buyPrice', 'wholesalePrice', 'sellingPrice', 'salePrice', 'taxRate'];
 const MAX_PROBLEMS = 10;
 export const MAX_IMPORT_ROWS = 2000;
 
@@ -73,7 +76,8 @@ function toNumber(value: unknown): number | null {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? value : null;
   }
-  const cleaned = text(value).replace(/,/g, '');
+  // "18%" is read as 18.
+  const cleaned = text(value).replace(/,/g, '').replace(/%$/, '').trim();
   if (cleaned === '') {
     return 0;
   }
@@ -143,7 +147,8 @@ export function parseImportSheet(grid: unknown[][]): ParsedImport {
       wholesalePrice: 0,
       sellingPrice: 0,
       onSale: toBoolean(cell(cells, 'onSale')),
-      salePrice: 0
+      salePrice: 0,
+      taxRate: 0
     };
     if (!row.product) {
       addProblem(`Row ${rowNumber}: the product name is empty.`);
@@ -160,6 +165,9 @@ export function parseImportSheet(grid: unknown[][]): ParsedImport {
       } else {
         row[field as 'stock'] = value;
       }
+    }
+    if (row.taxRate > 100) {
+      addProblem(`Row ${rowNumber}: "${FIELD_TITLES.taxRate}" is between 0 and 100.`);
     }
     if (row.onSale && row.salePrice <= 0) {
       addProblem(`Row ${rowNumber}: a row on sale needs a "Sale price" above zero.`);

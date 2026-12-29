@@ -1,7 +1,7 @@
 import { MAX_IMPORT_ROWS, parseImportSheet, TEMPLATE_EXAMPLES, TEMPLATE_HEADERS } from './product-import';
 
 describe('parseImportSheet', () => {
-  const header = ['Product', 'Local name', 'Code', 'Variant', 'Unit', 'Stock', 'Buy price', 'Wholesale price', 'Selling price', 'On sale', 'Sale price'];
+  const header = ['Product', 'Local name', 'Code', 'Variant', 'Unit', 'Stock', 'Buy price', 'Wholesale price', 'Selling price', 'On sale', 'Sale price', 'Tax %'];
 
   it('reads the downloadable template without problems', () => {
     const result = parseImportSheet([TEMPLATE_HEADERS, ...TEMPLATE_EXAMPLES]);
@@ -9,7 +9,7 @@ describe('parseImportSheet', () => {
     expect(result.rows.length).toBe(2);
     expect(result.rows[1]).toEqual({
       row: 3, product: 'Hex bolt', localName: '', code: 'HB-8-60', variant: 'M8 x 60 mm', unit: 'pc', stock: 80,
-      buyPrice: 3, wholesalePrice: 3.5, sellingPrice: 5, onSale: true, salePrice: 4.5
+      buyPrice: 3, wholesalePrice: 3.5, sellingPrice: 5, onSale: true, salePrice: 4.5, taxRate: 18
     });
   });
 
@@ -70,5 +70,20 @@ describe('parseImportSheet', () => {
     expect(parseImportSheet([header]).problems).toEqual(['The file has no rows below the header.']);
     const big = Array.from({ length: MAX_IMPORT_ROWS + 1 }, (_, i) => [`P${i}`, '', '', '', 'pc', 1, 1, 1, 1, '', '']);
     expect(parseImportSheet([header, ...big]).problems[0]).toContain('Import at most 2000 rows');
+  });
+  it('reads the tax column in percent, with or without a % sign, and a blank as zero', () => {
+    const result = parseImportSheet([
+      ['Product', 'Unit', 'GST %'],
+      ['Bolt', 'pc', 18],
+      ['Nut', 'pc', '12.5%'],
+      ['Washer', 'pc', '']
+    ]);
+    expect(result.problems).toEqual([]);
+    expect(result.rows.map(row => row.taxRate)).toEqual([18, 12.5, 0]);
+  });
+  it('refuses a tax above 100 or below 0', () => {
+    const result = parseImportSheet([['Product', 'Unit', 'Tax'], ['Bolt', 'pc', 101], ['Nut', 'pc', -1]]);
+    expect(result.rows).toEqual([]);
+    expect(result.problems).toEqual(['Row 2: "Tax %" is between 0 and 100.', 'Row 3: "Tax %" cannot be negative.']);
   });
 });

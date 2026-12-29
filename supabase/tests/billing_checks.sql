@@ -686,4 +686,22 @@ begin
     raise exception 'FAIL B15.16: next year''s series did not use the new prefix';
   end if;
 end $$;
+-- B16 the Excel import carries a tax rate.
+do $$
+begin
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  perform public.import_products('[
+    {"row": 2, "product": "Washer", "code": "WS-1", "variant": "6 mm", "unit": "pc", "stock": 0, "buyPrice": 1, "wholesalePrice": 1, "sellingPrice": 2, "onSale": false, "salePrice": 0, "taxRate": 12.5},
+    {"row": 3, "product": "Washer", "code": "WS-2", "variant": "8 mm", "unit": "pc", "stock": 0, "buyPrice": 1, "wholesalePrice": 1, "sellingPrice": 3, "onSale": false, "salePrice": 0}
+  ]'::jsonb);
+  if (select tax_rate_pct from public.product_variants where code = 'WS-1') <> 12.5 then raise exception 'FAIL B16.1: the imported tax rate was not kept'; end if;
+  if (select tax_rate_pct from public.product_variants where code = 'WS-2') <> 0 then raise exception 'FAIL B16.2: a row with no tax rate is not 0'; end if;
+  perform pg_temp.expect_fail('B16.3', $q$select public.import_products('[
+    {"row": 2, "product": "Rivet", "code": "RV-1", "variant": "", "unit": "pc", "taxRate": 5},
+    {"row": 3, "product": "Rivet", "code": "RV-2", "variant": "big", "unit": "pc", "taxRate": 101}
+  ]'::jsonb)$q$, 'Row 3: A tax rate is between 0 and 100 percent.');
+  if exists (select 1 from public.product_variants where code in ('RV-1', 'RV-2')) then raise exception 'FAIL B16.4: a failed import left rows behind'; end if;
+  reset role;
+end $$;
 rollback;
