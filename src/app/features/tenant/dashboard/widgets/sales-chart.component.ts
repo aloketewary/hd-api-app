@@ -38,7 +38,7 @@ type Chart = ReturnType<EchartsCore['init']>;
     .canvas {
       min-inline-size: 0;
       inline-size: 100%;
-      block-size: 14rem;
+      block-size: 15rem;
       overflow: hidden;
     }
     .sr-only {
@@ -48,6 +48,11 @@ type Chart = ReturnType<EchartsCore['init']>;
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
+    }
+    @media (max-width: 479.98px) {
+      .canvas {
+        block-size: 12rem;
+      }
     }
   `
 })

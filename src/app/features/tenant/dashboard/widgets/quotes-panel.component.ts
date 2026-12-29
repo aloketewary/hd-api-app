@@ -41,7 +41,7 @@ import { formatMoneyCompact } from './format';
   styles: `
     ul {
       display: grid;
-      gap: 0.5rem;
+      gap: 0.625rem;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -49,17 +49,21 @@ import { formatMoneyCompact } from './format';
     a {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      padding: 0.75rem;
+      gap: 0.875rem;
+      min-inline-size: 0;
+      padding: 0.875rem;
+      border: 1px solid var(--platform-border);
       border-radius: 12px;
-      background: var(--platform-hover);
+      background: var(--platform-card);
       color: inherit;
       text-decoration: none;
+      transition: border-color 140ms ease, background-color 140ms ease;
       &.is-warn {
-        background: color-mix(in srgb, var(--platform-tone-warn) 12%, var(--platform-card));
+        background: color-mix(in srgb, var(--platform-tone-warn) 10%, var(--platform-card));
       }
       &:hover {
-        background: color-mix(in srgb, var(--platform-hover), currentColor 8%);
+        border-color: color-mix(in srgb, var(--p-primary-color) 30%, var(--platform-border));
+        background: var(--platform-hover);
       }
       &:focus-visible {
         outline: 2px solid var(--p-primary-color);
@@ -70,11 +74,11 @@ import { formatMoneyCompact } from './format';
       display: grid;
       flex: none;
       place-items: center;
-      inline-size: 2rem;
-      block-size: 2rem;
-      border-radius: 50%;
-      background: var(--platform-card);
-      color: var(--platform-muted);
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--p-primary-color) 9%, var(--platform-card));
+      color: var(--p-primary-color);
       svg {
         inline-size: 1rem;
         block-size: 1rem;
@@ -87,13 +91,15 @@ import { formatMoneyCompact } from './format';
       display: grid;
       flex: 1;
       min-inline-size: 0;
+      gap: 0.125rem;
     }
     .title {
       font-size: 0.875rem;
-      font-weight: 600;
+      font-weight: 620;
     }
     .detail {
       font-size: 0.8125rem;
+      line-height: 1.4;
       color: var(--platform-muted);
     }
     .go {
@@ -105,6 +111,11 @@ import { formatMoneyCompact } from './format';
     .empty {
       margin: 0;
       color: var(--platform-muted);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      a {
+        transition: none;
+      }
     }
   `
 })

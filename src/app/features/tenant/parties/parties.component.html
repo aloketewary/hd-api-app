@@ -95,7 +95,7 @@
     }
   </section>
 </section>
-<p-dialog [header]="editing ? 'Edit ' + editing.name : 'Add a contact'" [modal]="true" [draggable]="false"
+<p-dialog styleClass="tenant-dialog" [header]="editing ? 'Edit ' + editing.name : 'Add a contact'" [modal]="true" [draggable]="false"
   [(visible)]="dialogOpen" [style]="{ width: '36rem', maxWidth: '95vw' }" [closable]="!saving" [closeOnEscape]="!saving">
   @if (saveError) {
     <div class="pf-banner" role="alert">{{ saveError }}</div>

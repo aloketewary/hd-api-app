@@ -18,6 +18,7 @@
 }
 .parties-scroll {
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
 }
 .parties-name {
   font-weight: 500;

@@ -29,7 +29,7 @@ import { formatMoneyCompact } from './format';
   styles: `
     ol {
       display: grid;
-      gap: 0.5rem;
+      gap: 0.25rem;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -37,10 +37,12 @@ import { formatMoneyCompact } from './format';
     li {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      padding: 0.625rem 0.75rem;
-      border-radius: 12px;
-      background: var(--platform-hover);
+      gap: 0.875rem;
+      padding: 0.75rem 0.25rem;
+      border-block-end: 1px solid var(--platform-border);
+      &:last-child {
+        border-block-end: 0;
+      }
     }
     .rank {
       display: grid;
@@ -48,11 +50,11 @@ import { formatMoneyCompact } from './format';
       place-items: center;
       inline-size: 1.75rem;
       block-size: 1.75rem;
-      border-radius: 50%;
-      background: var(--platform-card);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--p-primary-color) 9%, var(--platform-card));
       font-size: 0.8125rem;
       font-weight: 700;
-      color: var(--platform-accent);
+      color: var(--p-primary-color);
     }
     .text {
       display: grid;
@@ -75,13 +77,13 @@ import { formatMoneyCompact } from './format';
       display: block;
       block-size: 0.25rem;
       border-radius: 999px;
-      background: var(--platform-card);
+      background: color-mix(in srgb, var(--p-primary-color) 10%, var(--platform-card));
     }
     .fill {
       display: block;
       block-size: 100%;
       border-radius: 999px;
-      background: var(--platform-accent);
+      background: var(--p-primary-color);
     }
     .revenue {
       flex: none;

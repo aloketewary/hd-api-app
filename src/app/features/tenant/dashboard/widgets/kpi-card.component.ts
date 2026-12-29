@@ -54,16 +54,18 @@ export interface KpiCard {
       position: relative;
       display: grid;
       align-content: start;
-      gap: 0.5rem;
+      gap: 0.625rem;
       block-size: 100%;
-      padding: 1rem;
+      padding: 1.125rem;
       border: 1px solid var(--platform-border);
-      border-radius: 16px;
+      border-radius: 14px;
       background: var(--platform-card);
       color: inherit;
       text-decoration: none;
+      box-shadow: 0 1px 2px light-dark(rgb(24 33 43 / 4%), rgb(0 0 0 / 20%));
     }
     a.metric:hover {
+      border-color: color-mix(in srgb, var(--p-primary-color) 30%, var(--platform-border));
       background: var(--platform-hover);
     }
     a.metric:focus-visible {
@@ -83,9 +85,9 @@ export interface KpiCard {
     }
     dd {
       margin: 0;
-      font-family: Raleway, Roboto, sans-serif;
+      font-family: inherit;
       font-size: 1.75rem;
-      font-weight: 700;
+      font-weight: 680;
       line-height: 1.15;
       font-variant-numeric: tabular-nums;
     }

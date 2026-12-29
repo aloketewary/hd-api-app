@@ -63,7 +63,6 @@ function describe(item: ActivityItem): Pick<Row, 'title' | 'icon' | 'tone'> {
   styles: `
     ul {
       display: grid;
-      gap: 0.5rem;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -71,20 +70,23 @@ function describe(item: ActivityItem): Pick<Row, 'title' | 'icon' | 'tone'> {
     li {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      padding: 0.625rem 0.75rem;
-      border-radius: 12px;
-      background: var(--platform-hover);
+      gap: 0.875rem;
+      min-inline-size: 0;
+      padding: 0.75rem 0.25rem;
+      border-block-end: 1px solid var(--platform-border);
+      &:last-child {
+        border-block-end: 0;
+      }
     }
     .icon {
       display: grid;
       flex: none;
       place-items: center;
-      inline-size: 2rem;
-      block-size: 2rem;
-      border-radius: 50%;
-      background: var(--platform-card);
-      color: var(--platform-muted);
+      inline-size: 2.125rem;
+      block-size: 2.125rem;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--p-primary-color) 9%, var(--platform-card));
+      color: var(--p-primary-color);
       svg {
         inline-size: 1rem;
         block-size: 1rem;
@@ -100,9 +102,10 @@ function describe(item: ActivityItem): Pick<Row, 'title' | 'icon' | 'tone'> {
       display: grid;
       flex: 1;
       min-inline-size: 0;
+      gap: 0.125rem;
     }
     .title {
-      font-weight: 600;
+      font-weight: 620;
       font-size: 0.875rem;
     }
     .detail {
@@ -121,6 +124,14 @@ function describe(item: ActivityItem): Pick<Row, 'title' | 'icon' | 'tone'> {
     .empty {
       margin: 0;
       color: var(--platform-muted);
+    }
+    @media (max-width: 479.98px) {
+      li {
+        gap: 0.625rem;
+      }
+      .when {
+        font-size: 0.75rem;
+      }
     }
   `
 })
