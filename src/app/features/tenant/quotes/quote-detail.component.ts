@@ -9,6 +9,7 @@ import { UI } from '../../../core/ui';
 import { PaymentInput, PaymentMode, billErrorMessage } from '../billing/bills.service';
 import { formatMoney, formatQty, formatStamp, round2 } from '../billing/money';
 import { printSheet } from '../billing/print-sheet';
+import { QuoteReferralComponent } from './quote-referral.component';
 import { QUOTE_STATUS_LABEL, QuoteDetail, QuotesService } from './quotes.service';
 
 interface PaymentRow {
@@ -25,7 +26,7 @@ type Closing = 'reject' | 'cancel';
   selector: 'app-quote-detail',
   templateUrl: './quote-detail.component.html',
   styleUrls: ['./quote-detail.component.scss'],
-  imports: [FormsModule, RouterLink, DialogModule, ...UI]
+  imports: [FormsModule, RouterLink, DialogModule, QuoteReferralComponent, ...UI]
 })
 export class QuoteDetailComponent implements OnInit {
   private readonly quotes = inject(QuotesService);
@@ -70,6 +71,10 @@ export class QuoteDetailComponent implements OnInit {
     return (quote.madeByYou && this.auth.can('quotes.create')) || this.auth.can('quotes.approve');
   }
 
+  /** The referral fee can be set until the quotation is approved. */
+  get canSetReferral(): boolean {
+    return this.auth.can('referrals.manage') && this.quote?.status === 'pending';
+  }
   get canBill(): boolean {
     return this.auth.can('bills.create') && this.quote?.status === 'approved';
   }

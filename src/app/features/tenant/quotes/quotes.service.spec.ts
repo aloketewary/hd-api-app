@@ -84,8 +84,28 @@ describe('QuotesService', () => {
     expect(quote?.party?.phone).toBe('');
     expect(quote?.bill).toBeNull();
     expect(quote?.items[0].lineTotal).toBe(138.06);
+    expect(quote?.referral).toBeNull();
     supabase.rpc.and.resolveTo({ data: null, error: null } as any);
     expect(await service.get('nope')).toBeNull();
+  });
+  it('reads the private referral side when the database sends it, and sets it with the database names', async () => {
+    supabase.rpc.and.resolveTo({
+      data: {
+        id: 'q1', number: 'QMS/2026-27/00001', status: 'pending', createdAt: '2027-01-02T09:00:00Z', validUntil: '2027-01-09',
+        location: { id: 'l1', name: 'Main store' }, party: null, subtotal: 160, discountTotal: 0, taxTotal: 28.8, grandTotal: 188.8, items: [],
+        referral: { referrer: { id: 'r1', name: 'Raju', phone: null }, markupTotal: '40.00', lines: [{ lineNo: 1, quantity: '2.000', baseUnitPrice: '60.00', markupUnit: '20.00' }] }
+      },
+      error: null
+    } as any);
+    const quote = await service.get('q1');
+    expect(quote?.referral).toEqual({ referrer: { id: 'r1', name: 'Raju', phone: '' }, markupTotal: 40, lines: [{ lineNo: 1, quantity: 2, baseUnitPrice: 60, markupUnit: 20 }] });
+    supabase.rpc.and.resolveTo({ data: null, error: null } as any);
+    await service.setReferral('q1', 'r1', [{ lineNo: 1, markupPerUnit: 20 }]);
+    expect(supabase.rpc).toHaveBeenCalledWith('set_quote_referral', { p_quote_id: 'q1', p_referrer_party_id: 'r1', p_markups: [{ line_no: 1, markup_per_unit: 20 }] });
+    await service.setReferral('q1', null, []);
+    expect(supabase.rpc).toHaveBeenCalledWith('set_quote_referral', { p_quote_id: 'q1', p_referrer_party_id: null, p_markups: [] });
+    supabase.rpc.and.resolveTo({ data: null, error: new Error('offline') } as any);
+    await expectAsync(service.setReferral('q1', null, [])).toBeRejectedWithError('offline');
   });
 
   it('reads the dashboard summary as numbers, and zeros when there is no row', async () => {

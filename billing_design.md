@@ -166,3 +166,13 @@ Migration `20270114000000_returns.sql`, checks in `supabase/tests/returns_checks
 - **Sales figures:** sales today, the sales chart, top products and the monthly target subtract returns on the day the return was made.
 - **Final:** a credit note cannot be changed or undone, and a bill with one cannot be voided.
 - **Not built:** store credit, an advance balance, returns without a bill, a returns report by reason.
+
+## Hidden referral fees (built after returns)
+Migration `20270115000000_referrals.sql`, checks in `supabase/tests/referrals_checks.sql`.
+- **Where it enters:** only on a quotation that is waiting for approval, set by `referrals.manage` (`set_quote_referral`). Billing cannot enter a markup on a bill.
+- **Markup:** an amount added to each unit price (at most the price). The quotation's prices, tax and totals are worked out again from the catalogue price, so a second edit never stacks on the first. Every printed page shows only the final price.
+- **Hidden:** `quote_items.markup_unit`, `bill_items.markup_unit` and `quotes.referrer_party_id` are not readable by clients. `get_quote` returns a `referral` block only to people with `referrals.view` or `referrals.manage` (through the definer function `quote_referral`). `get_bill` and `get_credit_note` never carry it.
+- **Owed:** billing the quotation copies the markup onto the bill lines and adds one row to `referral_ledger` (markup times quantity). `pay_referral` pays the oldest bills first and never more than is owed.
+- **Void and return:** voiding a bill cancels an unpaid fee and is refused once any of it was paid. A return takes the markup of the returned items off what is owed.
+- **Screens:** quotation page panel, Sales > Referrals (contractors and what is owed), a contractor page with fees by bill and payouts, and a Referral fees owed card on the dashboard.
+- **Not built:** margin-share fees, voiding a payout, tagging by Sales, margin reports.

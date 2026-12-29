@@ -7,6 +7,7 @@ import { availableNav } from '../../../core/nav/tenant-nav';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { QuotesService, QuotesSummary } from '../quotes/quotes.service';
+import { ReferralsService, ReferralsSummary } from '../referrals/referrals.service';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { ActivityListComponent } from './widgets/activity-list.component';
 import { AttentionPanelComponent } from './widgets/attention-panel.component';
@@ -366,6 +367,7 @@ export class TenantDashboardComponent implements OnInit {
   readonly tenants = inject(TenantService);
   private readonly dashboardData = inject(DashboardService);
   private readonly quotes = inject(QuotesService);
+  private readonly referrals = inject(ReferralsService);
   readonly shortcuts = computed(() => availableNav(permission => this.auth.can(permission)).filter(item => item.id !== 'dashboard'));
   readonly dashboard = computed(() => resolveDashboard(permission => this.auth.can(permission)));
   readonly kpis = signal<Loadable<DashboardKpis>>(loading());
@@ -379,6 +381,7 @@ export class TenantDashboardComponent implements OnInit {
   readonly topProducts = signal<Loadable<TopProduct[]>>(loading());
   readonly salesTarget = signal<Loadable<SalesTarget>>(loading());
   readonly quotesSummary = signal<Loadable<QuotesSummary>>(loading());
+  readonly referralsSummary = signal<Loadable<ReferralsSummary>>(loading());
   readonly salesRangeOptions = [7, 14, 30] as const;
   readonly salesDays = signal<number>(14);
   readonly rangeOptions = [6, 12, 24] as const;
@@ -442,6 +445,8 @@ export class TenantDashboardComponent implements OnInit {
         return this.run(this.salesSeries, () => this.dashboardData.salesSeries(this.salesDays()));
       case 'salesTarget':
         return this.run(this.salesTarget, () => this.dashboardData.salesTarget());
+      case 'referralsSummary':
+        return this.run(this.referralsSummary, () => this.referrals.summary());
       case 'quotesSummary':
         return this.run(this.quotesSummary, () => this.quotes.summary());
       case 'topProducts':
@@ -466,6 +471,7 @@ export class TenantDashboardComponent implements OnInit {
       metric === 'costValue' ? this.costValue().status
       : metric === 'salesToday' || metric === 'credit' ? this.salesSummary().status
       : metric === 'quotesPending' || metric === 'quotesApproved' ? this.quotesSummary().status
+      : metric === 'referralsOwed' ? this.referralsSummary().status
       : this.kpis().status;
     const count = (value: number | null | undefined): string => (value === null || value === undefined ? '–' : formatAmount(value));
     const base = { label: widget.title, state };
@@ -502,6 +508,12 @@ export class TenantDashboardComponent implements OnInit {
         const ready = this.quotesSummary().data;
         return { ...base, value: ready ? String(ready.approvedCount) : '–', icon: 'check-circle', link: this.tenants.link('/home/quotes'), query: { status: 'approved' },
           hint: ready ? `${formatMoneyCompact(ready.approvedValue)} waiting to be billed` : '' };
+      }
+      case 'referralsOwed': {
+        const owed = this.referralsSummary().data;
+        return { ...base, value: owed ? formatMoneyCompact(owed.owed) : '–', icon: 'share-alt', link: this.tenants.link('/home/referrals'),
+          tone: (owed?.owed ?? 0) > 0 ? 'warn' : undefined,
+          hint: owed ? (owed.openBills > 0 ? `${owed.parties} ${owed.parties === 1 ? 'contractor' : 'contractors'}, ${owed.openBills} ${owed.openBills === 1 ? 'bill' : 'bills'}` : 'Nothing owed') : '' };
       }
       case 'variants':
         return { ...base, value: count(counts?.variants), icon: 'tags', link: stock, hint: 'Variants included in inventory' };

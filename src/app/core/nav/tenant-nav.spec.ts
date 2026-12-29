@@ -56,4 +56,9 @@ describe('tenant navigation', () => {
     expect(ids(availableNav(permission => everything.has(permission)))).toEqual(ids([...TENANT_NAV]));
     expect(ids(availableNav(holding('stock.view', 'locations.manage')))).toEqual(['dashboard', 'stock', 'locations']);
   });
+  it('shows referral fees to the people who may see or pay them', () => {
+    expect(ids(visibleNav(holding('referrals.view')))).toEqual(['dashboard', 'referrals']);
+    expect(ids(visibleNav(holding('referrals.manage')))).toEqual(['dashboard', 'referrals']);
+    expect(ids(visibleNav(holding('quotes.create')))).not.toContain('referrals');
+  });
 });

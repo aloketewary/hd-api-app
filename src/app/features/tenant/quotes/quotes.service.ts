@@ -66,6 +66,14 @@ export interface QuoteDetail {
   taxTotal: number;
   grandTotal: number;
   items: QuoteItem[];
+  /** The private referral side. Null for everyone but people who hold a referral permission. */
+  referral: QuoteReferral | null;
+}
+export interface QuoteReferral {
+  referrer: { id: string; name: string; phone: string } | null;
+  /** The markup added to the item prices, in all. */
+  markupTotal: number;
+  lines: { lineNo: number; quantity: number; baseUnitPrice: number; markupUnit: number }[];
 }
 
 /** Quotations waiting for approval, and approved ones not yet billed. Expired ones are left out. */
@@ -167,6 +175,18 @@ export class QuotesService {
   }
 
   /** The quotation with its lines, or null when it does not exist or may not be read. */
+  /** Sets the referrer and the hidden markup per unit of each line. Lines left out get none; an empty list clears it. */
+  async setReferral(quoteId: string, referrerId: string | null, markups: { lineNo: number; markupPerUnit: number }[]): Promise<void> {
+    const { error } = await this.supabase.rpc('set_quote_referral', {
+      p_quote_id: quoteId,
+      p_referrer_party_id: referrerId,
+      p_markups: markups.map(markup => ({ line_no: markup.lineNo, markup_per_unit: markup.markupPerUnit }))
+    });
+    if (error) {
+      throw error;
+    }
+  }
+
   async get(quoteId: string): Promise<QuoteDetail | null> {
     const { data, error } = await this.supabase.rpc('get_quote', { p_quote_id: quoteId });
     if (error) {
@@ -224,7 +244,21 @@ export class QuotesService {
         taxRatePct: Number(item.taxRatePct),
         lineTax: Number(item.lineTax),
         lineTotal: Number(item.lineTotal)
-      }))
+      })),
+      referral: quote.referral
+        ? {
+            referrer: quote.referral.referrer
+              ? { id: quote.referral.referrer.id, name: quote.referral.referrer.name, phone: quote.referral.referrer.phone ?? '' }
+              : null,
+            markupTotal: Number(quote.referral.markupTotal),
+            lines: ((quote.referral.lines ?? []) as any[]).map(line => ({
+              lineNo: Number(line.lineNo),
+              quantity: Number(line.quantity),
+              baseUnitPrice: Number(line.baseUnitPrice),
+              markupUnit: Number(line.markupUnit)
+            }))
+          }
+        : null
     };
   }
 

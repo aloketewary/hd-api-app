@@ -18,6 +18,7 @@ describe('QuoteDetailComponent', () => {
     party: { id: 'p1', name: 'Ramesh', phone: '98200', gstin: '27AAPFU0939F1ZV', address: '', city: 'Pune' },
     subtotal: 120, discountTotal: 3, taxTotal: 21.06, grandTotal: 138.06,
     items: [{ lineNo: 1, productName: 'Bolt', variantName: '8 mm', unitSymbol: 'pc', quantity: 2, unitPrice: 60, lineGross: 120, lineDiscount: 3, taxRatePct: 18, lineTax: 21.06, lineTotal: 138.06 }],
+    referral: null,
     ...over
   });
 
@@ -225,5 +226,15 @@ describe('QuoteDetailComponent', () => {
       finish('bill-2');
       await first;
     });
+  });
+  it('shows the private referral panel only when the database sent a referral side', async () => {
+    quotes.get.and.resolveTo(quote());
+    expect((await render(['quotes.approve'])).nativeElement.querySelector('app-quote-referral')).toBeNull();
+    TestBed.resetTestingModule();
+    quotes.get.and.resolveTo(quote({ status: 'approved', referral: { referrer: { id: 'r1', name: 'Raju', phone: '' }, markupTotal: 40, lines: [{ lineNo: 1, quantity: 2, baseUnitPrice: 60, markupUnit: 20 }] } }));
+    const text = (await render(['referrals.view'])).nativeElement.textContent as string;
+    expect(text).toContain('Referral fee (private)');
+    expect(text).toContain('Raju is owed');
+    expect(text).toContain('40.00');
   });
 });

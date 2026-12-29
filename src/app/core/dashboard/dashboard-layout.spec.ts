@@ -57,12 +57,12 @@ describe('dashboard layouts', () => {
   });
 
   it('gives finance roles the finance page, with only what they may see', () => {
-    const accountant = holding('khata.view', 'khata.collect', 'products.view', 'products.cost.view', 'reports.margin.view', 'bills.view');
+    const accountant = holding('khata.view', 'khata.collect', 'products.view', 'products.cost.view', 'reports.margin.view', 'bills.view', 'referrals.view');
     expect(resolveDashboard(accountant).layout.id).toBe('finance');
-    expect(ids(accountant)).toEqual(['kpi-sales-today', 'kpi-credit', 'kpi-products', 'chart-sales', 'gauge-sales-target', 'top-products', 'soon-finance']);
-    const auditor = holding('khata.view', 'products.view', 'products.cost.view', 'stock.view', 'bills.view');
+    expect(ids(accountant)).toEqual(['kpi-sales-today', 'kpi-credit', 'kpi-referrals-owed', 'kpi-products', 'chart-sales', 'gauge-sales-target', 'top-products', 'soon-finance']);
+    const auditor = holding('khata.view', 'products.view', 'products.cost.view', 'stock.view', 'bills.view', 'reports.margin.view', 'referrals.view');
     expect(ids(auditor)).toEqual([
-      'kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-products', 'chart-sales', 'gauge-sales-target', 'top-products', 'soon-finance', 'chart-movements'
+      'kpi-sales-today', 'kpi-credit', 'kpi-referrals-owed', 'kpi-stock-value', 'kpi-cost-value', 'kpi-products', 'chart-sales', 'gauge-sales-target', 'top-products', 'soon-finance', 'chart-movements'
     ]);
   });
 
@@ -94,5 +94,11 @@ describe('dashboard layouts', () => {
     const withBills = resolveDashboard(holding('users.manage', 'stock.view', 'bills.view')).widgets;
     expect(sourcesOf(withBills)).toEqual(['salesSummary', 'kpis', 'salesSeries', 'salesTarget', 'topProducts', 'movements', 'activity']);
     expect(sourcesOf([])).toEqual([]);
+  });
+  it('shows the referral fees owed only to people who hold a referral permission', () => {
+    expect(ids(holding('users.manage', 'referrals.view'))).toContain('kpi-referrals-owed');
+    expect(ids(holding('users.manage', 'referrals.manage'))).toContain('kpi-referrals-owed');
+    expect(ids(holding('users.manage', 'bills.view', 'quotes.approve'))).not.toContain('kpi-referrals-owed');
+    expect(sourcesOf(resolveDashboard(holding('users.manage', 'referrals.view')).widgets)).toContain('referralsSummary');
   });
 });

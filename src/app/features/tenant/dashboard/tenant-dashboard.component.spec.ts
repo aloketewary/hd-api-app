@@ -4,11 +4,13 @@ import { AuthService, Profile } from '../../../core/auth/auth.service';
 import { DashboardKpis, DashboardService } from '../../../core/dashboard/dashboard.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { QuotesService } from '../quotes/quotes.service';
+import { ReferralsService } from '../referrals/referrals.service';
 import { TenantDashboardComponent } from './tenant-dashboard.component';
 
 describe('TenantDashboardComponent', () => {
   let data: jasmine.SpyObj<DashboardService>;
   let quotes: jasmine.SpyObj<QuotesService>;
+  let referrals: jasmine.SpyObj<ReferralsService>;
   const profile: Profile = {
     id: 'u1', email: 'a@shop.test', fullName: 'Asha Rao', roleId: 'r1', roleName: 'Warehouse', tenantId: 't1',
     permissions: ['stock.view', 'stock.manage']
@@ -24,6 +26,7 @@ describe('TenantDashboardComponent', () => {
         provideRouter([]),
         { provide: DashboardService, useValue: data },
         { provide: QuotesService, useValue: quotes },
+        { provide: ReferralsService, useValue: referrals },
         { provide: AuthService, useValue: { can: (permission: string) => permissions.includes(permission), profile: () => person } },
         { provide: TenantService, useValue: { current: () => null, link: (path: string) => `/acme${path}` } }
       ]
@@ -45,6 +48,8 @@ describe('TenantDashboardComponent', () => {
   beforeEach(() => {
     data = jasmine.createSpyObj<DashboardService>('DashboardService', ['kpis', 'stockCostValue', 'movementSeries', 'recentActivity', 'salesSummary', 'salesSeries', 'topProducts', 'salesTarget']);
     quotes = jasmine.createSpyObj<QuotesService>('QuotesService', ['summary']);
+    referrals = jasmine.createSpyObj<ReferralsService>('ReferralsService', ['summary']);
+    referrals.summary.and.resolveTo({ owed: 55, parties: 2, openBills: 3 });
     quotes.summary.and.resolveTo({ pendingCount: 2, pendingValue: 1500, approvedCount: 1, approvedValue: 1000 });
     data.kpis.and.resolveTo(kpis);
     data.stockCostValue.and.resolveTo(null);
@@ -128,6 +133,19 @@ describe('TenantDashboardComponent', () => {
     const manager = await render(['bills.view', 'products.view', 'settings.manage']);
     expect(manager.textContent).toContain('No monthly sales target to show.');
     expect(manager.querySelector<HTMLAnchorElement>('a[href="/acme/home/billing-settings"]')).not.toBeNull();
+  });
+  it('shows the referral fees owed to people who may see them, linking to the referrals page', async () => {
+    const host = await render(['quotes.approve', 'referrals.view', 'bills.view']);
+    const labels = Array.from(host.querySelectorAll('.metric dt')).map(item => item.textContent?.trim());
+    expect(labels).toContain('Referral fees owed');
+    expect(host.textContent).toContain('55.00');
+    expect(host.textContent).toContain('2 contractors, 3 bills');
+    expect(host.querySelector<HTMLAnchorElement>('a.metric[href="/acme/home/referrals"]')).not.toBeNull();
+    expect(referrals.summary).toHaveBeenCalledTimes(1);
+  });
+  it('does not ask for referral fees when the person has no referral permission', async () => {
+    await render(['quotes.approve', 'bills.view']);
+    expect(referrals.summary).not.toHaveBeenCalled();
   });
   it('shows the sales person quotations waiting and approved, with links to those lists', async () => {
     const host = await render(['quotes.create', 'products.view', 'stock.view']);

@@ -54,6 +54,9 @@
         }
       }
     </div>
+    @if (quote.referral) {
+      <app-quote-referral [quote]="quote" [editable]="canSetReferral" (saved)="load()" />
+    }
     <article class="bill-sheet" aria-label="Quotation">
       <header class="bs-head">
         <div>

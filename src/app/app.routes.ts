@@ -130,6 +130,16 @@ export const routes: Routes = [
             loadComponent: () => import('./features/tenant/khata/party-credit.component').then(m => m.PartyCreditComponent)
           },
           {
+            path: 'referrals',
+            canActivate: [permissionGuard('referrals.view', 'referrals.manage')],
+            loadComponent: () => import('./features/tenant/referrals/referrals.component').then(m => m.ReferralsComponent)
+          },
+          {
+            path: 'referrals/:id',
+            canActivate: [permissionGuard('referrals.view', 'referrals.manage')],
+            loadComponent: () => import('./features/tenant/referrals/party-referrals.component').then(m => m.PartyReferralsComponent)
+          },
+          {
             path: 'parties',
             canActivate: [permissionGuard('parties.manage')],
             loadComponent: () => import('./features/tenant/parties/parties.component').then(m => m.PartiesComponent)
