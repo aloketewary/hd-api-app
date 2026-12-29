@@ -70,7 +70,7 @@
   <app-fab-actions primaryLabel="Add product" secondaryLabel="Import from Excel"
     (primary)="openNew()" (secondary)="importOpen = true" />
   <p-dialog styleClass="tenant-dialog" [header]="editing ? 'Edit ' + editing.productName : 'Add a product'" [modal]="true" [draggable]="false"
-    [(visible)]="dialogOpen" [style]="{ width: '44rem', maxWidth: '95vw' }" [closable]="!saving" [closeOnEscape]="!saving"
+    [(visible)]="dialogOpen" [style]="{ width: '40rem', maxWidth: '95vw' }" [closable]="!saving" [closeOnEscape]="!saving"
     (onHide)="startNew()">
     <p class="pf-hint is-tight products-dialog-hint">
       A product can have several variants, such as sizes. Use the same product name to add another variant to it.
@@ -137,7 +137,7 @@
 
       <fieldset class="pf-form-section">
         <legend>Prices and tax</legend>
-        <div class="pf-form-grid">
+        <div class="pf-form-grid is-compact">
           @if (canSeeCost) {
             <div class="pf-field">
               <label for="pBuy">Buy price</label>

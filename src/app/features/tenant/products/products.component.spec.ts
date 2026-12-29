@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UnitRow, UnitsService } from '../units/units.service';
@@ -158,7 +159,7 @@ describe('ProductsComponent', () => {
   });
 
   it('asks before deleting', async () => {
-    spyOn(window, 'confirm').and.returnValues(false, true);
+    spyOn(TestBed.inject(ConfirmService), 'ask').and.returnValues(Promise.resolve(false), Promise.resolve(true));
     await component.remove({ ...bolt });
     expect(productsSpy.remove).not.toHaveBeenCalled();
     await component.remove({ ...bolt });

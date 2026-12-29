@@ -4,6 +4,7 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Busy } from '../../../core/busy/busy.service';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
@@ -29,6 +30,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   private readonly unitsService = inject(UnitsService);
   private readonly notifier = inject(Notifier);
   private readonly busy = inject(Busy);
+  private readonly confirmDialog = inject(ConfirmService);
   readonly auth = inject(AuthService);
 
   readonly pageSize = PAGE_SIZE;
@@ -259,7 +261,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
       return;
     }
     const label = row.variantName ? `${row.productName} (${row.variantName})` : row.productName;
-    if (!confirm(`Delete ${label}? This cannot be undone.`)) {
+    const confirmed = await this.confirmDialog.ask({
+      title: 'Delete this variant?',
+      message: `${label} will be deleted. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      danger: true
+    });
+    if (!confirmed) {
       return;
     }
     this.changing.add(row.id);

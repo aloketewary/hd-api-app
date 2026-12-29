@@ -9,6 +9,7 @@ import { ThemeService } from '../../../core/theme/theme.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { avatarHue, initials } from '../../platform/platform-stats';
+import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { AccountPanelComponent } from './account-panel/account-panel.component';
 import { AttentionService } from './attention.service';
 
@@ -32,7 +33,7 @@ function isWide(root: ActivatedRouteSnapshot): boolean {
   selector: 'app-tenant-shell',
   templateUrl: './tenant-shell.component.html',
   styleUrls: ['./tenant-shell.component.scss'],
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, AccountPanelComponent, ...UI]
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, AccountPanelComponent, ConfirmDialogComponent, ...UI]
 })
 export class TenantShellComponent {
   readonly auth = inject(AuthService);
