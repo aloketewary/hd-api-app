@@ -133,7 +133,7 @@
   </section>
 </div>
 
-<p-dialog [header]="countRow ? 'Count ' + itemName(countRow) : 'Count'" [modal]="true" [draggable]="false"
+<p-dialog styleClass="tenant-dialog" [header]="countRow ? 'Count ' + itemName(countRow) : 'Count'" [modal]="true" [draggable]="false"
   [(visible)]="countOpen" [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!countSaving" [closeOnEscape]="!countSaving">
   @if (countRow) {
     <form id="count-form" class="stock-form" [formGroup]="countForm" (ngSubmit)="saveCount()" novalidate>
@@ -176,7 +176,7 @@
   </ng-template>
 </p-dialog>
 
-<p-dialog [header]="moveRow ? 'Move ' + itemName(moveRow) : 'Move'" [modal]="true" [draggable]="false"
+<p-dialog styleClass="tenant-dialog" [header]="moveRow ? 'Move ' + itemName(moveRow) : 'Move'" [modal]="true" [draggable]="false"
   [(visible)]="moveOpen" [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!moveSaving" [closeOnEscape]="!moveSaving">
   @if (moveRow) {
     <form id="move-form" class="stock-form" [formGroup]="moveForm" (ngSubmit)="saveMove()" novalidate>
