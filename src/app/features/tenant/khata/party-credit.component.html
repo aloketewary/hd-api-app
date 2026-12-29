@@ -1,7 +1,7 @@
 <div class="pc">
   <a class="pc-back" [routerLink]="tenants.link('/home/credit')">All credit</a>
   @if (loading) {
-    <p class="pc-hint" role="status">Loading.</p>
+    <app-skeleton kind="lines" [rows]="3" label="Loading." />
   } @else if (loadError) {
     <div class="pc-banner" role="alert">
       <span>{{ loadError }}</span>

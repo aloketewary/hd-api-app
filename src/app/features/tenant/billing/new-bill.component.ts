@@ -10,6 +10,7 @@ import {
   BillsService, LocationOption, PaymentInput, PaymentMode, SellableItem, billErrorMessage
 } from './bills.service';
 import { CartTotals, LineAmounts, cartTotals, formatMoney, formatQty, lineAmounts, round2 } from './money';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const LOCATION_KEY = 'hd.bill-location';
 
@@ -37,7 +38,7 @@ export interface PaymentRow {
   selector: 'app-new-bill',
   templateUrl: './new-bill.component.html',
   styleUrls: ['./new-bill.component.scss'],
-  imports: [FormsModule, ...UI]
+  imports: [SkeletonComponent, FormsModule, ...UI]
 })
 export class NewBillComponent implements OnInit, OnDestroy {
   private readonly bills = inject(BillsService);

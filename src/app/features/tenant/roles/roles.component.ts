@@ -6,6 +6,7 @@ import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { PermissionInfo, RoleRow, RolesService, roleErrorMessage } from './roles.service';
 
@@ -22,7 +23,7 @@ interface PermissionGroup {
   selector: 'app-roles',
   templateUrl: './roles.component.html',
   styleUrls: ['./roles.component.scss'],
-  imports: [ReactiveFormsModule, DialogModule, FabActionsComponent, PlatformPageHeaderComponent, ...UI]
+  imports: [ReactiveFormsModule, DialogModule, FabActionsComponent, SkeletonComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class RolesComponent implements OnInit {
   private readonly roles = inject(RolesService);

@@ -1,7 +1,7 @@
 <div class="bd">
   <a class="bd-back bd-noprint" [routerLink]="tenants.link('/home/quotes')">All quotations</a>
   @if (loading) {
-    <p class="bd-hint" role="status">Loading the quotation.</p>
+    <app-skeleton kind="lines" [rows]="3" label="Loading the quotation." />
   } @else if (loadError) {
     <div class="bd-banner" role="alert">
       <span>{{ loadError }}</span>

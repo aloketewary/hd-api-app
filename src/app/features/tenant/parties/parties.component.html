@@ -26,7 +26,7 @@
   }
   <section aria-label="Contacts list">
     @if (loading && rows.length === 0) {
-      <p class="pf-hint is-tight" role="status">Loading contacts.</p>
+      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading contacts." />
     } @else if (rows.length > 0) {
       <div class="parties-scroll" [attr.aria-busy]="loading">
         <p-table [value]="rows" dataKey="id" styleClass="parties-table">

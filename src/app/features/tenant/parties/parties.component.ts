@@ -6,6 +6,7 @@ import { PlatformPageHeaderComponent } from '../../platform/platform-page-header
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { PartiesService, PartyKindFilter, PartyRow, partyErrorMessage } from './parties.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const PAGE_SIZE = 25;
 const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
@@ -18,7 +19,7 @@ const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
   selector: 'app-parties',
   templateUrl: './parties.component.html',
   styleUrls: ['./parties.component.scss'],
-  imports: [FormsModule, ReactiveFormsModule, DialogModule, FabActionsComponent, PlatformPageHeaderComponent, ...UI]
+  imports: [SkeletonComponent, FormsModule, ReactiveFormsModule, DialogModule, FabActionsComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class PartiesComponent implements OnInit, OnDestroy {
   private readonly parties = inject(PartiesService);

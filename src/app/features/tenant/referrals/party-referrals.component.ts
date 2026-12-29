@@ -9,6 +9,7 @@ import { UI } from '../../../core/ui';
 import { PaymentMode, billErrorMessage } from '../billing/bills.service';
 import { formatMoney, formatStamp, round2 } from '../billing/money';
 import { FeeStatus, PartyReferrals, ReferralsService } from './referrals.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', upi: 'UPI', bank: 'Bank transfer' };
 const STATUS_LABEL: Record<FeeStatus, string> = { owed: 'Owed', 'part paid': 'Part paid', paid: 'Paid', cancelled: 'Cancelled' };
 /** One contractor: what they are owed, the bills behind it and the payouts so far. Paying out needs referrals.manage. */
@@ -17,7 +18,7 @@ const STATUS_LABEL: Record<FeeStatus, string> = { owed: 'Owed', 'part paid': 'Pa
   selector: 'app-party-referrals',
   templateUrl: './party-referrals.component.html',
   styleUrls: ['./party-referrals.component.scss'],
-  imports: [FormsModule, RouterLink, DialogModule, ...UI]
+  imports: [SkeletonComponent, FormsModule, RouterLink, DialogModule, ...UI]
 })
 export class PartyReferralsComponent implements OnInit {
   private readonly referrals = inject(ReferralsService);

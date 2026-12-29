@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/cor
 import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ConfirmService } from '../../../core/confirm/confirm.service';
@@ -18,7 +19,7 @@ import { InventoryService, LocationKind, LocationRow, inventoryErrorMessage } fr
   selector: 'app-locations',
   templateUrl: './locations.component.html',
   styleUrls: ['./locations.component.scss'],
-  imports: [ReactiveFormsModule, DialogModule, FabActionsComponent, PlatformPageHeaderComponent, ...UI]
+  imports: [ReactiveFormsModule, DialogModule, FabActionsComponent, SkeletonComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class LocationsComponent implements OnInit {
   private readonly inventory = inject(InventoryService);

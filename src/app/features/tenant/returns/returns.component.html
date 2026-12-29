@@ -30,7 +30,7 @@
   }
   <section class="rl-panel" aria-label="Credit notes">
     @if (loading && rows.length === 0) {
-      <p class="rl-hint" role="status">Loading returns.</p>
+      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading returns." />
     } @else if (rows.length > 0) {
       <div class="rl-summary" role="status">
         <span><strong>{{ money(rangeTotal) }}</strong> taken back</span>

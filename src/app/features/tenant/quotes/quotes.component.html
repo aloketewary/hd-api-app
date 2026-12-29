@@ -39,7 +39,7 @@
   }
   <section class="ql-panel" aria-label="Quotations">
     @if (loading && rows.length === 0) {
-      <p class="ql-hint" role="status">Loading quotations.</p>
+      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading quotations." />
     } @else if (rows.length > 0) {
       <div class="ql-scroll" [attr.aria-busy]="loading">
         <p-table [value]="rows" dataKey="id" styleClass="ql-table">

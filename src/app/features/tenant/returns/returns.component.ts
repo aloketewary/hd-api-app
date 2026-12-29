@@ -5,6 +5,7 @@ import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { formatMoney, formatStamp } from '../billing/money';
 import { CreditNoteFilter, CreditNoteSummary, ReturnsService } from './returns.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 const PAGE_SIZE = 25;
 /** Credit notes, newest first, with what they came to and what was paid back. */
 @Component({
@@ -12,7 +13,7 @@ const PAGE_SIZE = 25;
   selector: 'app-returns',
   templateUrl: './returns.component.html',
   styleUrls: ['./returns.component.scss'],
-  imports: [FormsModule, RouterLink, ...UI]
+  imports: [SkeletonComponent, FormsModule, RouterLink, ...UI]
 })
 export class ReturnsComponent implements OnInit, OnDestroy {
   private readonly returns = inject(ReturnsService);

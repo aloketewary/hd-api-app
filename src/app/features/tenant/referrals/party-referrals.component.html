@@ -1,7 +1,7 @@
 <div class="rp">
   <a class="rp-back" [routerLink]="tenants.link('/home/referrals')">All referrals</a>
   @if (loading) {
-    <p class="rp-hint" role="status">Loading.</p>
+    <app-skeleton kind="lines" [rows]="3" label="Loading." />
   } @else if (loadError) {
     <div class="rp-banner" role="alert">
       <span>{{ loadError }}</span>

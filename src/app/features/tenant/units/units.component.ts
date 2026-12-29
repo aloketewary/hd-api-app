@@ -6,6 +6,7 @@ import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { UnitRow, UnitsService, unitErrorMessage } from './units.service';
 
@@ -17,7 +18,7 @@ import { UnitRow, UnitsService, unitErrorMessage } from './units.service';
   selector: 'app-units',
   templateUrl: './units.component.html',
   styleUrls: ['./units.component.scss'],
-  imports: [ReactiveFormsModule, DialogModule, FabActionsComponent, PlatformPageHeaderComponent, ...UI]
+  imports: [ReactiveFormsModule, DialogModule, FabActionsComponent, SkeletonComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class UnitsComponent implements OnInit {
   private readonly units = inject(UnitsService);

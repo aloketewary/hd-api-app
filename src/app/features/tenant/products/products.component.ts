@@ -8,6 +8,7 @@ import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { UnitRow, UnitsService } from '../units/units.service';
 import { ProductsService, VariantRow, productErrorMessage } from './products.service';
@@ -23,7 +24,7 @@ const PAGE_SIZE = 25;
   selector: 'app-products',
   templateUrl: './products.component.html',
   styleUrls: ['./products.component.scss'],
-  imports: [ReactiveFormsModule, DecimalPipe, DialogModule, FabActionsComponent, PlatformPageHeaderComponent, ...UI]
+  imports: [ReactiveFormsModule, DecimalPipe, DialogModule, FabActionsComponent, SkeletonComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class ProductsComponent implements OnInit, OnDestroy {
   private readonly products = inject(ProductsService);

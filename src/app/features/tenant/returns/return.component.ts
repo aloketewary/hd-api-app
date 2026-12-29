@@ -8,6 +8,7 @@ import { BillDetail, BillItem, BillsService, PaymentMode, billErrorMessage } fro
 import { formatMoney, formatQty } from '../billing/money';
 import { ReturnAmounts, returnAmounts, returnable, splitReturn } from './return-math';
 import { ReturnsService } from './returns.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 export interface ReturnRow {
   item: BillItem;
   /** What can still be returned. */
@@ -31,7 +32,7 @@ const MODES: { value: PaymentMode; label: string }[] = [
   selector: 'app-return',
   templateUrl: './return.component.html',
   styleUrls: ['./return.component.scss'],
-  imports: [FormsModule, RouterLink, ...UI]
+  imports: [SkeletonComponent, FormsModule, RouterLink, ...UI]
 })
 export class ReturnComponent implements OnInit {
   private readonly bills = inject(BillsService);

@@ -8,7 +8,7 @@
   }
 
   @if (loading) {
-    <p class="pf-hint is-tight" role="status">Loading.</p>
+    <app-skeleton kind="lines" [rows]="3" label="Loading." />
   } @else {
     <form class="settings-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
       <div class="settings-field">

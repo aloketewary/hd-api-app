@@ -6,6 +6,7 @@ import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { formatMoney, formatStamp } from '../billing/money';
 import { QUOTE_STATUS_LABEL, QuoteFilter, QuoteStatus, QuoteSummary, QuotesService } from './quotes.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const PAGE_SIZE = 25;
 
@@ -15,7 +16,7 @@ const PAGE_SIZE = 25;
   selector: 'app-quotes',
   templateUrl: './quotes.component.html',
   styleUrls: ['./quotes.component.scss'],
-  imports: [FormsModule, RouterLink, ...UI]
+  imports: [SkeletonComponent, FormsModule, RouterLink, ...UI]
 })
 export class QuotesComponent implements OnInit, OnDestroy {
   private readonly quotes = inject(QuotesService);

@@ -6,6 +6,7 @@ import { PaymentMode } from '../billing/bills.service';
 import { formatMoney, formatQty, formatStamp } from '../billing/money';
 import { printSheet } from '../billing/print-sheet';
 import { CreditNoteDetail, ReturnsService } from './returns.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', upi: 'UPI', bank: 'Bank transfer' };
 /** One credit note: what was taken back, what it cancelled and what was paid back. Printable like a bill. */
 @Component({
@@ -13,7 +14,7 @@ const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', up
   selector: 'app-credit-note',
   templateUrl: './credit-note.component.html',
   styleUrls: ['./credit-note.component.scss'],
-  imports: [RouterLink, ...UI]
+  imports: [SkeletonComponent, RouterLink, ...UI]
 })
 export class CreditNoteComponent implements OnInit {
   private readonly returns = inject(ReturnsService);

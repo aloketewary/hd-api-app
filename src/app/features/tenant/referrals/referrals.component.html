@@ -24,7 +24,7 @@
   }
   <section class="rf-panel" aria-label="Contractors with referral fees">
     @if (loading && rows.length === 0) {
-      <p class="rf-hint" role="status">Loading referral fees.</p>
+      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading referral fees." />
     } @else if (rows.length > 0) {
       <div class="rf-scroll" [attr.aria-busy]="loading">
         <p-table [value]="rows" dataKey="partyId" styleClass="rf-table">

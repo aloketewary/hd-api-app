@@ -21,7 +21,7 @@
     </div>
   }
   @if (loadingLocations) {
-    <p class="nb-hint" role="status">Loading.</p>
+    <app-skeleton kind="lines" [rows]="3" label="Loading." />
   } @else if (locations.length === 0 && !locationError) {
     <div class="nb-banner" role="alert">You have no store to sell from. Ask an administrator to give you a location.</div>
   } @else if (locations.length > 0) {

@@ -9,13 +9,14 @@ import { CreateWorkspaceDialogComponent } from '../create-workspace-dialog/creat
 import { PlatformPageHeaderComponent } from '../platform-page-header/platform-page-header.component';
 import { StatusFilter, avatarHue, filterTenants, initials, summarizeTenants } from '../platform-stats';
 import { PlatformService, PlatformTenant } from '../platform.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 /** All workspaces with search, a status filter, suspend and activate, and the create dialog. */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-platform-workspaces',
   templateUrl: './platform-workspaces.component.html',
-  imports: [FormsModule, DatePipe, PlatformPageHeaderComponent, CreateWorkspaceDialogComponent, ...UI]
+  imports: [SkeletonComponent, FormsModule, DatePipe, PlatformPageHeaderComponent, CreateWorkspaceDialogComponent, ...UI]
 })
 export class PlatformWorkspacesComponent implements OnInit {
   private readonly platform = inject(PlatformService);

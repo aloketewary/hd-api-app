@@ -5,6 +5,7 @@ import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { Branding, logoProblem, SettingsService, settingsErrorMessage } from './settings.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 /** The colour shown in the picker when the workspace uses the default. It matches the app's own gold. */
 const DEFAULT_COLOR = '#f5b800';
@@ -17,7 +18,7 @@ const DEFAULT_COLOR = '#f5b800';
   selector: 'app-settings',
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
-  imports: [ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
+  imports: [SkeletonComponent, ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
 })
 export class SettingsComponent implements OnInit, OnDestroy {
   private readonly settings = inject(SettingsService);

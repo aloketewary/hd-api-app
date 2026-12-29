@@ -1,7 +1,7 @@
 <div class="cn">
   <a class="cn-back bd-noprint" [routerLink]="tenants.link('/home/returns')">All returns</a>
   @if (loading) {
-    <p class="cn-hint" role="status">Loading the credit note.</p>
+    <app-skeleton kind="lines" [rows]="3" label="Loading the credit note." />
   } @else if (loadError) {
     <div class="cn-banner" role="alert">
       <span>{{ loadError }}</span>

@@ -8,7 +8,7 @@
     <div class="pf-banner pf-listcard-note" role="alert">{{ loadError }}</div>
   }
   @if (loading) {
-    <p class="pf-hint is-tight pf-listcard-note" role="status">Loading units.</p>
+    <app-skeleton kind="table" [rows]="6" [columns]="4" label="Loading units." />
   } @else if (rows.length > 0) {
     <div class="pf-scroll">
       <p-table [value]="rows" dataKey="id" styleClass="pf-table units-table">

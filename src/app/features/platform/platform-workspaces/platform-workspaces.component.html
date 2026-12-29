@@ -38,7 +38,7 @@
     </div>
 
     @if (loading()) {
-      <p class="pf-hint" role="status">Loading workspaces.</p>
+      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading workspaces." />
     } @else if (tenants().length === 0) {
       @if (!loadError()) {
         <div class="pf-empty">

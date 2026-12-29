@@ -5,7 +5,7 @@
     <a class="rt-back" [routerLink]="tenants.link('/home/bills')">All bills</a>
   }
   @if (loading) {
-    <p class="rt-hint" role="status">Loading the bill.</p>
+    <app-skeleton kind="lines" [rows]="3" label="Loading the bill." />
   } @else if (loadError) {
     <div class="rt-banner" role="alert">
       <span>{{ loadError }}</span>

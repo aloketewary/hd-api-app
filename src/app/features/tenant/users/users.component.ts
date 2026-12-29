@@ -8,6 +8,7 @@ import { trimmedEmail } from '../../../core/validators';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { avatarHue, initials } from '../../platform/platform-stats';
 import { changeErrorMessage, RoleOption, TenantUser, UsersService } from './users.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 /**
  * People page: list the workspace's people, invite new ones, change roles, disable and enable.
@@ -18,7 +19,7 @@ import { changeErrorMessage, RoleOption, TenantUser, UsersService } from './user
   selector: 'app-users',
   templateUrl: './users.component.html',
   styleUrls: ['./users.component.scss'],
-  imports: [FormsModule, ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
+  imports: [SkeletonComponent, FormsModule, ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
 })
 export class UsersComponent implements OnInit {
   private readonly users = inject(UsersService);

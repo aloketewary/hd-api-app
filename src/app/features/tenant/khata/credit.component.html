@@ -24,7 +24,7 @@
   }
   <section class="cr-panel" aria-label="Customers who owe money">
     @if (loading && rows.length === 0) {
-      <p class="cr-hint" role="status">Loading credit.</p>
+      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading credit." />
     } @else if (rows.length > 0) {
       <div class="cr-scroll" [attr.aria-busy]="loading">
         <p-table [value]="rows" dataKey="partyId" styleClass="cr-table">

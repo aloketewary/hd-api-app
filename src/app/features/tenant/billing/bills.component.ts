@@ -6,6 +6,7 @@ import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { BillFilter, BillPage, BillStatus, BillSummary, BillsService } from './bills.service';
 import { formatMoney, formatStamp } from './money';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const PAGE_SIZE = 25;
 
@@ -15,7 +16,7 @@ const PAGE_SIZE = 25;
   selector: 'app-bills',
   templateUrl: './bills.component.html',
   styleUrls: ['./bills.component.scss'],
-  imports: [FormsModule, RouterLink, ...UI]
+  imports: [SkeletonComponent, FormsModule, RouterLink, ...UI]
 })
 export class BillsComponent implements OnInit, OnDestroy {
   private readonly bills = inject(BillsService);

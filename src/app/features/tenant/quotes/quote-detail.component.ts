@@ -11,6 +11,7 @@ import { formatMoney, formatQty, formatStamp, round2 } from '../billing/money';
 import { printSheet } from '../billing/print-sheet';
 import { QuoteReferralComponent } from './quote-referral.component';
 import { QUOTE_STATUS_LABEL, QuoteDetail, QuotesService } from './quotes.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 interface PaymentRow {
   mode: PaymentMode;
@@ -26,7 +27,7 @@ type Closing = 'reject' | 'cancel';
   selector: 'app-quote-detail',
   templateUrl: './quote-detail.component.html',
   styleUrls: ['./quote-detail.component.scss'],
-  imports: [FormsModule, RouterLink, DialogModule, QuoteReferralComponent, ...UI]
+  imports: [SkeletonComponent, FormsModule, RouterLink, DialogModule, QuoteReferralComponent, ...UI]
 })
 export class QuoteDetailComponent implements OnInit {
   private readonly quotes = inject(QuotesService);

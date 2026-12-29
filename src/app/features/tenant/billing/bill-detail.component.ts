@@ -9,6 +9,7 @@ import { UI } from '../../../core/ui';
 import { BillDetail, BillsService, PaymentMode, billErrorMessage } from './bills.service';
 import { formatMoney, formatQty, formatStamp } from './money';
 import { printSheet } from './print-sheet';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', upi: 'UPI', bank: 'Bank transfer' };
 
@@ -18,7 +19,7 @@ const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', up
   selector: 'app-bill-detail',
   templateUrl: './bill-detail.component.html',
   styleUrls: ['./bill-detail.component.scss'],
-  imports: [FormsModule, RouterLink, DialogModule, ...UI]
+  imports: [SkeletonComponent, FormsModule, RouterLink, DialogModule, ...UI]
 })
 export class BillDetailComponent implements OnInit {
   private readonly bills = inject(BillsService);

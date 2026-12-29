@@ -9,6 +9,7 @@ import { UI } from '../../../core/ui';
 import { BillsService, LocationOption, PaymentMode, billErrorMessage } from '../billing/bills.service';
 import { formatMoney, formatStamp, round2 } from '../billing/money';
 import { CollectionRow, KhataService, OpenBill, PartyCredit, StatementRow, withRunningBalance } from './khata.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', upi: 'UPI', bank: 'Bank transfer' };
 
@@ -18,7 +19,7 @@ const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', up
   selector: 'app-party-credit',
   templateUrl: './party-credit.component.html',
   styleUrls: ['./party-credit.component.scss'],
-  imports: [FormsModule, RouterLink, DialogModule, ...UI]
+  imports: [SkeletonComponent, FormsModule, RouterLink, DialogModule, ...UI]
 })
 export class PartyCreditComponent implements OnInit {
   private readonly khata = inject(KhataService);

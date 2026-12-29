@@ -9,7 +9,7 @@
     <div class="pf-banner pf-listcard-note" role="alert">{{ loadError }}</div>
   }
   @if (loading && rows.length === 0) {
-    <p class="pf-hint is-tight pf-listcard-note" role="status">Loading products.</p>
+    <app-skeleton kind="table" [rows]="8" [columns]="7" label="Loading products." />
   } @else if (rows.length === 0 && !loadError) {
     <p class="pf-hint is-tight pf-listcard-note">{{ search ? 'Nothing matches that search.' : 'No products yet.' }}</p>
   } @else if (rows.length > 0) {

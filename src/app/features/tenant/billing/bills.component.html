@@ -37,7 +37,7 @@
   }
   <section class="bl-panel" aria-label="Bills">
     @if (loading && rows.length === 0) {
-      <p class="bl-hint" role="status">Loading bills.</p>
+      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading bills." />
     } @else if (rows.length > 0) {
       <div class="bl-summary" role="status">
         <span><strong>{{ money(rangeTotal) }}</strong> billed</span>

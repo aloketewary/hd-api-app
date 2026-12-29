@@ -8,6 +8,7 @@ import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { QuotesService, QuotesSummary } from '../quotes/quotes.service';
 import { ReferralsService, ReferralsSummary } from '../referrals/referrals.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { ActivityListComponent } from './widgets/activity-list.component';
 import { AttentionPanelComponent } from './widgets/attention-panel.component';
@@ -34,7 +35,7 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tenant-dashboard',
   imports: [
-    RouterLink, PlatformPageHeaderComponent, KpiCardComponent, MovementChartComponent, ActivityListComponent,
+    RouterLink, PlatformPageHeaderComponent, SkeletonComponent, KpiCardComponent, MovementChartComponent, ActivityListComponent,
     AttentionPanelComponent, SalesChartComponent, TopProductsComponent, QuotesPanelComponent, TargetGaugeComponent, ...UI
   ],
   template: `
@@ -76,7 +77,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (salesSeries().data; as points) {
                     <app-sales-chart [points]="points" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ salesSeries().status === 'error' ? 'Sales could not be loaded.' : 'Loading sales.' }}</p>
+                    @if (salesSeries().status === 'error') {
+                    <p class="pf-hint" role="status">Sales could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="chart" [rows]="3" label="Loading sales." />
+                  }
                   }
                 </section>
               }
@@ -89,7 +94,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (topProducts().data; as items) {
                     <app-top-products [items]="items" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ topProducts().status === 'error' ? 'Top products could not be loaded.' : 'Loading top products.' }}</p>
+                    @if (topProducts().status === 'error') {
+                    <p class="pf-hint" role="status">Top products could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="lines" [rows]="3" label="Loading top products." />
+                  }
                   }
                 </section>
               }
@@ -104,7 +113,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                       <app-target-gauge [sales]="progress"
                         [settingsLink]="auth.can('settings.manage') ? tenants.link('/home/billing-settings') : null" />
                     } @else {
-                      <p class="pf-hint" role="status">{{ salesTarget().status === 'error' ? 'The target could not be loaded.' : 'Loading the target.' }}</p>
+                      @if (salesTarget().status === 'error') {
+                    <p class="pf-hint" role="status">The target could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="gauge" label="Loading the target." />
+                  }
                     }
                   </section>
                 }
@@ -115,7 +128,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (quotesSummary().data; as summary) {
                     <app-quotes-panel [summary]="summary" [listLink]="tenants.link('/home/quotes')" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ quotesSummary().status === 'error' ? 'Quotations could not be loaded.' : 'Loading quotations.' }}</p>
+                    @if (quotesSummary().status === 'error') {
+                    <p class="pf-hint" role="status">Quotations could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="lines" [rows]="3" label="Loading quotations." />
+                  }
                   }
                 </section>
               }
@@ -135,7 +152,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (movements().data; as points) {
                     <app-movement-chart [points]="points" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ movements().status === 'error' ? 'The chart could not be loaded.' : 'Loading the chart.' }}</p>
+                    @if (movements().status === 'error') {
+                    <p class="pf-hint" role="status">The chart could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="chart" [rows]="3" label="Loading the chart." />
+                  }
                   }
                 </section>
               }
@@ -145,7 +166,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (activity().data; as items) {
                     <app-activity-list [items]="items" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ activity().status === 'error' ? 'Recent activity could not be loaded.' : 'Loading recent activity.' }}</p>
+                    @if (activity().status === 'error') {
+                    <p class="pf-hint" role="status">Recent activity could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="lines" [rows]="3" label="Loading recent activity." />
+                  }
                   }
                 </section>
               }
@@ -155,7 +180,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (kpis().data; as counts) {
                     <app-attention-panel [out]="counts.outVariants ?? 0" [low]="counts.lowVariants ?? 0" [stockLink]="tenants.link('/home/stock')" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ kpis().status === 'error' ? 'Stock counts could not be loaded. Open Stock to see the list.' : 'Loading stock counts.' }}</p>
+                    @if (kpis().status === 'error') {
+                    <p class="pf-hint" role="status">Stock counts could not be loaded. Open Stock to see the list.</p>
+                  } @else {
+                    <app-skeleton kind="lines" [rows]="3" label="Loading stock counts." />
+                  }
                   }
                 </section>
               }

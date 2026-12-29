@@ -45,7 +45,7 @@
       <div class="pf-banner" role="alert">{{ loadError }}</div>
     }
     @if (loading) {
-      <p class="pf-hint is-tight" role="status">Loading users.</p>
+      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading users." />
     } @else if (rows.length > 0) {
       <p-table [value]="rows" dataKey="id" styleClass="users-table">
         <ng-template pTemplate="header">

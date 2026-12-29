@@ -14,7 +14,7 @@
     </div>
   }
   @if (loading) {
-    <p class="pf-hint is-tight pf-listcard-note" role="status">Loading locations.</p>
+    <app-skeleton kind="table" [rows]="4" [columns]="5" label="Loading locations." />
   } @else if (rows.length > 0) {
     <div class="pf-scroll">
       <p-table [value]="rows" dataKey="id" styleClass="pf-table locations-table">

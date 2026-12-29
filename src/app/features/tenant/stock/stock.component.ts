@@ -5,6 +5,7 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import {
   InventoryService,
@@ -29,7 +30,7 @@ const ALL_LOCATIONS = '';
   selector: 'app-stock',
   templateUrl: './stock.component.html',
   styleUrls: ['./stock.component.scss'],
-  imports: [FormsModule, ReactiveFormsModule, DialogModule, PlatformPageHeaderComponent, ...UI]
+  imports: [FormsModule, ReactiveFormsModule, DialogModule, SkeletonComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class StockComponent implements OnInit, OnDestroy {
   private readonly inventory = inject(InventoryService);

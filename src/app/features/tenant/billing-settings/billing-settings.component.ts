@@ -6,6 +6,7 @@ import { PlatformPageHeaderComponent } from '../../platform/platform-page-header
 import {
   BillingSettings, BillingSettingsService, MONTHS, billingSettingsErrorMessage, timeZoneNames
 } from './billing-settings.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
@@ -15,7 +16,7 @@ const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
   selector: 'app-billing-settings',
   templateUrl: './billing-settings.component.html',
   styleUrls: ['./billing-settings.component.scss'],
-  imports: [ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
+  imports: [SkeletonComponent, ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
 })
 export class BillingSettingsComponent implements OnInit {
   private readonly settings = inject(BillingSettingsService);
