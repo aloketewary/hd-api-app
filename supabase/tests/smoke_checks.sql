@@ -16,7 +16,7 @@ declare
 begin
   -- Tables, with row level security on.
   foreach v_name in array array['parties', 'bills', 'bill_items', 'bill_payments', 'invoice_series', 'stock_levels',
-                                'stock_movements', 'locations', 'product_variants', 'roles', 'quotes', 'quote_items', 'party_collections', 'collection_allocations'] loop
+                                'stock_movements', 'locations', 'product_variants', 'roles', 'quotes', 'quote_items', 'party_collections', 'collection_allocations', 'credit_notes', 'credit_note_items'] loop
     if to_regclass('public.' || v_name) is null then
       v_problems := v_problems || ('table ' || v_name || ' is missing');
     elsif not (select c.relrowsecurity from pg_class as c where c.oid = to_regclass('public.' || v_name)) then
@@ -31,7 +31,8 @@ begin
     'get_billing_settings', 'save_billing_settings', 'set_variant_tax_rate', 'create_quote', 'approve_quote', 'reject_quote',
     'cancel_quote', 'bill_from_quote', 'list_quotes', 'get_quote', 'quotes_summary', 'quote_shown_status', 'person_name',
     'set_party_opening_balance', 'collect_payment', 'void_collection', 'list_credit_parties', 'get_party_credit',
-    'workspace_header', 'set_location_bill_prefix', 'workspace_sales_target', 'sales_target_progress'] loop
+    'workspace_header', 'set_location_bill_prefix', 'workspace_sales_target', 'sales_target_progress',
+    'create_credit_note', 'get_credit_note', 'list_credit_notes'] loop
     if not exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
                     where n.nspname = 'public' and p.proname = v_name) then
       v_problems := v_problems || ('function ' || v_name || ' is missing');
@@ -57,7 +58,7 @@ begin
   end if;
   -- Columns.
   for v_name, v_code in
-    select * from (values ('tenants', 'gstin'), ('tenants', 'fy_start_month'), ('tenants', 'timezone'), ('tenants', 'monthly_sales_target'), ('locations', 'bill_prefix'),
+    select * from (values ('tenants', 'gstin'), ('tenants', 'fy_start_month'), ('tenants', 'timezone'), ('tenants', 'monthly_sales_target'), ('bills', 'returned_total'), ('bills', 'refunded_total'), ('stock_movements', 'credit_note_id'), ('locations', 'bill_prefix'),
       ('product_variants', 'tax_rate_pct'), ('roles', 'max_discount_pct'), ('stock_movements', 'bill_id'), ('bills', 'quote_id'), ('parties', 'opening_balance'), ('parties', 'opening_open'), ('parties', 'opening_as_of'),
       ('bill_items', 'unit_cost')) as x (t, c)
   loop
@@ -100,7 +101,7 @@ begin
   if has_column_privilege('authenticated', 'public.product_variants', 'buy_price', 'select') then
     v_problems := array_append(v_problems, 'signed-in users can read product_variants.buy_price');
   end if;
-  foreach v_name in array array['bills', 'bill_items', 'bill_payments', 'invoice_series', 'quotes', 'quote_items', 'party_collections', 'collection_allocations'] loop
+  foreach v_name in array array['bills', 'bill_items', 'bill_payments', 'invoice_series', 'quotes', 'quote_items', 'party_collections', 'collection_allocations', 'credit_notes', 'credit_note_items'] loop
     if has_table_privilege('authenticated', 'public.' || v_name, 'insert') or has_table_privilege('authenticated', 'public.' || v_name, 'update')
        or has_table_privilege('authenticated', 'public.' || v_name, 'delete') then
       v_problems := v_problems || ('signed-in users can write ' || v_name || ' directly');
