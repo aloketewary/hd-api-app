@@ -48,7 +48,7 @@
               aria-label="Choose a logo image" (change)="onLogoChosen(logoInput)" />
           </label>
           @if (shownLogo) {
-            <p-button type="button" label="Remove logo" severity="secondary" [outlined]="true" (onClick)="clearLogo()" />
+            <p-button type="button" label="Remove logo" severity="secondary" [outlined]="true" size="small" (onClick)="clearLogo()" />
           }
         </div>
         <small class="pf-hint is-tight">PNG, JPEG or WebP, 1 MB at most.</small>
