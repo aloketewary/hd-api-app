@@ -20,29 +20,47 @@ import { InventoryService, StockSummary } from '../inventory/inventory.service';
       [heading]="greeting()"
       [intro]="roleIntro()" />
     @if (canSeeStock) {
-      <section class="attention" aria-labelledby="attention-title">
-        <h2 id="attention-title" class="pf-label">Needs attention</h2>
+      <section class="inventory" aria-labelledby="inventory-title">
+        <h2 id="inventory-title" class="pf-label">Inventory overview</h2>
         @if (stockError()) {
           <p class="pf-hint" role="status">Stock counts could not be loaded. Open Stock to see the list.</p>
         } @else if (stock(); as counts) {
-          <ul class="alerts">
+          <ul class="metrics">
             <li>
-              <a class="alert" [class.is-bad]="counts.outVariants > 0" [routerLink]="tenants.link('/home/stock')" [queryParams]="{ status: 'out' }">
-                <span class="alert-count">{{ counts.outVariants }}</span>
-                <span class="alert-text">
-                  <span class="alert-name">{{ counts.outVariants === 1 ? 'Item' : 'Items' }} out of stock</span>
-                  <span class="alert-hint">Nothing left in at least one location.</span>
-                </span>
+              <a class="metric" [class.is-bad]="counts.outVariants > 0" [routerLink]="tenants.link('/home/stock')" [queryParams]="{ status: 'out' }">
+                <dl>
+                  <dt>Out of stock</dt>
+                  <dd>{{ counts.outVariants }}</dd>
+                </dl>
+                <span class="metric-hint">Nothing left in at least one location.</span>
               </a>
             </li>
             <li>
-              <a class="alert" [class.is-warn]="counts.lowVariants > 0" [routerLink]="tenants.link('/home/stock')" [queryParams]="{ status: 'low' }">
-                <span class="alert-count">{{ counts.lowVariants }}</span>
-                <span class="alert-text">
-                  <span class="alert-name">{{ counts.lowVariants === 1 ? 'Item' : 'Items' }} low</span>
-                  <span class="alert-hint">At or under the reorder level.</span>
-                </span>
+              <a class="metric" [class.is-warn]="counts.lowVariants > 0" [routerLink]="tenants.link('/home/stock')" [queryParams]="{ status: 'low' }">
+                <dl>
+                  <dt>Low stock</dt>
+                  <dd>{{ counts.lowVariants }}</dd>
+                </dl>
+                <span class="metric-hint">At or under the reorder level.</span>
               </a>
+            </li>
+            <li>
+              <div class="metric">
+                <dl>
+                  <dt>Active variants</dt>
+                  <dd>{{ counts.variants }}</dd>
+                </dl>
+                <span class="metric-hint">Variants included in inventory.</span>
+              </div>
+            </li>
+            <li>
+              <div class="metric">
+                <dl>
+                  <dt>Active locations</dt>
+                  <dd>{{ counts.locations }}</dd>
+                </dl>
+                <span class="metric-hint">Stores and warehouses included in inventory.</span>
+              </div>
             </li>
           </ul>
         } @else {
@@ -123,28 +141,54 @@ import { InventoryService, StockSummary } from '../inventory/inventory.service';
       font-size: 0.8125rem;
       color: var(--p-text-muted-color);
     }
-    .attention {
+    .inventory {
       display: grid;
       gap: 0.5rem;
       margin-block-end: 1.5rem;
     }
-    .alerts {
+    .metrics {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 0.875rem;
       margin: 0;
       padding: 0;
       list-style: none;
+      @media (max-width: 1023.98px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      @media (max-width: 479.98px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
-    .alert {
-      display: flex;
-      align-items: center;
-      gap: 0.875rem;
+    .metric {
+      display: grid;
+      align-content: start;
+      gap: 0.5rem;
+      block-size: 100%;
       padding: 1rem;
       border: 1px solid var(--platform-border);
       border-radius: 16px;
+      background: var(--platform-card);
       color: inherit;
       text-decoration: none;
+      dl {
+        display: grid;
+        gap: 0.25rem;
+        margin: 0;
+      }
+      dt {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--p-text-muted-color);
+      }
+      dd {
+        margin: 0;
+        font-family: Raleway, Roboto, sans-serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
       &:hover {
         background: var(--platform-hover);
       }
@@ -153,29 +197,13 @@ import { InventoryService, StockSummary } from '../inventory/inventory.service';
         outline-offset: 2px;
       }
     }
-    .alert-count {
-      min-inline-size: 2.5rem;
-      font-family: Raleway, Roboto, sans-serif;
-      font-size: 1.75rem;
-      font-weight: 700;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      text-align: center;
-    }
-    .alert.is-bad .alert-count {
+    .metric.is-bad dd {
       color: var(--platform-tone-bad);
     }
-    .alert.is-warn .alert-count {
+    .metric.is-warn dd {
       color: var(--platform-tone-warn);
     }
-    .alert-text {
-      display: grid;
-      gap: 0.125rem;
-    }
-    .alert-name {
-      font-weight: 600;
-    }
-    .alert-hint {
+    .metric-hint {
       font-size: 0.8125rem;
       color: var(--platform-muted);
     }
