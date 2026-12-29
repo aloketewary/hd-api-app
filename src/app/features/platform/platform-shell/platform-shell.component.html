@@ -25,14 +25,22 @@
       </button>
     }
     <span class="spacer"></span>
-    <button type="button" class="icon-button"
-      [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
-      [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
-      <svg [pIcon]="theme.dark() ? 'sun' : 'moon'" aria-hidden="true"></svg>
-    </button>
-    <button type="button" class="icon-button" aria-label="Sign out" title="Sign out" (click)="signOut()">
-      <svg pIcon="sign-out" aria-hidden="true"></svg>
-    </button>
+    @if (me(); as admin) {
+      <button type="button" class="user" aria-haspopup="dialog" [attr.aria-expanded]="accountOpen()"
+        [attr.aria-label]="'Account menu, ' + admin.email" (click)="accountOpen.set(true)">
+        <span class="pf-avatar" aria-hidden="true" [style.--hue]="hue(admin.email)">{{ initials(admin.email) }}</span>
+        @if (!compact()) {
+          <span class="user-text">
+            <span class="user-hello">{{ admin.isSuper ? 'Super admin' : 'Platform admin' }}</span>
+            <span class="user-name">{{ admin.email }}</span>
+          </span>
+        }
+      </button>
+    } @else {
+      <button type="button" class="icon-button" aria-label="Sign out" title="Sign out" (click)="signOut()">
+        <svg pIcon="sign-out" aria-hidden="true"></svg>
+      </button>
+    }
   </header>
 
   @if (!compact()) {
@@ -110,4 +118,5 @@
 </p-drawer>
 
 <app-platform-search />
+<app-platform-account-panel [(open)]="accountOpen" [email]="me()?.email ?? ''" [isSuper]="me()?.isSuper ?? false" (signOut)="accountOpen.set(false); signOut()" />
 <app-confirm-dialog />

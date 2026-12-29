@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { Notifier } from '../../../core/notifier.service';
-import { ThemeService } from '../../../core/theme/theme.service';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { UI } from '../../../core/ui';
+import { PlatformAccountPanelComponent } from '../platform-account-panel/platform-account-panel.component';
 import { PlatformSearchComponent } from '../platform-search/platform-search.component';
 import { PlatformSearchService } from '../platform-search/platform-search.service';
-import { PlatformService } from '../platform.service';
+import { avatarHue, initials } from '../platform-stats';
+import { PlatformAdmin, PlatformService } from '../platform.service';
 
 const SIDEBAR_KEY = 'hd.platform-sidebar';
 const COMPACT_QUERY = '(max-width: 959.98px)';
@@ -31,10 +32,9 @@ interface NavGroup {
   selector: 'app-platform-shell',
   templateUrl: './platform-shell.component.html',
   styleUrls: ['./platform-shell.component.scss'],
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, PlatformSearchComponent, ConfirmDialogComponent, ...UI]
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, PlatformSearchComponent, ConfirmDialogComponent, PlatformAccountPanelComponent, ...UI]
 })
 export class PlatformShellComponent {
-  readonly theme = inject(ThemeService);
   private readonly platform = inject(PlatformService);
   private readonly router = inject(Router);
   private readonly notifier = inject(Notifier);
@@ -62,8 +62,14 @@ export class PlatformShellComponent {
   readonly expanded = signal(localStorage.getItem(SIDEBAR_KEY) !== 'collapsed');
   readonly compact = signal(false);
   drawerOpen = false;
+  readonly accountOpen = signal(false);
+  /** The signed-in platform admin, for the avatar and account panel. Stays null if the list cannot be read. */
+  readonly me = signal<PlatformAdmin | null>(null);
+  readonly initials = initials;
+  readonly hue = avatarHue;
 
   constructor() {
+    void this.loadMe();
     if (typeof matchMedia === 'function') {
       const query = matchMedia(COMPACT_QUERY);
       this.compact.set(query.matches);
@@ -82,6 +88,13 @@ export class PlatformShellComponent {
     }
   }
 
+  private async loadMe(): Promise<void> {
+    try {
+      this.me.set((await this.platform.listAdmins()).find(admin => admin.isYou) ?? null);
+    } catch (error) {
+      console.error('Could not load the signed-in admin.', error);
+    }
+  }
   toggleSidebar(): void {
     const next = !this.expanded();
     this.expanded.set(next);
