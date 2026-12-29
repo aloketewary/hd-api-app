@@ -89,7 +89,7 @@ begin
     raise exception 'FAIL 1.2: Admin does not hold every permission';
   end if;
   if (select array_agg(rp.permission_code order by rp.permission_code) from public.role_permissions rp join public.roles r on r.id = rp.role_id
-       where r.tenant_id = v_a and r.name = 'Store Manager') <> array['bills.create', 'bills.void', 'discounts.apply', 'discounts.override', 'khata.collect', 'khata.view', 'parties.manage', 'products.manage', 'products.view', 'quotes.approve', 'quotes.create', 'referrals.manage', 'referrals.view', 'stock.manage', 'stock.view'] then
+       where r.tenant_id = v_a and r.name = 'Store Manager') <> array['bills.create', 'bills.view', 'bills.void', 'discounts.apply', 'discounts.override', 'khata.collect', 'khata.view', 'parties.manage', 'products.manage', 'products.view', 'quotes.approve', 'quotes.create', 'referrals.manage', 'referrals.view', 'stock.manage', 'stock.view'] then
     raise exception 'FAIL 1.2: Store Manager starts with the wrong permissions';
   end if;
   if (select array_agg(rp.permission_code order by rp.permission_code) from public.role_permissions rp join public.roles r on r.id = rp.role_id

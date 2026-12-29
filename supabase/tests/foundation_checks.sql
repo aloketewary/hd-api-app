@@ -78,13 +78,13 @@ declare
   v_a uuid := (select id from public.tenants where slug = 'found-a');
   v_b uuid := (select id from public.tenants where slug = 'found-b');
   v_catalog text[] := array[
-    'bills.create', 'bills.void', 'discounts.apply', 'discounts.override', 'khata.collect', 'khata.view',
+    'bills.create', 'bills.view', 'bills.void', 'discounts.apply', 'discounts.override', 'khata.collect', 'khata.view',
     'locations.manage', 'parties.manage', 'products.cost.view', 'products.manage', 'products.view',
     'quotes.approve', 'quotes.create', 'referrals.manage', 'referrals.view', 'reports.margin.view',
     'roles.manage', 'settings.manage', 'stock.manage', 'stock.view', 'users.manage'];
   v_row record;
 begin
-  -- F1.1 the catalog holds exactly the 21 keys of the plan.
+  -- F1.1 the catalog holds exactly the 22 keys of the plan.
   if (select array_agg(p.code order by p.code collate "C") from public.permissions as p) is distinct from v_catalog then
     raise exception 'FAIL F1.1: permission catalog is %', (select array_agg(p.code order by p.code collate "C") from public.permissions as p);
   end if;
@@ -108,16 +108,16 @@ begin
   for v_row in
     select x.role_name, x.codes
       from (values
-        ('Store Manager', array['bills.create', 'bills.void', 'discounts.apply', 'discounts.override', 'khata.collect',
+        ('Store Manager', array['bills.create', 'bills.view', 'bills.void', 'discounts.apply', 'discounts.override', 'khata.collect',
           'khata.view', 'parties.manage', 'products.manage', 'products.view', 'quotes.approve', 'quotes.create',
           'referrals.manage', 'referrals.view', 'stock.manage', 'stock.view']::text[]),
-        ('Billing', array['bills.create', 'discounts.apply', 'khata.collect', 'khata.view', 'parties.manage',
+        ('Billing', array['bills.create', 'bills.view', 'discounts.apply', 'khata.collect', 'khata.view', 'parties.manage',
           'products.view', 'quotes.create']::text[]),
         ('Sales', array['discounts.apply', 'parties.manage', 'products.view', 'quotes.create', 'stock.view']::text[]),
         ('Warehouse', array['products.view', 'stock.manage', 'stock.view']::text[]),
-        ('Accountant', array['khata.collect', 'khata.view', 'products.cost.view', 'products.view', 'referrals.manage',
+        ('Accountant', array['bills.view', 'khata.collect', 'khata.view', 'products.cost.view', 'products.view', 'referrals.manage',
           'referrals.view', 'reports.margin.view']::text[]),
-        ('Auditor', array['khata.view', 'products.cost.view', 'products.view', 'referrals.view', 'reports.margin.view',
+        ('Auditor', array['bills.view', 'khata.view', 'products.cost.view', 'products.view', 'referrals.view', 'reports.margin.view',
           'stock.view']::text[])
       ) as x (role_name, codes)
   loop

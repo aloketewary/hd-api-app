@@ -14,6 +14,15 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [x] **Self-service profile.** Done: /home/profile (name via `update_my_profile`, password after checking the current one). Email and role stay admin-managed.
 - [ ] **Forgot password.** The sign-in page has no reset link.
 
+## Billing
+- [ ] **Run the billing migrations on the real project.** `20270103000000_parties.sql` and `20270104000000_bills.sql`, then `parties_checks.sql`, `billing_checks.sql`, and the updated `tenant_checks.sql` and `foundation_checks.sql`. They ran only on a local Postgres with stubs.
+- [ ] **Discount limit per role in the UI.** `roles.max_discount_pct` and `set_role_max_discount` exist, but the Roles page has no field for them. Seeded limits: Billing 5, Sales 5, Store Manager 20 (the Store Manager role also holds `discounts.override`, so its limit does not bind).
+- [ ] **Tax rate on a product.** `product_variants.tax_rate_pct` exists (default 0, added on top of the price) but Products has no field for it, and import does not read it.
+- [ ] **Workspace billing settings in the UI.** `tenants.gstin`, `fy_start_month` (default April) and `timezone` (default Asia/Kolkata) have no settings page yet. The timezone decides "today" and the financial year.
+- [ ] **Editable bill number prefix.** The prefix comes from the first letters of the location name (a digit is added if two locations match). There is no way to change it yet.
+- [ ] **Cost on bills for margin reports.** `bill_items.unit_cost` is stored and hidden from clients. A permission-checked reader (for `products.cost.view`) comes with the margin report.
+- [ ] **Returns and credit notes.** Only whole-bill voids exist.
+
 ## Dashboard
 - [ ] **Sales widgets.** Billing, Sales and Finance dashboards show a placeholder card (`soon-*` widgets in `src/app/core/dashboard/dashboard-layout.ts`, search `TODO(billing)`). Real sales gauge, top products, pending orders and credit need the billing module.
 - [ ] **Currency.** Dashboard amounts show no currency symbol because a workspace has no currency setting. Add one, then format with it in `widgets/format.ts`.
