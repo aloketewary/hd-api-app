@@ -53,6 +53,9 @@ export class PlatformShellComponent {
       items: [{ label: 'Platform admins', path: '/platform/admins', icon: 'shield' }]
     }
   ];
+  /** Overview and tenants form the main menu. Platform administration sits apart at the foot, like the workspace Manage menu. */
+  readonly primary = this.groups.slice(0, 2);
+  readonly secondary = this.groups[2];
   readonly searchService = inject(PlatformSearchService);
   readonly shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
 
