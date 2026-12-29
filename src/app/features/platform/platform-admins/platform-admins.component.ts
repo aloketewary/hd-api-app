@@ -11,6 +11,7 @@ import { PlatformPageHeaderComponent } from '../platform-page-header/platform-pa
 import { avatarHue, initials } from '../platform-stats';
 import { adminErrorMessage, adminStatus, filterAdmins } from '../platform-admins';
 import { PlatformAdmin, PlatformService } from '../platform.service';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 /** The people with platform access. Any platform admin sees the list; only a super admin changes it. */
@@ -19,7 +20,7 @@ import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
   selector: 'app-platform-admins',
   templateUrl: './platform-admins.component.html',
   styleUrls: ['./platform-admins.component.scss'],
-  imports: [SkeletonComponent, FormsModule, DatePipe, DialogModule, PlatformPageHeaderComponent, AddPlatformAdminDialogComponent, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, FormsModule, DatePipe, DialogModule, PlatformPageHeaderComponent, AddPlatformAdminDialogComponent, ...UI]
 })
 export class PlatformAdminsComponent implements OnInit {
   private readonly platform = inject(PlatformService);

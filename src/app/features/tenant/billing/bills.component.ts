@@ -8,6 +8,7 @@ import { BillFilter, BillPage, BillStatus, BillSummary, BillsService } from './b
 import { formatMoney, formatStamp } from './money';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const PAGE_SIZE = 25;
@@ -18,7 +19,7 @@ const PAGE_SIZE = 25;
   selector: 'app-bills',
   templateUrl: './bills.component.html',
   styleUrls: ['./bills.component.scss'],
-  imports: [SkeletonComponent, FabActionsComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, FabActionsComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
 })
 export class BillsComponent implements OnInit, OnDestroy {
   private readonly bills = inject(BillsService);

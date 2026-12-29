@@ -1,5 +1,7 @@
-import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnDestroy, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { skip } from 'rxjs';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -8,10 +10,13 @@ import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { InfoTipComponent } from '../../../shared/info-tip/info-tip.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { UnitRow, UnitsService } from '../units/units.service';
 import { ProductsService, VariantRow, productErrorMessage } from './products.service';
+import { formatPlainMoney, formatQty, round2 } from '../billing/money';
 
 const PAGE_SIZE = 25;
 
@@ -24,7 +29,7 @@ const PAGE_SIZE = 25;
   selector: 'app-products',
   templateUrl: './products.component.html',
   styleUrls: ['./products.component.scss'],
-  imports: [ReactiveFormsModule, DecimalPipe, DialogModule, FabActionsComponent, SkeletonComponent, PlatformPageHeaderComponent, ...UI]
+  imports: [EmptyStateComponent, InfoTipComponent, ReactiveFormsModule, DialogModule, FabActionsComponent, SkeletonComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class ProductsComponent implements OnInit, OnDestroy {
   private readonly products = inject(ProductsService);
@@ -35,11 +40,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
   readonly auth = inject(AuthService);
 
   readonly pageSize = PAGE_SIZE;
+  readonly qty = formatQty;
+  readonly price = formatPlainMoney;
   rows: VariantRow[] = [];
   units: UnitRow[] = [];
   total = 0;
   offset = 0;
-  search = '';
+  /** The search box starts with ?q= from the address, which is how the search palette opens a filtered list. */
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+  search = this.route?.snapshot.queryParamMap.get('q') ?? '';
   loading = true;
   loadError: string | null = null;
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -54,6 +64,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
     variantName: ['', [Validators.maxLength(200)]],
     unitId: ['', [Validators.required]],
     stock: [0, [Validators.required, Validators.min(0)]],
+    /** Not stored. What was paid for the opening stock as a whole, so the buy price per unit does not have to be worked out by hand. */
+    totalPaid: [null, [Validators.min(0)]],
     buyPrice: [0, [Validators.required, Validators.min(0)]],
     wholesalePrice: [0, [Validators.required, Validators.min(0)]],
     sellingPrice: [0, [Validators.required, Validators.min(0)]],
@@ -78,6 +90,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
     return this.auth.can('products.cost.view');
   }
 
+  /** The symbol of the unit picked in the form, such as kg. Empty until units are loaded. */
+  get unitSymbol(): string {
+    return this.units.find(unit => unit.id === this.form.controls['unitId'].value)?.symbol ?? '';
+  }
+  /** Buy price per unit worked out from the total paid and the opening stock, or null when either is missing. */
+  get derivedBuyPrice(): number | null {
+    const total = this.form.controls['totalPaid'].value;
+    const stock = Number(this.form.controls['stock'].value);
+    if (total === null || total === undefined || String(total).trim() === '' || !(Number(total) >= 0) || !(stock > 0)) {
+      return null;
+    }
+    return round2(Number(total) / stock);
+  }
+  /** Fills the buy price from the total paid. Called when the total or the opening stock changes. */
+  applyTotalPaid(): void {
+    const price = this.derivedBuyPrice;
+    if (price !== null) {
+      this.form.controls['buyPrice'].setValue(price);
+    }
+  }
+  /** Typing a buy price by hand replaces the total, so the two fields never disagree. */
+  clearTotalPaid(): void {
+    this.form.controls['totalPaid'].setValue(null);
+  }
   get from(): number {
     return this.total === 0 ? 0 : this.offset + 1;
   }
@@ -87,6 +123,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // The search palette can open this page again with another ?q=, and the page is reused.
+    this.route?.queryParamMap.pipe(skip(1), takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      this.search = params.get('q') ?? '';
+      this.offset = 0;
+      void this.load();
+    });
     void this.loadUnits();
     void this.load();
   }
@@ -178,7 +220,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.editing = row;
     this.form.reset({
       productName: row.productName, localName: row.localName, code: row.code, variantName: row.variantName,
-      unitId: row.unitId, stock: row.stock, buyPrice: row.buyPrice ?? 0, wholesalePrice: row.wholesalePrice,
+      unitId: row.unitId, stock: row.stock, totalPaid: null, buyPrice: row.buyPrice ?? 0, wholesalePrice: row.wholesalePrice,
       sellingPrice: row.sellingPrice, onSale: row.onSale, salePrice: row.salePrice, taxRatePct: row.taxRatePct, isActive: row.isActive
     });
     // Stock of an existing variant is counted per location on the Stock page, so it is only shown here.
@@ -191,7 +233,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.editing = null;
     this.form.controls['stock'].enable();
     this.form.reset({
-      productName: '', localName: '', code: '', variantName: '', unitId: this.units[0]?.id ?? '', stock: 0,
+      productName: '', localName: '', code: '', variantName: '', unitId: this.units[0]?.id ?? '', stock: 0, totalPaid: null,
       buyPrice: 0, wholesalePrice: 0, sellingPrice: 0, onSale: false, salePrice: 0, taxRatePct: 0, isActive: true
     });
     this.saveError = null;

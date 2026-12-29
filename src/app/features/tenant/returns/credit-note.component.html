@@ -8,10 +8,7 @@
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   } @else if (notFound || !note) {
-    <div class="cn-empty">
-      <p class="cn-empty-title">This credit note was not found</p>
-      <p class="cn-hint">It may belong to another location, or you may not be allowed to see it.</p>
-    </div>
+    <app-empty-state icon="search" tone="warn" heading="This credit note was not found" hint="It may belong to another location, or you may not be allowed to see it." />
   } @else {
     <div class="cn-actions bd-noprint">
       <p-button type="button" label="Print A4" severity="secondary" [outlined]="true" size="small" (onClick)="print('a4')" />
@@ -26,6 +23,12 @@
           }
           @if (note.workspace.gstin) {
             <p class="bs-line">GSTIN {{ note.workspace.gstin }}</p>
+          }
+          @if (letterhead.address) {
+            <p class="bs-line bs-address">{{ letterhead.address }}</p>
+          }
+          @if (letterhead.contact) {
+            <p class="bs-line">{{ letterhead.contact }}</p>
           }
           <p class="bs-label">Credit note</p>
           <h1 class="bs-number">{{ note.number }}</h1>

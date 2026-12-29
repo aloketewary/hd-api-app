@@ -636,6 +636,126 @@ begin
 end $$;
 
 -- -----------------------------------------------------------------------------
+-- Group F3b: an invitation names the locations, and the database checks them with the user row (create_member).
+-- Uses owner-a (unscoped) and lead-a (limited to Store two) from F3.23.
+do $$
+declare
+  v_a uuid;
+  v_main uuid;
+  v_store2 uuid;
+  v_role uuid;
+begin
+  select u.tenant_id into v_a from public.users as u where u.id = 'f0d00000-0000-4000-8000-00000000a001';
+  select l.id into v_main from public.locations as l where l.tenant_id = v_a and l.name = 'Main store';
+  select l.id into v_store2 from public.locations as l where l.tenant_id = v_a and l.name = 'Store two';
+  select r.id into v_role from public.roles as r where r.tenant_id = v_a and r.name = 'Stock clerk';
+  insert into auth.users (id, email) values
+    ('f0d00000-0000-4000-8000-00000000c001', 'inv1-a@example.invalid'),
+    ('f0d00000-0000-4000-8000-00000000c002', 'inv2-a@example.invalid'),
+    ('f0d00000-0000-4000-8000-00000000c003', 'inv3-a@example.invalid'),
+    ('f0d00000-0000-4000-8000-00000000c004', 'inv4-a@example.invalid'),
+    ('f0d00000-0000-4000-8000-00000000c005', 'inv5-a@example.invalid');
+  -- F3b.1 the unscoped owner invites a person with one location: exactly that one, not all.
+  perform public.create_member('f0d00000-0000-4000-8000-00000000a001', 'f0d00000-0000-4000-8000-00000000c001',
+    'inv1-a@example.invalid', 'Inv 1', v_role, false, array[v_store2, v_store2]);
+  if (select u.all_locations from public.users as u where u.id = 'f0d00000-0000-4000-8000-00000000c001') is distinct from false
+     or (select count(*) from public.user_locations as ul where ul.user_id = 'f0d00000-0000-4000-8000-00000000c001') <> 1
+     or not exists (select 1 from public.user_locations as ul where ul.user_id = 'f0d00000-0000-4000-8000-00000000c001' and ul.location_id = v_store2) then
+    raise exception 'FAIL F3b.1: the invited person does not hold exactly Store two';
+  end if;
+  -- F3b.2 the owner invites a person with all locations, and one with two named locations.
+  perform public.create_member('f0d00000-0000-4000-8000-00000000a001', 'f0d00000-0000-4000-8000-00000000c002',
+    'inv2-a@example.invalid', 'Inv 2', v_role, true, null);
+  if (select u.all_locations from public.users as u where u.id = 'f0d00000-0000-4000-8000-00000000c002') is distinct from true then
+    raise exception 'FAIL F3b.2: all locations was not kept';
+  end if;
+  perform public.create_member('f0d00000-0000-4000-8000-00000000a001', 'f0d00000-0000-4000-8000-00000000c003',
+    'inv3-a@example.invalid', 'Inv 3', v_role, false, array[v_main, v_store2]);
+  if (select count(*) from public.user_locations as ul where ul.user_id = 'f0d00000-0000-4000-8000-00000000c003') <> 2 then
+    raise exception 'FAIL F3b.2: the person invited with two locations does not hold both';
+  end if;
+  -- F3b.3 none chosen is refused, and so is a location of another workspace.
+  begin
+    perform public.create_member('f0d00000-0000-4000-8000-00000000a001', 'f0d00000-0000-4000-8000-00000000c004',
+      'inv4-a@example.invalid', 'Inv 4', v_role, false, '{}'::uuid[]);
+    raise exception 'FAIL F3b.3: invited with no location and not all';
+  exception when raise_exception then
+    if sqlerrm <> 'Choose at least one location, or give access to all locations.' then raise; end if;
+  end;
+  begin
+    perform public.create_member('f0d00000-0000-4000-8000-00000000a001', 'f0d00000-0000-4000-8000-00000000c004',
+      'inv4-a@example.invalid', 'Inv 4', v_role, false, array['f0d00000-0000-4000-8000-0000000000ff'::uuid]);
+    raise exception 'FAIL F3b.3: invited to a location that is not in the workspace';
+  exception when raise_exception then
+    if sqlerrm <> 'That location is not in this workspace.' then raise; end if;
+  end;
+  if exists (select 1 from public.users as u where u.id = 'f0d00000-0000-4000-8000-00000000c004') then
+    raise exception 'FAIL F3b.3: a refused invitation left a user row';
+  end if;
+  -- F3b.4 a scoped inviter cannot grant all locations or a location they lack, but can grant their own.
+  begin
+    perform public.create_member('f0d00000-0000-4000-8000-00000000a008', 'f0d00000-0000-4000-8000-00000000c005',
+      'inv5-a@example.invalid', 'Inv 5', v_role, true, null);
+    raise exception 'FAIL F3b.4: a scoped inviter granted all locations';
+  exception when raise_exception then
+    if sqlerrm <> 'You can only give access to locations you have.' then raise; end if;
+  end;
+  begin
+    perform public.create_member('f0d00000-0000-4000-8000-00000000a008', 'f0d00000-0000-4000-8000-00000000c005',
+      'inv5-a@example.invalid', 'Inv 5', v_role, false, array[v_main]);
+    raise exception 'FAIL F3b.4: a scoped inviter granted Main store';
+  exception when raise_exception then
+    if sqlerrm <> 'You can only give access to locations you have.' then raise; end if;
+  end;
+  perform public.create_member('f0d00000-0000-4000-8000-00000000a008', 'f0d00000-0000-4000-8000-00000000c005',
+    'inv5-a@example.invalid', 'Inv 5', v_role, false, array[v_store2]);
+  if (select count(*) from public.user_locations as ul where ul.user_id = 'f0d00000-0000-4000-8000-00000000c005' and ul.location_id = v_store2) <> 1 then
+    raise exception 'FAIL F3b.4: the scoped inviter could not grant its own location';
+  end if;
+end $$;
+-- -----------------------------------------------------------------------------
+-- Group F6: workspace preferences are checked in the database, and the public lookup carries the time zone.
+do $$
+declare
+  v_a uuid;
+  v_ok boolean;
+begin
+  select u.tenant_id into v_a from public.users as u where u.id = 'f0d00000-0000-4000-8000-00000000a001';
+  -- F6.1 the values the Settings page writes are accepted, and an unknown key is left free.
+  insert into public.configs (tenant_id, used_for, key, value) values
+    (v_a, 'PREFERENCE', 'DATE_FORMAT', 'dmy'), (v_a, 'PREFERENCE', 'TIME_FORMAT', '24h'),
+    (v_a, 'PREFERENCE', 'NUMBER_FORMAT', 'indian'), (v_a, 'PREFERENCE', 'CURRENCY_SYMBOL', '₹'),
+    (v_a, 'PREFERENCE', 'QUOTE_VALID_DAYS', '15'), (v_a, 'PREFERENCE', 'BILL_FOOTER', 'Visit again'),
+    (v_a, 'PREFERENCE', 'SOMETHING_ELSE', 'anything');
+  -- F6.2 values outside the choices are refused.
+  v_ok := true;
+  begin insert into public.configs (tenant_id, used_for, key, value) values (v_a, 'PREFERENCE', 'DATE_FORMAT', 'banana'); v_ok := false;
+  exception when check_violation then null; end;
+  if not v_ok then raise exception 'FAIL F6.2: a bad date format was stored'; end if;
+  begin insert into public.configs (tenant_id, used_for, key, value) values (v_a, 'PREFERENCE', 'TIME_FORMAT', '36h'); v_ok := false;
+  exception when check_violation then null; end;
+  if not v_ok then raise exception 'FAIL F6.2: a bad time format was stored'; end if;
+  begin insert into public.configs (tenant_id, used_for, key, value) values (v_a, 'PREFERENCE', 'QUOTE_VALID_DAYS', '9'); v_ok := false;
+  exception when check_violation then null; end;
+  if not v_ok then raise exception 'FAIL F6.2: a validity the screen does not offer was stored'; end if;
+  begin insert into public.configs (tenant_id, used_for, key, value) values (v_a, 'PREFERENCE', 'CURRENCY_SYMBOL', 'toolong'); v_ok := false;
+  exception when check_violation then null; end;
+  if not v_ok then raise exception 'FAIL F6.2: a six character currency symbol was stored'; end if;
+  begin insert into public.configs (tenant_id, used_for, key, value) values (v_a, 'PREFERENCE', 'BILL_FOOTER', repeat('x', 201)); v_ok := false;
+  exception when check_violation then null; end;
+  if not v_ok then raise exception 'FAIL F6.2: a footer over 200 characters was stored'; end if;
+  -- F6.3 the public lookup returns the time zone and the preferences.
+  if (select public.get_tenant('found-a') ->> 'timezone') is distinct from (select t.timezone from public.tenants as t where t.id = v_a) then
+    raise exception 'FAIL F6.3: get_tenant does not return the time zone';
+  end if;
+  if not exists (
+    select 1 from jsonb_array_elements(public.get_tenant('found-a') -> 'branding') as e
+     where e ->> 'key' = 'DATE_FORMAT' and e ->> 'value' = 'dmy' and e ->> 'usedFor' = 'PREFERENCE'
+  ) then
+    raise exception 'FAIL F6.3: get_tenant does not return the preferences';
+  end if;
+end $$;
+-- -----------------------------------------------------------------------------
 -- Group F4: buy price (cost) is hidden from anyone without products.cost.view, and the catalog still works.
 -- Bolt (found-a) has buy 40. Washer (found-b) is added here with buy 12.
 -- -----------------------------------------------------------------------------

@@ -1,12 +1,11 @@
-const money = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const quantity = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
-const stamp = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-
-/** Two decimals with grouping. A workspace has no currency yet, so none is shown. */
-export const formatMoney = (value: number): string => money.format(value);
-export const formatQty = (value: number): string => quantity.format(value);
-export const formatStamp = (iso: string): string => stamp.format(new Date(iso));
-
+import { currencyPrefix, formatDateTime, numberFormatter } from '../../../core/format/display-format';
+/** Two decimals with grouping, with the workspace's currency symbol in front when it has one. */
+export const formatMoney = (value: number): string => `${currencyPrefix()}${formatPlainMoney(value)}`;
+/** Two decimals with grouping and no symbol, for a table whose column heading already says it is money. */
+export const formatPlainMoney = (value: number | null | undefined): string =>
+  value === null || value === undefined ? '' : numberFormatter({ minimumFractionDigits: 2, maximumFractionDigits: 2 }, 'money').format(value);
+export const formatQty = (value: number): string => numberFormatter({ maximumFractionDigits: 3 }, 'quantity').format(value);
+export const formatStamp = (iso: string): string => formatDateTime(iso);
 /** Rounds to 2 places, half away from zero, like the database. */
 export const round2 = (value: number): number => Math.sign(value) * Math.round(Math.abs(value) * 100 + 1e-9) / 100;
 

@@ -5,12 +5,14 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
+import { documentText, letterhead } from '../../../core/tenant/tenant-display';
 import { UI } from '../../../core/ui';
 import { PaymentInput, PaymentMode, billErrorMessage } from '../billing/bills.service';
 import { formatMoney, formatQty, formatStamp, round2 } from '../billing/money';
 import { printSheet } from '../billing/print-sheet';
 import { QuoteReferralComponent } from './quote-referral.component';
 import { QUOTE_STATUS_LABEL, QuoteDetail, QuotesService } from './quotes.service';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 interface PaymentRow {
@@ -27,7 +29,7 @@ type Closing = 'reject' | 'cancel';
   selector: 'app-quote-detail',
   templateUrl: './quote-detail.component.html',
   styleUrls: ['./quote-detail.component.scss'],
-  imports: [SkeletonComponent, FormsModule, RouterLink, DialogModule, QuoteReferralComponent, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, FormsModule, RouterLink, DialogModule, QuoteReferralComponent, ...UI]
 })
 export class QuoteDetailComponent implements OnInit {
   private readonly quotes = inject(QuotesService);
@@ -36,6 +38,14 @@ export class QuoteDetailComponent implements OnInit {
   private readonly notifier = inject(Notifier);
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
+  /** What the business prints under its name, from the Business tab of Settings. */
+  get letterhead(): { address: string; contact: string } {
+    return letterhead(this.tenants.current()?.preferences);
+  }
+  /** The footer line and the terms from the Documents tab of Settings. */
+  get text(): { footer: string; terms: string } {
+    return documentText(this.tenants.current()?.preferences);
+  }
   readonly money = formatMoney;
   readonly qty = formatQty;
   readonly stamp = formatStamp;

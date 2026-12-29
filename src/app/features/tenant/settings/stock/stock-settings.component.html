@@ -1,0 +1,39 @@
+<section class="ss">
+  @if (saveError) {
+    <div class="pf-banner" role="alert">{{ saveError }}</div>
+  }
+  <form class="ss-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="ss-field">
+      <label class="ss-check" for="ssNegative">
+        <p-checkbox inputId="ssNegative" [binary]="true" formControlName="allowNegative" />
+        <span>Let a bill take an item below zero stock</span>
+      </label>
+      <small class="pf-hint is-tight">
+        For shops that sell before the stock is entered. The item then shows a negative count until you receive or count it.
+        Stock value ignores negative counts. With this off, a bill is refused when there is not enough stock.
+      </small>
+    </div>
+    <div class="ss-field">
+      <label for="ssLevel">Default reorder level (optional)</label>
+      <input pInputText id="ssLevel" type="number" min="0" step="any" inputmode="decimal" formControlName="defaultReorderLevel"
+        [attr.aria-invalid]="levelError ? 'true' : null" [attr.aria-describedby]="levelError ? 'ssLevel-error' : 'ssLevel-hint'" />
+      @if (levelError; as error) {
+        <small id="ssLevel-error" class="pf-error">{{ error }}</small>
+      } @else {
+        <small id="ssLevel-hint" class="pf-hint is-tight">
+          New stock rows start with this level, and an item is marked low when it falls to it. A level set on an item is never replaced.
+        </small>
+      }
+    </div>
+    <div class="ss-actions ss-actions--split">
+      <p-button type="submit" [label]="saving ? 'Saving...' : 'Save stock settings'" [disabled]="saving" />
+      @if (saved !== null) {
+        <p-button type="button" severity="secondary" [outlined]="true" [label]="applying ? 'Applying...' : 'Apply ' + saved + ' to items with no level'"
+          [disabled]="applying || saving || form.dirty" (onClick)="apply()" />
+      }
+    </div>
+    @if (saved !== null && form.dirty) {
+      <small class="pf-hint is-tight">Save your changes first, then apply the saved level to the items that have none.</small>
+    }
+  </form>
+</section>

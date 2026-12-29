@@ -1,0 +1,48 @@
+<app-platform-page-header eyebrow="Alerts" heading="Notifications"
+  intro="Stock that is out or running low, in the locations you can use. Out of stock comes first." />
+<section class="pf-listcard notif-card" aria-label="Notifications">
+  <div class="notif-chips" role="group" aria-label="Show">
+    @for (option of filters; track option.value) {
+      <button type="button" class="notif-chip" [class.is-alert]="option.value !== 'attention'"
+        [attr.aria-pressed]="filter === option.value" (click)="setFilter(option.value)">
+        {{ option.label }}
+        @if (countFor(option.value); as count) {
+          <span class="notif-chip-count">{{ count }}</span>
+        }
+      </button>
+    }
+  </div>
+  @if (loadError) {
+    <div class="pf-banner pf-listcard-note" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  }
+  @if (loading) {
+    <app-skeleton kind="lines" [rows]="6" label="Loading notifications." />
+  } @else if (notices.length > 0) {
+    <ul class="notif-list">
+      @for (notice of notices; track notice.id) {
+        <li>
+          <a class="notif-item" [class.is-bad]="notice.tone === 'bad'" [class.is-warn]="notice.tone === 'warn'"
+            [routerLink]="tenants.link('/home/stock')" [queryParams]="{ status: notice.status }">
+            <span class="notif-icon" aria-hidden="true"><svg [pIcon]="notice.icon"></svg></span>
+            <span class="notif-text">
+              <span class="notif-title">{{ notice.title }}</span>
+              <span class="notif-detail">{{ notice.detail }}</span>
+            </span>
+            <span class="notif-go">Open stock <svg pIcon="chevron-right" aria-hidden="true"></svg></span>
+          </a>
+        </li>
+      }
+    </ul>
+    <nav class="pf-pager" aria-label="Pages of notifications">
+      <span class="pf-hint is-tight pager-info" aria-live="polite">Showing {{ from }} to {{ to }} of {{ total }}</span>
+      <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Previous" [disabled]="offset === 0" (onClick)="page(-1)" />
+      <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Next" [disabled]="to >= total" (onClick)="page(1)" />
+    </nav>
+  } @else if (!loadError) {
+    <app-empty-state class="pf-listcard-note" icon="check-circle" heading="You are all caught up"
+      [hint]="filter === 'attention' ? 'Nothing is out of stock or running low.' : 'Nothing is in this list right now.'" />
+  }
+</section>

@@ -1,13 +1,13 @@
-const plain = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
-const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
+import { currencyPrefix, formatTime, numberFormatter } from '../../../../core/format/display-format';
+const plain = (value: number) => numberFormatter({ maximumFractionDigits: 0 }, 'plain').format(value);
+const compact = (value: number) => numberFormatter({ notation: 'compact', maximumFractionDigits: 1 }, 'compact').format(value);
 const monthName = new Intl.DateTimeFormat(undefined, { month: 'short' });
 const monthYear = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
-const timeOfDay = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const dayAndMonth = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 
 /** A whole number with grouping, or a short form (12.3K) from 100,000. The workspace has no currency yet, so none is shown. */
 export function formatAmount(value: number): string {
-  return Math.abs(value) >= 100_000 ? compact.format(value) : plain.format(value);
+  return Math.abs(value) >= 100_000 ? compact(value) : plain(value);
 }
 
 /** "2027-03-01" to a local date without a timezone shift. */
@@ -22,14 +22,14 @@ export const longMonth = (month: string): string => monthYear.format(monthDate(m
 /** Time of day for something that happened today, otherwise the day and month. */
 export function whenText(iso: string, now = new Date()): string {
   const date = new Date(iso);
-  return date.toDateString() === now.toDateString() ? timeOfDay.format(date) : dayAndMonth.format(date);
+  return date.toDateString() === now.toDateString() ? formatTime(date) : dayAndMonth.format(date);
 }
 
-const twoDecimals = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const twoDecimals = (value: number) => numberFormatter({ minimumFractionDigits: 2, maximumFractionDigits: 2 }, 'two').format(value);
 
 /** Exact amounts with two decimals, and a short form from 100,000 so a card never overflows. */
 export function formatMoneyCompact(value: number): string {
-  return Math.abs(value) >= 100_000 ? compact.format(value) : twoDecimals.format(value);
+  return `${currencyPrefix()}${Math.abs(value) >= 100_000 ? compact(value) : twoDecimals(value)}`;
 }
 
 const dayMonth = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });

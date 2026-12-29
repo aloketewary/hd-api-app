@@ -12,6 +12,7 @@ import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { ActivityListComponent } from './widgets/activity-list.component';
 import { AttentionPanelComponent } from './widgets/attention-panel.component';
+import { formatWeekdayDate } from '../../../core/format/display-format';
 import { formatAmount, formatMoneyCompact } from './widgets/format';
 import { KpiCard, KpiCardComponent } from './widgets/kpi-card.component';
 import { QuotesPanelComponent } from './widgets/quotes-panel.component';
@@ -111,7 +112,7 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                     </div>
                     @if (salesTarget().data; as progress) {
                       <app-target-gauge [sales]="progress"
-                        [settingsLink]="auth.can('settings.manage') ? tenants.link('/home/billing-settings') : null" />
+                        [settingsLink]="auth.can('settings.manage') ? tenants.link('/home/settings/business') : null" />
                     } @else {
                       @if (salesTarget().status === 'error') {
                     <p class="pf-hint" role="status">The target could not be loaded.</p>
@@ -453,7 +454,7 @@ export class TenantDashboardComponent implements OnInit {
   private readonly dashboardData = inject(DashboardService);
   private readonly quotes = inject(QuotesService);
   private readonly referrals = inject(ReferralsService);
-  readonly today = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date());
+  readonly today = formatWeekdayDate(new Date());
   readonly shortcuts = computed(() => availableNav(permission => this.auth.can(permission)).filter(item => item.id !== 'dashboard'));
   readonly dashboard = computed(() => resolveDashboard(permission => this.auth.can(permission)));
   readonly kpis = signal<Loadable<DashboardKpis>>(loading());

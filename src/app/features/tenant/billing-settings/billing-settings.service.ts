@@ -25,6 +25,16 @@ export class BillingSettingsService {
       monthlySalesTarget: row.monthly_sales_target === null || row.monthly_sales_target === undefined ? null : Number(row.monthly_sales_target) };
   }
 
+  /**
+   * Saves only the fields given. The database function takes every field, so the rest are read fresh first. Two tabs of the
+   * Settings page can then save in turn without one writing back what the other has just changed.
+   */
+  async savePartial(changes: Partial<BillingSettings>): Promise<BillingSettings> {
+    const next = { ...(await this.load()), ...changes };
+    await this.save(next);
+    return next;
+  }
+
   async save(settings: BillingSettings): Promise<void> {
     const { error } = await this.supabase.rpc('save_billing_settings', {
       p_gstin: settings.gstin,

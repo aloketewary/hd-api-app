@@ -5,6 +5,7 @@ import { UI } from '../../../core/ui';
 import { formatMoney } from '../billing/money';
 import { ReferralParty, ReferralsService } from './referrals.service';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 const PAGE_SIZE = 25;
 /** Contractors who are owed a referral fee, the biggest first. */
@@ -13,7 +14,7 @@ const PAGE_SIZE = 25;
   selector: 'app-referrals',
   templateUrl: './referrals.component.html',
   styleUrls: ['./referrals.component.scss'],
-  imports: [SkeletonComponent, PlatformPageHeaderComponent, RouterLink, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, RouterLink, ...UI]
 })
 export class ReferralsComponent implements OnInit, OnDestroy {
   private readonly referrals = inject(ReferralsService);

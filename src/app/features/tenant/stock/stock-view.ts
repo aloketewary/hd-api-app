@@ -73,3 +73,48 @@ export function levelError(value: unknown): string | null {
   }
   return null;
 }
+/** What the amount typed while receiving stock means: the price of the whole batch, or of one unit. */
+export type CostBasis = 'total' | 'unit';
+const isBlank = (value: unknown): boolean => value === null || value === undefined || String(value).trim() === '';
+/** A positive quantity to receive. */
+export function receiveQuantityError(value: unknown): string | null {
+  if (isBlank(value)) {
+    return 'Enter the quantity that arrived.';
+  }
+  const number = Number(value);
+  if (!Number.isFinite(number)) {
+    return 'Enter a number.';
+  }
+  return number > 0 ? null : 'Enter a quantity above zero.';
+}
+/** The cost is optional. When typed it must be a number that is not negative. */
+export function receiveCostError(value: unknown): string | null {
+  if (isBlank(value)) {
+    return null;
+  }
+  const number = Number(value);
+  if (!Number.isFinite(number)) {
+    return 'Enter a number.';
+  }
+  return number < 0 ? 'Cannot be negative.' : null;
+}
+/**
+ * The price of ONE unit from what was typed. "total" divides what was paid by the quantity, so 2000 for 50 kg is 40 per kg.
+ * Returns null while the amount or quantity is missing or unusable.
+ */
+export function unitCostFrom(basis: CostBasis, amount: unknown, quantity: unknown): number | null {
+  if (isBlank(amount) || receiveCostError(amount) || receiveQuantityError(quantity)) {
+    return null;
+  }
+  const value = Number(amount);
+  return basis === 'unit' ? value : value / Number(quantity);
+}
+/**
+ * The buy price after a batch arrives: the old price weighted by what is on hand, and the new price weighted by the batch.
+ * Matches receive_stock in the database. With nothing on hand the new batch sets the price on its own.
+ */
+export function averageCost(onHand: number, currentCost: number, quantity: number, unitCost: number): number {
+  const held = Math.max(onHand, 0);
+  const average = held > 0 ? (held * currentCost + quantity * unitCost) / (held + quantity) : unitCost;
+  return Math.round(average * 100 + 1e-9) / 100;
+}

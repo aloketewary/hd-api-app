@@ -14,7 +14,7 @@ import { UI } from '../../core/ui';
       [visible]="!!ask" (visibleChange)="onVisibleChange($event)" [style]="{ width: '26rem', maxWidth: '95vw' }">
       <p class="confirm-message">{{ ask?.message }}</p>
       <ng-template pTemplate="footer">
-        <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" [autofocus]="true" (onClick)="confirm.answer(false)" />
+        <p-button type="button" [label]="ask?.cancelLabel ?? 'Cancel'" severity="secondary" [outlined]="true" [autofocus]="true" (onClick)="confirm.answer(false)" />
         <p-button type="button" [label]="ask?.confirmLabel ?? 'Confirm'" [severity]="ask?.danger ? 'danger' : undefined"
           (onClick)="confirm.answer(true)" />
       </ng-template>

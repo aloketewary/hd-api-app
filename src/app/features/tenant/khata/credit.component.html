@@ -57,14 +57,11 @@
       <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Next" [disabled]="to >= total || loading" (onClick)="page(1)" />
     </div>
   } @else if (!loadError && !loading) {
-    <div class="pf-empty pf-listcard-note">
-      @if (search) {
-        <p class="pf-empty-title">No customer matches</p>
-        <p class="pf-hint is-tight">Clear the search to see everyone who owes money.</p>
-      } @else {
-        <p class="pf-empty-title">Nobody owes you anything</p>
-        <p class="pf-hint is-tight">Credit appears here when a bill is saved with a balance, or when you add an opening balance to a customer.</p>
-      }
-    </div>
+    @if (search) {
+      <app-empty-state class="pf-listcard-note" icon="search" heading="No customer matches" hint="Clear the search to see everyone who owes money." />
+    } @else {
+      <app-empty-state class="pf-listcard-note" icon="wallet" heading="Nobody owes you anything"
+        hint="Credit appears here when a bill is saved with a balance, or when you add an opening balance to a customer." />
+    }
   }
 </section>

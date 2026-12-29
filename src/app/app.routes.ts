@@ -69,6 +69,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/tenant/stock/stock.component').then(m => m.StockComponent)
           },
           {
+            path: 'notifications',
+            canActivate: [permissionGuard('stock.view', 'stock.manage')],
+            loadComponent: () => import('./features/tenant/notifications/notifications.component').then(m => m.NotificationsComponent)
+          },
+          {
             path: 'locations',
             canActivate: [permissionGuard('stock.view', 'stock.manage', 'locations.manage')],
             loadComponent: () => import('./features/tenant/locations/locations.component').then(m => m.LocationsComponent)
@@ -154,15 +159,21 @@ export const routes: Routes = [
             canActivate: [permissionGuard('roles.manage')],
             loadComponent: () => import('./features/tenant/roles/roles.component').then(m => m.RolesComponent)
           },
-          {
-            path: 'billing-settings',
-            canActivate: [permissionGuard('settings.manage')],
-            loadComponent: () => import('./features/tenant/billing-settings/billing-settings.component').then(m => m.BillingSettingsComponent)
-          },
+          // The old Billing page is the Business tab of Settings now.
+          { path: 'billing-settings', redirectTo: 'settings/business', pathMatch: 'full' },
           {
             path: 'settings',
             canActivate: [permissionGuard('settings.manage')],
-            loadComponent: () => import('./features/tenant/settings/settings.component').then(m => m.SettingsComponent)
+            loadComponent: () => import('./features/tenant/settings/settings-page.component').then(m => m.SettingsPageComponent),
+            children: [
+              { path: '', redirectTo: 'general', pathMatch: 'full' },
+              { path: 'general', loadComponent: () => import('./features/tenant/settings/settings.component').then(m => m.SettingsComponent) },
+              { path: 'business', loadComponent: () => import('./features/tenant/billing-settings/billing-settings.component').then(m => m.BillingSettingsComponent) },
+              { path: 'regional', loadComponent: () => import('./features/tenant/settings/regional/regional-settings.component').then(m => m.RegionalSettingsComponent) },
+              { path: 'documents', loadComponent: () => import('./features/tenant/settings/documents/document-settings.component').then(m => m.DocumentSettingsComponent) },
+              { path: 'stock', loadComponent: () => import('./features/tenant/settings/stock/stock-settings.component').then(m => m.StockSettingsComponent) },
+              { path: 'security', loadComponent: () => import('./features/tenant/settings/security/security-settings.component').then(m => m.SecuritySettingsComponent) }
+            ]
           },
         ]
       },

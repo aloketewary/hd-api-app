@@ -16,6 +16,7 @@ import {
   summarizeSubscriptions
 } from '../platform-subscription';
 import { PlatformPlan, PlatformService, PlatformSubscription, SUBSCRIPTION_STATUSES } from '../platform.service';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 /** Plans and the subscription of every workspace, with search, a status filter and an edit dialog. */
@@ -24,7 +25,7 @@ import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
   selector: 'app-platform-subscriptions',
   templateUrl: './platform-subscriptions.component.html',
   styleUrls: ['./platform-subscriptions.component.scss'],
-  imports: [SkeletonComponent, FormsModule, DatePipe, PlatformPageHeaderComponent, EditSubscriptionDialogComponent, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, FormsModule, DatePipe, PlatformPageHeaderComponent, EditSubscriptionDialogComponent, ...UI]
 })
 export class PlatformSubscriptionsComponent implements OnInit {
   private readonly platform = inject(PlatformService);

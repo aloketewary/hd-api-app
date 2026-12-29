@@ -8,6 +8,7 @@ import { formatMoney, formatStamp } from '../billing/money';
 import { QUOTE_STATUS_LABEL, QuoteFilter, QuoteStatus, QuoteSummary, QuotesService } from './quotes.service';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const PAGE_SIZE = 25;
@@ -18,7 +19,7 @@ const PAGE_SIZE = 25;
   selector: 'app-quotes',
   templateUrl: './quotes.component.html',
   styleUrls: ['./quotes.component.scss'],
-  imports: [SkeletonComponent, FabActionsComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, FabActionsComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
 })
 export class QuotesComponent implements OnInit, OnDestroy {
   private readonly quotes = inject(QuotesService);

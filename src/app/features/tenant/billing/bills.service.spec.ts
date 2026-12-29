@@ -12,11 +12,6 @@ describe('BillsService', () => {
     service = TestBed.inject(BillsService);
   });
 
-  it('lists the locations a person may sell from', async () => {
-    supabase.rpc.and.resolveTo({ data: [{ id: 'l1', name: 'Main store', kind: 'store' }, { id: 'l2', name: 'Depot', kind: 'warehouse' }], error: null } as any);
-    expect(await service.listLocations()).toEqual([{ id: 'l1', name: 'Main store', kind: 'store' }, { id: 'l2', name: 'Depot', kind: 'warehouse' }]);
-    expect(supabase.rpc).toHaveBeenCalledWith('list_my_locations');
-  });
 
   it('searches items for a location and reads prices and stock as numbers', async () => {
     supabase.rpc.and.resolveTo({

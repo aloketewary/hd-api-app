@@ -5,10 +5,13 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
+import { documentText, letterhead } from '../../../core/tenant/tenant-display';
 import { UI } from '../../../core/ui';
 import { BillDetail, BillsService, PaymentMode, billErrorMessage } from './bills.service';
+import { formatShortDate } from '../../../core/format/display-format';
 import { formatMoney, formatQty, formatStamp } from './money';
 import { printSheet } from './print-sheet';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', upi: 'UPI', bank: 'Bank transfer' };
@@ -19,7 +22,7 @@ const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', up
   selector: 'app-bill-detail',
   templateUrl: './bill-detail.component.html',
   styleUrls: ['./bill-detail.component.scss'],
-  imports: [SkeletonComponent, FormsModule, RouterLink, DialogModule, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, FormsModule, RouterLink, DialogModule, ...UI]
 })
 export class BillDetailComponent implements OnInit {
   private readonly bills = inject(BillsService);
@@ -28,6 +31,14 @@ export class BillDetailComponent implements OnInit {
   private readonly notifier = inject(Notifier);
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
+  /** What the business prints under its name, from the Business tab of Settings. */
+  get letterhead(): { address: string; contact: string } {
+    return letterhead(this.tenants.current()?.preferences);
+  }
+  /** The footer line and the terms from the Documents tab of Settings. */
+  get text(): { footer: string; terms: string } {
+    return documentText(this.tenants.current()?.preferences);
+  }
   readonly money = formatMoney;
   readonly qty = formatQty;
   readonly stamp = formatStamp;
@@ -64,7 +75,7 @@ export class BillDetailComponent implements OnInit {
   }
 
   shortDate(iso: string): string {
-    return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(iso));
+    return formatShortDate(iso);
   }
 
   modeLabel(mode: PaymentMode): string {

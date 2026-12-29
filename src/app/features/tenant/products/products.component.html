@@ -11,7 +11,11 @@
   @if (loading && rows.length === 0) {
     <app-skeleton kind="table" [rows]="8" [columns]="7" label="Loading products." />
   } @else if (rows.length === 0 && !loadError) {
-    <p class="pf-hint is-tight pf-listcard-note">{{ search ? 'Nothing matches that search.' : 'No products yet.' }}</p>
+    @if (search) {
+      <app-empty-state class="pf-listcard-note" icon="search" heading="Nothing matches that search" hint="Try a different name or SKU." />
+    } @else {
+      <app-empty-state class="pf-listcard-note" icon="box" heading="No products yet" hint="Add your first product, or import a sheet from Excel." />
+    }
   } @else if (rows.length > 0) {
     <div class="pf-scroll">
       <p-table [value]="rows" dataKey="id" styleClass="pf-table products-table">
@@ -37,11 +41,11 @@
             </td>
             <td class="products-variant">{{ row.variantName }}</td>
             <td data-label="Code"><span class="pf-ident-sub">{{ row.code }}</span></td>
-            <td class="num products-num" data-label="Stock" [class.is-zero]="row.stock === 0">{{ row.stock | number: '1.0-3' }} {{ row.unitSymbol }}</td>
-            @if (canSeeCost) { <td class="num products-num" data-label="Buy">{{ row.buyPrice | number: '1.2-2' }}</td> }
-            <td class="num products-num" data-label="Wholesale">{{ row.wholesalePrice | number: '1.2-2' }}</td>
-            <td class="num products-num" data-label="Selling">{{ row.sellingPrice | number: '1.2-2' }}</td>
-            <td class="num products-num" data-label="Sale">{{ row.onSale ? (row.salePrice | number: '1.2-2') : '' }}</td>
+            <td class="num products-num" data-label="Stock" [class.is-zero]="row.stock === 0">{{ qty(row.stock) }} {{ row.unitSymbol }}</td>
+            @if (canSeeCost) { <td class="num products-num" data-label="Buy">{{ price(row.buyPrice) }}</td> }
+            <td class="num products-num" data-label="Wholesale">{{ price(row.wholesalePrice) }}</td>
+            <td class="num products-num" data-label="Selling">{{ price(row.sellingPrice) }}</td>
+            <td class="num products-num" data-label="Sale">{{ row.onSale ? price(row.salePrice) : '' }}</td>
             <td class="products-status"><span class="pf-chip" [class.is-good]="row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span></td>
             @if (canManage) {
               <td class="pf-row-actions products-row-actions">
@@ -126,12 +130,26 @@
             <label for="pStock">{{ editing ? 'Stock (all locations)' : 'Opening stock' }}</label>
             <input pInputText id="pStock" type="number" min="0" step="any" inputmode="decimal" formControlName="stock"
               [attr.aria-invalid]="fieldError('stock') ? 'true' : null"
-              [attr.aria-describedby]="'pStock-hint'" />
+              [attr.aria-describedby]="'pStock-hint'" (input)="applyTotalPaid()" />
             <small id="pStock-hint" class="pf-hint is-tight">{{ editing ? 'Count or move stock on the Stock page.' : 'Goes to your first active store or warehouse.' }}</small>
             @if (fieldError('stock'); as error) {
               <small class="pf-error">{{ error }}</small>
             }
           </div>
+          @if (!editing && canSeeCost) {
+            <div class="pf-field">
+              <label for="pTotal">Total paid for this stock (optional)</label>
+              <input pInputText id="pTotal" type="number" min="0" step="0.01" inputmode="decimal" formControlName="totalPaid"
+                aria-describedby="pTotal-hint" (input)="applyTotalPaid()" />
+              <small id="pTotal-hint" class="pf-hint is-tight" role="status">
+                @if (derivedBuyPrice !== null) {
+                  Buy price is set to {{ price(derivedBuyPrice) }} per {{ unitSymbol }}.
+                } @else {
+                  What the supplier billed for the whole lot, for example 2000 for 50 {{ unitSymbol || 'units' }}. The buy price per {{ unitSymbol || 'unit' }} is worked out for you.
+                }
+              </small>
+            </div>
+          }
         </div>
       </fieldset>
 
@@ -140,8 +158,11 @@
         <div class="pf-form-grid is-compact">
           @if (canSeeCost) {
             <div class="pf-field">
-              <label for="pBuy">Buy price</label>
-              <input pInputText id="pBuy" type="number" min="0" step="0.01" inputmode="decimal" formControlName="buyPrice"
+              <div class="products-label-row">
+              <label for="pBuy">Buy price{{ unitSymbol ? ' per ' + unitSymbol : '' }}</label>
+              <app-info-tip label="About buy price" text="What you pay your supplier for one unit. Only people allowed to see cost can see it. Receiving new stock on the Stock page averages the new cost into it." />
+            </div>
+              <input pInputText id="pBuy" type="number" min="0" step="0.01" inputmode="decimal" formControlName="buyPrice" (input)="clearTotalPaid()"
                 [attr.aria-invalid]="fieldError('buyPrice') ? 'true' : null" />
               @if (fieldError('buyPrice'); as error) {
                 <small class="pf-error">{{ error }}</small>
@@ -149,7 +170,10 @@
             </div>
           }
           <div class="pf-field">
-            <label for="pWholesale">Wholesale price</label>
+            <div class="products-label-row">
+              <label for="pWholesale">Wholesale price{{ unitSymbol ? ' per ' + unitSymbol : '' }}</label>
+              <app-info-tip label="About wholesale price" text="A lower price for trade customers. It is saved for reference. Bills do not use it yet." />
+            </div>
             <input pInputText id="pWholesale" type="number" min="0" step="0.01" inputmode="decimal" formControlName="wholesalePrice"
               [attr.aria-invalid]="fieldError('wholesalePrice') ? 'true' : null" />
             @if (fieldError('wholesalePrice'); as error) {
@@ -157,21 +181,29 @@
             }
           </div>
           <div class="pf-field">
-            <label for="pSelling">Selling price</label>
+            <div class="products-label-row">
+              <label for="pSelling">Selling price{{ unitSymbol ? ' per ' + unitSymbol : '' }}</label>
+              <app-info-tip label="About selling price" text="The normal price one unit costs a customer on a bill." />
+            </div>
             <input pInputText id="pSelling" type="number" min="0" step="0.01" inputmode="decimal" formControlName="sellingPrice"
               [attr.aria-invalid]="fieldError('sellingPrice') ? 'true' : null" />
             @if (fieldError('sellingPrice'); as error) {
               <small class="pf-error">{{ error }}</small>
             }
           </div>
-          <div class="pf-field">
-            <label for="pSale">Sale price</label>
-            <input pInputText id="pSale" type="number" min="0" step="0.01" inputmode="decimal" formControlName="salePrice"
-              [attr.aria-invalid]="fieldError('salePrice') ? 'true' : null" />
-            @if (fieldError('salePrice'); as error) {
-              <small class="pf-error">{{ error }}</small>
-            }
-          </div>
+          @if (form.controls['onSale'].value) {
+            <div class="pf-field">
+              <div class="products-label-row">
+                <label for="pSale">Sale price{{ unitSymbol ? ' per ' + unitSymbol : '' }}</label>
+                <app-info-tip label="About sale price" text="A temporary discounted price. Bills use it instead of the selling price while On sale is ticked and this price is above 0." />
+              </div>
+              <input pInputText id="pSale" type="number" min="0" step="0.01" inputmode="decimal" formControlName="salePrice"
+                [attr.aria-invalid]="fieldError('salePrice') ? 'true' : null" />
+              @if (fieldError('salePrice'); as error) {
+                <small class="pf-error">{{ error }}</small>
+              }
+            </div>
+          }
           <div class="pf-field">
             <label for="pTax">Tax (%)</label>
             <input pInputText id="pTax" type="number" min="0" max="100" step="0.01" inputmode="decimal" formControlName="taxRatePct"
@@ -184,11 +216,11 @@
         </div>
         <div class="products-toggles">
           <label class="pf-check">
-            <input type="checkbox" formControlName="onSale" />
-            <span>On sale at the sale price</span>
+            <p-checkbox [binary]="true" formControlName="onSale" />
+            <span>On sale (use a discounted price)</span>
           </label>
           <label class="pf-check">
-            <input type="checkbox" formControlName="isActive" />
+            <p-checkbox [binary]="true" formControlName="isActive" />
             <span>Active (shown to staff)</span>
           </label>
         </div>

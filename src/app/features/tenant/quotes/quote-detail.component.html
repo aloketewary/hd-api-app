@@ -8,10 +8,7 @@
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   } @else if (notFound || !quote) {
-    <div class="bd-empty">
-      <p class="bd-empty-title">This quotation was not found</p>
-      <p class="bd-hint">It may belong to another location, or you may not be allowed to see it.</p>
-    </div>
+    <app-empty-state icon="search" tone="warn" heading="This quotation was not found" hint="It may belong to another location, or you may not be allowed to see it." />
   } @else {
     @if (actionError && !closing && !billOpen) {
       <div class="bd-banner" role="alert">{{ actionError }}</div>
@@ -65,6 +62,12 @@
           }
           @if (quote.workspace.gstin) {
             <p class="bs-line">GSTIN {{ quote.workspace.gstin }}</p>
+          }
+          @if (letterhead.address) {
+            <p class="bs-line bs-address">{{ letterhead.address }}</p>
+          }
+          @if (letterhead.contact) {
+            <p class="bs-line">{{ letterhead.contact }}</p>
           }
           <p class="bs-label">Quotation</p>
           <h1 class="bs-number">{{ quote.number }}</h1>
@@ -125,6 +128,9 @@
       @if (quote.note) {
         <p class="bs-line">{{ quote.note }}</p>
       }
+      @if (text.terms) {
+        <p class="bs-terms">{{ text.terms }}</p>
+      }
       <p class="bs-thanks">Prices are fixed until {{ quote.validUntil }}.</p>
     </article>
   }
@@ -160,11 +166,7 @@
         <div class="bd-pay">
           <div class="pf-field">
             <label [for]="'qdMode' + i">Method</label>
-            <select [id]="'qdMode' + i" class="bd-select" [(ngModel)]="payment.mode">
-              @for (mode of modes; track mode.value) {
-                <option [value]="mode.value">{{ mode.label }}</option>
-              }
-            </select>
+            <p-select [inputId]="'qdMode' + i" [options]="modes" optionLabel="label" optionValue="value" [(ngModel)]="payment.mode" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="bd-select" />
           </div>
           <div class="pf-field">
             <label [for]="'qdAmount' + i">Amount</label>

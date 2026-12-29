@@ -3,7 +3,6 @@ import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators }
 import { Busy } from '../../../core/busy/busy.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
-import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { Branding, logoProblem, SettingsService, settingsErrorMessage } from './settings.service';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
@@ -11,14 +10,14 @@ import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 const DEFAULT_COLOR = '#f5b800';
 
 /**
- * Settings page: the workspace's display name, colour and logo.
+ * General tab of Settings: the name, colour and logo people see on the sign-in page and in the header of the workspace.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-settings',
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
-  imports: [SkeletonComponent, ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
+  imports: [SkeletonComponent, ReactiveFormsModule, ...UI]
 })
 export class SettingsComponent implements OnInit, OnDestroy {
   private readonly settings = inject(SettingsService);

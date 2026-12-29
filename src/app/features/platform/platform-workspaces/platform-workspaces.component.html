@@ -41,17 +41,14 @@
       <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading workspaces." />
     } @else if (tenants().length === 0) {
       @if (!loadError()) {
-        <div class="pf-empty">
-          <p class="pf-empty-title">No workspaces yet.</p>
-          <p class="pf-hint">Create the first one to invite its admin.</p>
+        <app-empty-state icon="building" heading="No workspaces yet" hint="Create the first one to invite its admin.">
           <p-button type="button" label="Create workspace" (onClick)="createOpen = true" />
-        </div>
+        </app-empty-state>
       }
     } @else if (visible().length === 0) {
-      <div class="pf-empty">
-        <p class="pf-empty-title">No workspace matches.</p>
+      <app-empty-state icon="search" heading="No workspace matches" hint="Try a different search or clear the filters.">
         <p-button type="button" label="Clear filters" severity="secondary" (onClick)="clearFilters()" />
-      </div>
+      </app-empty-state>
     } @else {
       <p-table [value]="visible()" dataKey="id" [scrollable]="true">
         <ng-template pTemplate="header">

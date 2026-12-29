@@ -18,21 +18,11 @@
   } @else if (locations.length > 0) {
     <div class="nb-grid">
       <section class="nb-main" aria-label="Items">
-        @if (locations.length > 1) {
-          <div class="nb-field">
-            <label for="nbLocation">{{ isQuote ? 'Quoting from' : 'Selling from' }}</label>
-            <select id="nbLocation" class="nb-select" [ngModel]="locationId" (ngModelChange)="changeLocation($event)" [disabled]="lines.length > 0 || saving">
-              @for (location of locations; track location.id) {
-                <option [value]="location.id">{{ location.name }}</option>
-              }
-            </select>
-            @if (lines.length > 0) {
-              <small class="nb-hint">Clear the {{ isQuote ? 'quotation' : 'bill' }} to change the location.</small>
-            }
-          </div>
-        } @else {
-          <p class="nb-where">{{ isQuote ? 'Quoting from' : 'Selling from' }} <strong>{{ locations[0].name }}</strong></p>
-        }
+        <p class="nb-where">{{ isQuote ? 'Quoting from' : 'Selling from' }} <strong>{{ locationName }}</strong>
+          @if (locationContext.hasChoice()) {
+            <small class="nb-hint">Change it with the location switcher in the header.</small>
+          }
+        </p>
         <div class="nb-field">
           <label for="nbSearch">Find an item</label>
           <input #searchBox pInputText id="nbSearch" type="search" autocomplete="off" inputmode="search" enterkeyhint="done"
@@ -154,11 +144,7 @@
             <h2 class="nb-section">Validity and note</h2>
             <div class="nb-field">
               <label for="nbValid">Valid for</label>
-              <select id="nbValid" class="nb-select" [(ngModel)]="validDays">
-                @for (days of validOptions; track days) {
-                  <option [ngValue]="days">{{ days }} days</option>
-                }
-              </select>
+              <p-select inputId="nbValid" [options]="validChoices" optionLabel="label" optionValue="value" [(ngModel)]="validDays" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="nb-select" />
             </div>
             <div class="nb-field">
               <label for="nbNote">Note (optional)</label>
@@ -172,11 +158,7 @@
             <div class="nb-payment">
               <div class="nb-field">
                 <label [for]="'nbMode' + i">Method</label>
-                <select [id]="'nbMode' + i" class="nb-select" [(ngModel)]="payment.mode">
-                  @for (mode of modes; track mode.value) {
-                    <option [value]="mode.value">{{ mode.label }}</option>
-                  }
-                </select>
+                <p-select [inputId]="'nbMode' + i" [options]="modes" optionLabel="label" optionValue="value" [(ngModel)]="payment.mode" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="nb-select" />
               </div>
               <div class="nb-field">
                 <label [for]="'nbAmount' + i">Amount</label>

@@ -1,0 +1,62 @@
+<section class="ss">
+  @if (loadError) {
+    <div class="pf-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  }
+  @if (saveError) {
+    <div class="pf-banner" role="alert">{{ saveError }}</div>
+  }
+  @if (loading) {
+    <app-skeleton kind="lines" [rows]="4" label="Loading." />
+  } @else if (!loadError) {
+    <form class="ss-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="ss-field">
+        <label for="rsZone">Time zone</label>
+        <input pInputText id="rsZone" formControlName="timezone" autocomplete="off" list="rsZones" spellcheck="false"
+          [attr.aria-invalid]="fieldError('timezone') ? 'true' : null" [attr.aria-describedby]="fieldError('timezone') ? 'rsZone-error' : 'rsZone-hint'" />
+        <datalist id="rsZones">
+          @for (zone of zones; track zone) {
+            <option [value]="zone"></option>
+          }
+        </datalist>
+        @if (fieldError('timezone'); as error) {
+          <small id="rsZone-error" class="pf-error">{{ error }}</small>
+        } @else {
+          <small id="rsZone-hint" class="pf-hint is-tight">For example Asia/Kolkata. It decides what today is, which bills count as today's, and the time printed on a bill.</small>
+        }
+      </div>
+      <div class="ss-pair">
+        <div class="ss-field">
+          <label for="rsDate">Date format</label>
+          <p-select inputId="rsDate" [options]="dateChoices" optionLabel="label" optionValue="value" formControlName="dateFormat" appendTo="body" styleClass="ss-select" />
+        </div>
+        <div class="ss-field">
+          <label for="rsTime">Time format</label>
+          <p-select inputId="rsTime" [options]="timeChoices" optionLabel="label" optionValue="value" formControlName="timeFormat" appendTo="body" styleClass="ss-select" />
+        </div>
+      </div>
+      <div class="ss-pair">
+        <div class="ss-field">
+          <label for="rsNumber">Number format</label>
+          <p-select inputId="rsNumber" [options]="numberChoices" optionLabel="label" optionValue="value" formControlName="numberFormat" appendTo="body" styleClass="ss-select" />
+        </div>
+        <div class="ss-field">
+          <label for="rsCurrency">Currency symbol (optional)</label>
+          <input pInputText id="rsCurrency" formControlName="currencySymbol" maxlength="5" autocomplete="off" placeholder="₹"
+            [attr.aria-invalid]="fieldError('currencySymbol') ? 'true' : null" />
+          <small class="pf-hint is-tight">Shown in front of amounts. Leave empty to show none.</small>
+        </div>
+      </div>
+      <div class="ss-preview" role="status" aria-label="How it will look">
+        <span class="ss-preview-label">How it will look</span>
+        <span class="ss-preview-value">{{ preview.dateTime }}</span>
+        <span class="ss-preview-value">{{ preview.amount }}</span>
+      </div>
+      <div class="ss-actions">
+        <p-button type="submit" [label]="saving ? 'Saving...' : 'Save regional settings'" [disabled]="saving" />
+      </div>
+    </form>
+  }
+</section>

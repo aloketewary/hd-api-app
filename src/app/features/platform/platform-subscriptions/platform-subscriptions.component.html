@@ -59,16 +59,12 @@
       <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading subscriptions." />
     } @else if (subscriptions().length === 0) {
       @if (!loadError()) {
-        <div class="pf-empty">
-          <p class="pf-empty-title">No workspaces yet.</p>
-          <p class="pf-hint">A subscription is created with each workspace.</p>
-        </div>
+        <app-empty-state icon="credit-card" heading="No workspaces yet" hint="A subscription is created with each workspace." />
       }
     } @else if (rows().length === 0) {
-      <div class="pf-empty">
-        <p class="pf-empty-title">No subscription matches.</p>
+      <app-empty-state icon="search" heading="No subscription matches" hint="Try a different search or clear the filters.">
         <p-button type="button" label="Clear filters" severity="secondary" (onClick)="clearFilters()" />
-      </div>
+      </app-empty-state>
     } @else {
       <p-table [value]="rows()" dataKey="sub.slug" [scrollable]="true">
         <ng-template pTemplate="header">

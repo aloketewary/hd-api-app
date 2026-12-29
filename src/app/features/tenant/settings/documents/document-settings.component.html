@@ -1,0 +1,32 @@
+<section class="ss">
+  @if (saveError) {
+    <div class="pf-banner" role="alert">{{ saveError }}</div>
+  }
+  <form class="ss-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="ss-field">
+      <label for="dsFooter">Line at the bottom of a bill</label>
+      <input pInputText id="dsFooter" formControlName="footer" maxlength="200" autocomplete="off" [placeholder]="defaultFooter"
+        [attr.aria-invalid]="fieldError('footer') ? 'true' : null" />
+      @if (fieldError('footer'); as error) {
+        <small class="pf-error">{{ error }}</small>
+      } @else {
+        <small class="pf-hint is-tight">Leave empty to use the default, {{ defaultFooter }}</small>
+      }
+    </div>
+    <div class="ss-field">
+      <label for="dsTerms">Terms and conditions (optional)</label>
+      <textarea pInputText id="dsTerms" formControlName="terms" rows="4" maxlength="1000" autocomplete="off"
+        placeholder="For example: Goods once sold are not taken back. Subject to Pune jurisdiction."
+        [attr.aria-invalid]="fieldError('terms') ? 'true' : null"></textarea>
+      <small class="pf-hint is-tight">Printed under the totals on bills and quotations.</small>
+    </div>
+    <div class="ss-field">
+      <label for="dsValid">A new quotation stays valid for</label>
+      <p-select inputId="dsValid" [options]="validChoices" optionLabel="label" optionValue="value" formControlName="quoteValidDays" appendTo="body" styleClass="ss-select" />
+      <small class="pf-hint is-tight">The person making the quotation can still change it on the day.</small>
+    </div>
+    <div class="ss-actions">
+      <p-button type="submit" [label]="saving ? 'Saving...' : 'Save document settings'" [disabled]="saving" />
+    </div>
+  </form>
+</section>

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Notifier } from '../../../core/notifier.service';
+import { SupabaseService } from '../../../core/supabase.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { PartiesService, PartyRow } from '../parties/parties.service';
 import { BillsService, SellableItem } from './bills.service';
@@ -8,6 +9,7 @@ import { NewBillComponent } from './new-bill.component';
 
 describe('NewBillComponent', () => {
   let bills: jasmine.SpyObj<BillsService>;
+  let supabase: jasmine.SpyObj<SupabaseService>;
   let parties: jasmine.SpyObj<PartiesService>;
   let notifier: jasmine.SpyObj<Notifier>;
   let router: jasmine.SpyObj<Router>;
@@ -29,8 +31,9 @@ describe('NewBillComponent', () => {
 
   beforeEach(async () => {
     localStorage.removeItem('hd.bill-location');
-    bills = jasmine.createSpyObj<BillsService>('BillsService', ['listLocations', 'searchItems', 'create']);
-    bills.listLocations.and.resolveTo([{ id: 'l1', name: 'Main store', kind: 'store' }, { id: 'l2', name: 'Depot', kind: 'warehouse' }]);
+    bills = jasmine.createSpyObj<BillsService>('BillsService', ['searchItems', 'create']);
+    supabase = jasmine.createSpyObj<SupabaseService>('SupabaseService', ['rpc']);
+    supabase.rpc.and.resolveTo({ data: [{ id: 'l1', name: 'Main store', kind: 'store' }, { id: 'l2', name: 'Depot', kind: 'warehouse' }], error: null } as any);
     bills.searchItems.and.resolveTo([bolt, nut, gone]);
     bills.create.and.resolveTo('bill-1');
     parties = jasmine.createSpyObj<PartiesService>('PartiesService', ['list']);
@@ -41,6 +44,7 @@ describe('NewBillComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: BillsService, useValue: bills },
+        { provide: SupabaseService, useValue: supabase },
         { provide: PartiesService, useValue: parties },
         { provide: Notifier, useValue: notifier },
         { provide: Router, useValue: router },
@@ -69,7 +73,7 @@ describe('NewBillComponent', () => {
 
   it('says so when the locations cannot be loaded', async () => {
     spyOn(console, 'error');
-    bills.listLocations.and.rejectWith(new Error('offline'));
+    supabase.rpc.and.resolveTo({ data: null, error: new Error('offline') } as any);
     await component.loadLocations();
     expect(component.locationError).toBe('Your locations could not be loaded. Try again.');
     expect(component.loadingLocations).toBeFalse();

@@ -151,3 +151,13 @@
     overflow-x: auto;
   }
 }
+
+.bs-address,
+.bs-terms {
+  white-space: pre-line;
+}
+.bs-terms {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color);
+}

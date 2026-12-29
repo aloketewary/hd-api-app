@@ -14,7 +14,7 @@
         (onChange)="applyFilters()" appendTo="body" styleClass="parties-select" />
     </div>
     <label class="pf-check parties-include" for="ptInactive">
-      <input type="checkbox" id="ptInactive" [(ngModel)]="includeInactive" (change)="applyFilters()" />
+      <p-checkbox inputId="ptInactive" [binary]="true" [(ngModel)]="includeInactive" [ngModelOptions]="{ standalone: true }" (onChange)="applyFilters()" />
       <span>Include inactive</span>
     </label>
     @if (!loading && total > 0) { <span class="pf-count">{{ total }} {{ total === 1 ? 'contact' : 'contacts' }}</span> }
@@ -79,17 +79,16 @@
       <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Next" [disabled]="to >= total || loading" (onClick)="page(1)" />
     </div>
   } @else if (!loadError && !loading) {
-    <div class="pf-empty pf-listcard-note">
-      @if (filtered) {
-        <p class="pf-empty-title">No contacts match</p>
-        <p class="pf-hint is-tight">Clear the search or choose "All contacts".</p>
+    @if (filtered) {
+      <app-empty-state class="pf-listcard-note" icon="search" heading="No contacts match" hint='Clear the search or choose "All contacts".'>
         <p-button type="button" label="Clear filters" severity="secondary" [outlined]="true" (onClick)="clearFilters()" />
-      } @else {
-        <p class="pf-empty-title">No contacts yet</p>
-        <p class="pf-hint is-tight">Add the customers you bill often, and the contractors and suppliers you deal with.</p>
+      </app-empty-state>
+    } @else {
+      <app-empty-state class="pf-listcard-note" icon="address-book" heading="No contacts yet"
+        hint="Add the customers you bill often, and the contractors and suppliers you deal with.">
         <p-button type="button" label="Add contact" (onClick)="openNew()" />
-      }
-    </div>
+      </app-empty-state>
+    }
   }
 </section>
 <p-dialog styleClass="tenant-dialog" [header]="editing ? 'Edit ' + editing.name : 'Add a contact'" [modal]="true" [draggable]="false"
@@ -109,9 +108,9 @@
     <fieldset class="pf-form-section" [attr.aria-describedby]="submitted && noKind ? 'ptKind-error' : null">
       <legend>This contact is a</legend>
       <div class="parties-kind-options">
-        <label class="pf-check"><input type="checkbox" formControlName="isCustomer" /><span>Customer</span></label>
-        <label class="pf-check"><input type="checkbox" formControlName="isContractor" /><span>Contractor</span></label>
-        <label class="pf-check"><input type="checkbox" formControlName="isSupplier" /><span>Supplier</span></label>
+        <label class="pf-check"><p-checkbox [binary]="true" formControlName="isCustomer" /><span>Customer</span></label>
+        <label class="pf-check"><p-checkbox [binary]="true" formControlName="isContractor" /><span>Contractor</span></label>
+        <label class="pf-check"><p-checkbox [binary]="true" formControlName="isSupplier" /><span>Supplier</span></label>
       </div>
       @if (submitted && noKind) {
         <small id="ptKind-error" class="pf-error">Choose at least one.</small>
@@ -168,7 +167,7 @@
       </div>
     </div>
     <label class="pf-check" for="ptActive">
-      <input type="checkbox" id="ptActive" formControlName="isActive" />
+      <p-checkbox inputId="ptActive" [binary]="true" formControlName="isActive" />
       <span>Active. Inactive contacts are hidden from the list and cannot be picked on a bill.</span>
     </label>
     <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>

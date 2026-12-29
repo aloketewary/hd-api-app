@@ -1,4 +1,3 @@
-<app-platform-page-header eyebrow="Workspace" heading="Branding" intro="The name, colour and logo people see on the sign-in page and in the header of your workspace." />
 <section class="settings">
   @if (loadError) {
     <div class="pf-banner" role="alert">{{ loadError }}</div>
@@ -23,7 +22,7 @@
       <fieldset class="settings-field settings-color">
         <legend>Primary colour</legend>
         <label class="settings-check">
-          <input type="checkbox" formControlName="useDefaultColor" />
+          <p-checkbox inputId="useDefaultColor" [binary]="true" formControlName="useDefaultColor" />
           <span>Use the default colour</span>
         </label>
         <div class="settings-color-row">

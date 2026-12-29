@@ -22,6 +22,8 @@ export interface Tenant {
   theme: TenantTheme;
   /** PREFERENCE configs, as text. Public data, so no secrets. */
   preferences: Record<string, string>;
+  /** IANA name such as Asia/Kolkata. Decides what "today" is and the time shown on bills. Empty when unknown. */
+  timezone?: string;
 }
 
 /**

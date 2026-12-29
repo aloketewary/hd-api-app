@@ -84,8 +84,8 @@
           <legend>{{ group.name }}</legend>
           @for (permission of group.items; track permission.code) {
             <label class="roles-permission" [class.is-locked]="!canToggle(permission.code)">
-              <input type="checkbox" [checked]="isSelected(permission.code)" [disabled]="!canToggle(permission.code)"
-                (change)="toggle(permission.code)" />
+              <p-checkbox [binary]="true" [ngModel]="isSelected(permission.code)" [ngModelOptions]="{ standalone: true }"
+                [disabled]="!canToggle(permission.code)" (onChange)="toggle(permission.code)" />
               <span>
                 <span class="roles-permission-code">{{ permission.description }}</span>
                 @if (!editing?.isSystem && !canToggle(permission.code)) {

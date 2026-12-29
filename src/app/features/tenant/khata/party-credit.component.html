@@ -8,10 +8,7 @@
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   } @else if (notFound || !credit) {
-    <div class="pc-empty">
-      <p class="pc-empty-title">This customer was not found</p>
-      <p class="pc-hint">They may belong to another workspace, or you may not be allowed to see their credit.</p>
-    </div>
+    <app-empty-state icon="search" tone="warn" heading="This customer was not found" hint="They may belong to another workspace, or you may not be allowed to see their credit." />
   } @else {
     <app-platform-page-header eyebrow="Credit" [heading]="credit.party.name" [intro]="[credit.party.phone, credit.party.city].filter(has).join(' · ')">
       <p class="pc-owes" role="status">
@@ -76,7 +73,7 @@
     <section class="pc-section" aria-labelledby="pcStatement">
       <h2 id="pcStatement" class="pc-section-title">Statement</h2>
       @if (statement.length === 0) {
-        <p class="pc-hint">Nothing on credit yet.</p>
+        <app-empty-state [compact]="true" icon="receipt" heading="Nothing on credit yet" />
       } @else {
         <div class="pc-scroll">
           <table class="pc-table">
@@ -113,7 +110,7 @@
     <section class="pc-section" aria-labelledby="pcPaid">
       <h2 id="pcPaid" class="pc-section-title">Payments received</h2>
       @if (credit.collections.length === 0) {
-        <p class="pc-hint">No payments recorded yet.</p>
+        <app-empty-state [compact]="true" icon="wallet" heading="No payments recorded yet" />
       } @else {
         <ul class="pc-list">
           @for (row of credit.collections; track row.id) {
@@ -153,11 +150,7 @@
       </div>
       <div class="pc-field">
         <label for="pcMode">Paid by</label>
-        <select id="pcMode" class="pc-select" [(ngModel)]="mode">
-          @for (option of modes; track option.value) {
-            <option [value]="option.value">{{ option.label }}</option>
-          }
-        </select>
+        <p-select inputId="pcMode" [options]="modes" optionLabel="label" optionValue="value" [(ngModel)]="mode" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="pc-select" />
       </div>
       @if (mode !== 'cash') {
         <div class="pc-field">
@@ -168,22 +161,13 @@
       @if (locations.length > 1) {
         <div class="pc-field">
           <label for="pcLocation">Received at</label>
-          <select id="pcLocation" class="pc-select" [(ngModel)]="locationId">
-            @for (location of locations; track location.id) {
-              <option [value]="location.id">{{ location.name }}</option>
-            }
-          </select>
+          <p-select inputId="pcLocation" [options]="locations" optionLabel="name" optionValue="id" [(ngModel)]="locationId" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="pc-select" />
         </div>
       }
       @if (credit.openBills.length > 0) {
         <div class="pc-field">
           <label for="pcApply">Pay</label>
-          <select id="pcApply" class="pc-select" [(ngModel)]="applyTo" (ngModelChange)="onApplyChange()">
-            <option value="">The oldest credit first</option>
-            @for (bill of credit.openBills; track bill.id) {
-              <option [value]="bill.id">Only bill {{ bill.number }} (owes {{ money(bill.balance) }})</option>
-            }
-          </select>
+          <p-select inputId="pcApply" [options]="applyOptions" optionLabel="label" optionValue="value" [(ngModel)]="applyTo" (ngModelChange)="onApplyChange()" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="pc-select" />
         </div>
       }
       <div class="pc-field">

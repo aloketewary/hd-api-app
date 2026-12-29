@@ -8,10 +8,7 @@
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   } @else if (notFound || !bill) {
-    <div class="bd-empty">
-      <p class="bd-empty-title">This bill was not found</p>
-      <p class="bd-hint">It may belong to another location, or you may not be allowed to see it.</p>
-    </div>
+    <app-empty-state icon="search" tone="warn" heading="This bill was not found" hint="It may belong to another location, or you may not be allowed to see it." />
   } @else {
     <div class="bd-actions bd-noprint">
       <p-button type="button" label="Print A4" severity="secondary" [outlined]="true" size="small" (onClick)="print('a4')" />
@@ -51,6 +48,12 @@
           }
           @if (bill.workspace.gstin) {
             <p class="bs-line">GSTIN {{ bill.workspace.gstin }}</p>
+          }
+          @if (letterhead.address) {
+            <p class="bs-line bs-address">{{ letterhead.address }}</p>
+          }
+          @if (letterhead.contact) {
+            <p class="bs-line">{{ letterhead.contact }}</p>
           }
           <h1 class="bs-number">{{ bill.number }}</h1>
           <p class="bs-line">{{ stamp(bill.createdAt) }}</p>
@@ -121,7 +124,10 @@
           <div class="bs-due"><dt>Balance on credit</dt><dd>{{ money(bill.balance) }}</dd></div>
         }
       </dl>
-      <p class="bs-thanks">Thank you.</p>
+      @if (text.terms) {
+        <p class="bs-terms">{{ text.terms }}</p>
+      }
+      <p class="bs-thanks">{{ text.footer }}</p>
     </article>
   }
 </div>

@@ -19,7 +19,7 @@ describe('tenant navigation', () => {
   });
 
   it('keeps people and workspace pages behind their own permission', () => {
-    expect(ids(visibleNav(holding('users.manage', 'settings.manage')))).toEqual(['dashboard', 'users', 'billing-settings', 'settings']);
+    expect(ids(visibleNav(holding('users.manage', 'settings.manage')))).toEqual(['dashboard', 'users', 'settings']);
   });
 
   it('shows contacts to people who manage them, under Sales', () => {
@@ -51,7 +51,7 @@ describe('tenant navigation', () => {
     const { primary, secondary } = splitNav(groupNav(visibleNav(permission => everything.has(permission))));
     expect(primary.map(group => group.id)).toEqual(['overview', 'catalog', 'inventory', 'sales']);
     expect(secondary.map(group => group.id)).toEqual(['people', 'workspace']);
-    expect(ids(secondary.flatMap(group => group.items))).toEqual(['users', 'roles', 'billing-settings', 'settings']);
+    expect(ids(secondary.flatMap(group => group.items))).toEqual(['users', 'roles', 'settings']);
   });
 
   it('leaves the secondary menu empty for someone with no administration permissions', () => {

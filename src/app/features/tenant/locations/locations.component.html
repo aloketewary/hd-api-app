@@ -55,13 +55,11 @@
       </p-table>
     </div>
   } @else if (!loadError) {
-    <div class="pf-empty pf-listcard-note">
-      <p class="pf-empty-title">No locations yet</p>
-      <p class="pf-hint is-tight">Add a store or warehouse before you enter stock.</p>
+    <app-empty-state class="pf-listcard-note" icon="building" heading="No locations yet" hint="Add a store or warehouse before you enter stock.">
       @if (canManage) {
         <p-button type="button" label="Add location" (onClick)="openNew()" />
       }
-    </div>
+    </app-empty-state>
   }
 </section>
 <p-dialog styleClass="tenant-dialog" [header]="editing ? 'Edit ' + editing.name : 'Add a location'" [modal]="true" [draggable]="false"
@@ -118,7 +116,7 @@
       }
     </div>
     <label class="pf-check" for="locActive">
-      <input type="checkbox" id="locActive" formControlName="isActive" />
+      <p-checkbox inputId="locActive" [binary]="true" formControlName="isActive" />
       <span>Active. Inactive locations take no new stock.</span>
     </label>
     <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>

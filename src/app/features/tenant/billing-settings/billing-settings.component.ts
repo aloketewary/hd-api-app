@@ -1,33 +1,39 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Notifier } from '../../../core/notifier.service';
+import { PREF } from '../../../core/tenant/tenant-display';
 import { UI } from '../../../core/ui';
-import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { PreferencesService } from '../settings/preferences.service';
 import {
-  BillingSettings, BillingSettingsService, MONTHS, billingSettingsErrorMessage, timeZoneNames
+  BillingSettings, BillingSettingsService, MONTHS, billingSettingsErrorMessage
 } from './billing-settings.service';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
-/** Billing settings: the workspace GST number, the month the financial year starts, the time zone and the monthly sales target. */
+/**
+ * Business tab of Settings: the GST number and contact details printed on bills, the month the financial year starts and the
+ * monthly sales target. The time zone and the formats are on the Regional tab.
+ */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-billing-settings',
   templateUrl: './billing-settings.component.html',
   styleUrls: ['./billing-settings.component.scss'],
-  imports: [SkeletonComponent, ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
+  imports: [SkeletonComponent, ReactiveFormsModule, ...UI]
 })
 export class BillingSettingsComponent implements OnInit {
   private readonly settings = inject(BillingSettingsService);
   private readonly notifier = inject(Notifier);
+  private readonly preferences = inject(PreferencesService);
   readonly months = MONTHS.map((label, index) => ({ label, value: index + 1 }));
-  readonly zones = timeZoneNames();
   readonly form: UntypedFormGroup = inject(UntypedFormBuilder).group({
     gstin: ['', [Validators.pattern(GSTIN)]],
     fyStartMonth: [4, [Validators.required]],
-    timezone: ['', [Validators.required, Validators.maxLength(60)]],
-    monthlySalesTarget: [null, [Validators.min(0), Validators.max(9999999999999)]]
+    monthlySalesTarget: [null, [Validators.min(0), Validators.max(9999999999999)]],
+    phone: ['', [Validators.maxLength(30)]],
+    email: ['', [Validators.maxLength(120), Validators.email]],
+    address: ['', [Validators.maxLength(300)]]
   });
   current: BillingSettings | null = null;
   loading = true;
@@ -55,7 +61,7 @@ export class BillingSettingsComponent implements OnInit {
     return !!this.current && Number(this.form.controls['fyStartMonth'].value) !== this.current.fyStartMonth;
   }
 
-  fieldError(name: 'gstin' | 'timezone' | 'monthlySalesTarget'): string | null {
+  fieldError(name: 'gstin' | 'monthlySalesTarget' | 'phone' | 'email' | 'address'): string | null {
     const control = this.form.controls[name];
     if (!control.touched && !this.submitted) {
       return null;
@@ -69,8 +75,11 @@ export class BillingSettingsComponent implements OnInit {
     if (control.hasError('min') || control.hasError('max')) {
       return 'Use an amount of 0 or more. Leave it blank for no target.';
     }
+    if (control.hasError('email')) {
+      return 'Enter a valid email address.';
+    }
     if (control.hasError('maxlength')) {
-      return 'Use 60 characters at most.';
+      return `Use ${control.getError('maxlength').requiredLength} characters at most.`;
     }
     return null;
   }
@@ -81,8 +90,8 @@ export class BillingSettingsComponent implements OnInit {
     try {
       this.apply(await this.settings.load());
     } catch (error) {
-      console.error('Could not load the billing settings.', error);
-      this.loadError = 'The billing settings could not be loaded. Try again.';
+      console.error('Could not load the business settings.', error);
+      this.loadError = 'The business settings could not be loaded. Try again.';
     } finally {
       this.loading = false;
     }
@@ -95,7 +104,6 @@ export class BillingSettingsComponent implements OnInit {
     this.submitted = true;
     this.saveError = null;
     this.form.controls['gstin'].setValue(String(this.form.controls['gstin'].value ?? '').trim().toUpperCase());
-    this.form.controls['timezone'].setValue(String(this.form.controls['timezone'].value ?? '').trim());
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -104,12 +112,16 @@ export class BillingSettingsComponent implements OnInit {
     try {
       const value = this.form.getRawValue();
       const target = value.monthlySalesTarget === null || value.monthlySalesTarget === '' ? null : Number(value.monthlySalesTarget);
-      const next: BillingSettings = { gstin: value.gstin, fyStartMonth: Number(value.fyStartMonth), timezone: value.timezone, monthlySalesTarget: target };
-      await this.settings.save(next);
-      this.notifier.info('The billing settings were saved.');
-      this.apply(next);
+      const saved = await this.settings.savePartial({ gstin: value.gstin, fyStartMonth: Number(value.fyStartMonth), monthlySalesTarget: target });
+      await this.preferences.save({
+        [PREF.businessPhone]: String(value.phone ?? ''),
+        [PREF.businessEmail]: String(value.email ?? ''),
+        [PREF.businessAddress]: String(value.address ?? '')
+      });
+      this.notifier.info('The business settings were saved.');
+      this.apply(saved);
     } catch (error) {
-      console.error('Saving the billing settings failed.', error);
+      console.error('Saving the business settings failed.', error);
       this.saveError = billingSettingsErrorMessage(error);
     } finally {
       this.saving = false;
@@ -119,6 +131,14 @@ export class BillingSettingsComponent implements OnInit {
   private apply(settings: BillingSettings): void {
     this.current = settings;
     this.submitted = false;
-    this.form.reset({ gstin: settings.gstin, fyStartMonth: settings.fyStartMonth, timezone: settings.timezone, monthlySalesTarget: settings.monthlySalesTarget });
+    const saved = this.preferences.current();
+    this.form.reset({
+      gstin: settings.gstin,
+      fyStartMonth: settings.fyStartMonth,
+      monthlySalesTarget: settings.monthlySalesTarget,
+      phone: saved[PREF.businessPhone] ?? '',
+      email: saved[PREF.businessEmail] ?? '',
+      address: saved[PREF.businessAddress] ?? ''
+    });
   }
 }

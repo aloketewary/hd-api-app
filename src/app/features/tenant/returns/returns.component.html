@@ -63,15 +63,12 @@
       <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Next" [disabled]="to1 >= total || loading" (onClick)="page(1)" />
     </div>
   } @else if (!loadError && !loading) {
-    <div class="pf-empty pf-listcard-note">
-      @if (filtered) {
-        <p class="pf-empty-title">No returns match</p>
-        <p class="pf-hint is-tight">Clear the filters to see every return.</p>
+    @if (filtered) {
+      <app-empty-state class="pf-listcard-note" icon="search" heading="No returns match" hint="Clear the filters to see every return.">
         <p-button type="button" label="Clear filters" severity="secondary" [outlined]="true" (onClick)="clearFilters()" />
-      } @else {
-        <p class="pf-empty-title">No returns yet</p>
-        <p class="pf-hint is-tight">A return appears here once items are taken back against a bill.</p>
-      }
-    </div>
+      </app-empty-state>
+    } @else {
+      <app-empty-state class="pf-listcard-note" icon="replay" heading="No returns yet" hint="A return appears here once items are taken back against a bill." />
+    }
   }
 </section>

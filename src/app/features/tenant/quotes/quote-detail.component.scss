@@ -162,13 +162,7 @@
   }
 }
 .bd-select {
-  min-block-size: 2.75rem;
-  padding: 0 0.5rem;
-  border: 1px solid var(--platform-border);
-  border-radius: 8px;
-  background: var(--platform-card);
-  color: inherit;
-  font: inherit;
+  inline-size: 100%;
 }
 .bd-remove {
   display: grid;
@@ -193,4 +187,14 @@
   margin: 0.5rem 0 0;
   padding-inline-start: 1.25rem;
   color: var(--platform-tone-bad);
+}
+
+.bs-address,
+.bs-terms {
+  white-space: pre-line;
+}
+.bs-terms {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color);
 }

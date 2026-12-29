@@ -32,12 +32,15 @@ describe('StockComponent', () => {
 
   beforeEach(() => {
     inventorySpy = jasmine.createSpyObj<InventoryService>('InventoryService',
-      ['listStock', 'summary', 'listLocations', 'setStock', 'transferStock']);
+      ['listStock', 'summary', 'listLocations', 'setStock', 'transferStock', 'receiveStock', 'recentReceipts', 'costContext']);
     inventorySpy.listStock.and.resolveTo({ ...page, rows: [{ ...bolt }] });
     inventorySpy.summary.and.resolveTo({ ...summary });
     inventorySpy.listLocations.and.resolveTo([store, warehouse]);
     inventorySpy.setStock.and.resolveTo();
     inventorySpy.transferStock.and.resolveTo();
+    inventorySpy.receiveStock.and.resolveTo({ quantity: 54, buyPrice: 45 });
+    inventorySpy.recentReceipts.and.resolveTo([]);
+    inventorySpy.costContext.and.resolveTo({ onHand: 50, buyPrice: 40 });
     notifierSpy = jasmine.createSpyObj<Notifier>('Notifier', ['info', 'error']);
   });
 
@@ -86,6 +89,48 @@ describe('StockComponent', () => {
     expect(inventorySpy.listStock).toHaveBeenCalled();
   });
 
+  it('turns the total paid for a lot into a price per unit and previews the new average', async () => {
+    const component = create(['stock.manage', 'products.cost.view']);
+    await component.openReceive({ ...bolt });
+    component.receiveForm.patchValue({ quantity: 50, cost: 2500 });
+    expect(component.receiveUnitCost).toBe(50);
+    expect(component.receiveAverage).toBe(45);
+    component.setReceiveBasis('unit');
+    component.receiveForm.patchValue({ cost: 55 });
+    expect(component.receiveUnitCost).toBe(55);
+    expect(component.receiveAverage).toBe(47.5);
+  });
+  it('receives a lot at the row location with the cost of one unit, then refreshes', async () => {
+    const component = create(['stock.manage', 'products.cost.view', 'products.manage']);
+    await component.openReceive({ ...bolt });
+    component.receiveForm.patchValue({ quantity: 50, cost: 2500, sellingPrice: 65, note: 'Lot 2' });
+    await component.saveReceive();
+    expect(inventorySpy.receiveStock).toHaveBeenCalledWith({
+      variantId: 'v1', locationId: 'l-store', quantity: 50, unitCost: 50, sellingPrice: 65, note: 'Lot 2'
+    });
+    expect(component.receiveOpen).toBeFalse();
+    expect(inventorySpy.listStock).toHaveBeenCalled();
+  });
+  it('sends no cost or price from a person who may not see cost or change prices', async () => {
+    const component = create(['stock.manage']);
+    await component.openReceive({ ...bolt });
+    component.receiveForm.patchValue({ quantity: 5, cost: 100, sellingPrice: 9 });
+    await component.saveReceive();
+    expect(inventorySpy.receiveStock).toHaveBeenCalledWith(jasmine.objectContaining({ unitCost: null, sellingPrice: null }));
+    expect(inventorySpy.costContext).toHaveBeenCalledWith('v1', false);
+  });
+  it('asks for a quantity before receiving, and keeps the dialog open with the database sentence on failure', async () => {
+    const component = create(['stock.manage']);
+    await component.openReceive({ ...bolt });
+    await component.saveReceive();
+    expect(inventorySpy.receiveStock).not.toHaveBeenCalled();
+    expect(component.receiveQuantityMessage()).toBe('Enter the quantity that arrived.');
+    inventorySpy.receiveStock.and.rejectWith({ code: 'P0001', message: 'You do not have access to that location.' });
+    component.receiveForm.patchValue({ quantity: 5 });
+    await component.saveReceive();
+    expect(component.receiveOpen).toBeTrue();
+    expect(component.receiveFailure).toBe('You do not have access to that location.');
+  });
   it('keeps the move dialog open and shows the database sentence when a move fails', async () => {
     inventorySpy.transferStock.and.rejectWith({ code: 'P0001', message: 'Not enough stock at the source. It holds 4.' });
     const component = create(['stock.manage']);

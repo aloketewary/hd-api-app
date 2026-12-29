@@ -16,6 +16,9 @@
           <tr>
             <th>Name</th>
             <th>Role</th>
+            @if (showScope) {
+              <th>Locations</th>
+            }
             <th>Status</th>
             <th><span class="pf-visually-hidden">Actions</span></th>
           </tr>
@@ -37,10 +40,18 @@
                 [disabled]="isSelf(user) || changing.has(user.id)"
                 [attr.aria-label]="'Role of ' + user.fullName" />
             </td>
+            @if (showScope) {
+              <td data-label="Locations" class="users-locations">{{ locationsLabel(user) }}</td>
+            }
             <td data-label="Status">
               <span class="pf-chip" [class.is-good]="user.enabled" [class.is-bad]="!user.enabled">{{ user.enabled ? 'Active' : 'Disabled' }}</span>
             </td>
             <td class="pf-row-actions users-actions">
+              @if (showScope) {
+                <p-button type="button" severity="secondary" [text]="true" size="small" label="Locations"
+                  [attr.aria-label]="'Change the locations of ' + user.fullName"
+                  [disabled]="isSelf(user) || changing.has(user.id)" (onClick)="openLocations(user)" />
+              }
               <p-button type="button" severity="secondary" [text]="true" size="small"
                 [label]="user.enabled ? 'Disable' : 'Enable'"
                 [attr.aria-label]="(user.enabled ? 'Disable ' : 'Enable ') + user.fullName"
@@ -56,10 +67,7 @@
       </p-table>
     </div>
   } @else if (!loadError) {
-    <div class="pf-empty pf-listcard-note">
-      <p class="pf-empty-title">No one here yet</p>
-      <p class="pf-hint is-tight">Invite your team with the button at the bottom right.</p>
-    </div>
+    <app-empty-state class="pf-listcard-note" icon="users" heading="No one here yet" hint="Invite your team with the button at the bottom right." />
   }
 </section>
 <app-fab-actions primaryLabel="Invite a person" (primary)="openNew()" />
@@ -94,10 +102,54 @@
         styleClass="users-select" appendTo="body" />
       <small class="pf-hint is-tight">{{ roleDescription(form.value.roleId) }}</small>
     </div>
+    @if (showScope) {
+      @if (roleIsAdmin(form.value.roleId) && canGrantAll) {
+        <p class="pf-hint is-tight">An admin can use every location.</p>
+      } @else {
+        <ng-container [ngTemplateOutlet]="scopeFields" />
+      }
+    }
     <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
   </form>
   <ng-template pTemplate="footer">
     <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" [disabled]="creating" (onClick)="closeDialog()" />
     <p-button type="button" [label]="creating ? 'Sending...' : 'Send invitation'" [disabled]="creating" (onClick)="create()" />
+  </ng-template>
+</p-dialog>
+<ng-template #scopeFields>
+  @if (canGrantAll) {
+    <div class="pf-field">
+      <label for="userScope">Locations they can use</label>
+      <p-select inputId="userScope" [options]="scopeOptions" optionLabel="label" optionValue="value" [(ngModel)]="scope"
+        [ngModelOptions]="{ standalone: true }" styleClass="users-select" appendTo="body" />
+    </div>
+  }
+  @if (scope === 'chosen') {
+    <div class="pf-field">
+      <label for="userLocations">{{ canGrantAll ? 'Which locations' : 'Locations they can use' }}</label>
+      <p-multiselect inputId="userLocations" [options]="locations" optionLabel="name" optionValue="id" [(ngModel)]="chosenIds"
+        [ngModelOptions]="{ standalone: true }" placeholder="Choose locations" display="chip" [showToggleAll]="locations.length > 2"
+        styleClass="users-select" appendTo="body" />
+      @if (submitted && scopeProblem; as problem) {
+        <small id="userLocations-error" class="pf-error" role="alert">{{ problem }}</small>
+      } @else {
+        <small class="pf-hint is-tight">Billing staff usually work at one location.</small>
+      }
+    </div>
+  }
+</ng-template>
+<p-dialog styleClass="tenant-dialog" [header]="locationsFor ? 'Locations of ' + locationsFor.fullName : 'Locations'" [modal]="true" [draggable]="false"
+  [(visible)]="locationsDialogOpen" [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!savingLocations" [closeOnEscape]="!savingLocations"
+  (onHide)="locationsFor = null">
+  @if (locationsError) {
+    <div class="pf-banner" role="alert">{{ locationsError }}</div>
+  }
+  <form class="pf-form" (ngSubmit)="saveLocations()" novalidate>
+    <ng-container [ngTemplateOutlet]="scopeFields" />
+    <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+  </form>
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" [disabled]="savingLocations" (onClick)="closeLocations()" />
+    <p-button type="button" [label]="savingLocations ? 'Saving...' : 'Save locations'" [disabled]="savingLocations" (onClick)="saveLocations()" />
   </ng-template>
 </p-dialog>

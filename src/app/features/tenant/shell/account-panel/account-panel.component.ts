@@ -45,6 +45,7 @@ import { SkeletonComponent } from '../../../../shared/skeleton/skeleton.componen
             } @else {
               <app-skeleton kind="lines" [rows]="2" label="Loading alerts." />
             }
+            <a class="see-all" [routerLink]="tenants.link('/home/notifications')">See all notifications</a>
           </section>
           <section aria-labelledby="account-activity">
             <h2 id="account-activity" class="heading">Recent activity</h2>
@@ -82,6 +83,17 @@ import { SkeletonComponent } from '../../../../shared/skeleton/skeleton.componen
     .body {
       display: grid;
       gap: 1.5rem;
+    }
+    .see-all {
+      display: inline-block;
+      margin-block-start: 0.625rem;
+      color: var(--p-primary-color);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      &:hover {
+        text-decoration: underline;
+      }
     }
     .profile {
       display: flex;

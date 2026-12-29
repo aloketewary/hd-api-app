@@ -37,7 +37,7 @@
       </p-table>
     </div>
   } @else if (!loadError) {
-    <p class="pf-hint is-tight pf-listcard-note">No units yet.</p>
+    <app-empty-state class="pf-listcard-note" icon="list" heading="No units yet" hint="Units such as piece, kg or metre are how you count and sell products." />
   }
 </section>
 @if (canManage) {

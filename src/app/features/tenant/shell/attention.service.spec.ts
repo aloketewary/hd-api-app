@@ -7,7 +7,8 @@ describe('AttentionService', () => {
   let service: AttentionService;
 
   beforeEach(() => {
-    inventory = jasmine.createSpyObj<InventoryService>('InventoryService', ['summary']);
+    inventory = jasmine.createSpyObj<InventoryService>('InventoryService', ['summary', 'listStock']);
+    inventory.listStock.and.resolveTo({ rows: [], total: 0 });
     TestBed.configureTestingModule({ providers: [{ provide: InventoryService, useValue: inventory }] });
     service = TestBed.inject(AttentionService);
   });
@@ -29,5 +30,24 @@ describe('AttentionService', () => {
     service.reset();
     expect(service.counts()).toBeNull();
     expect(service.total()).toBe(0);
+  });
+  it('reads the first three rows that need attention', async () => {
+    const row = { variantId: 'v1', productName: 'Nut', localName: null, variantName: '', code: null, unitSymbol: 'pc', locationId: 'l1',
+      locationName: 'Main store', locationKind: 'store' as const, quantity: 0, reorderLevel: 10, status: 'out' as const };
+    inventory.summary.and.resolveTo({ outVariants: 1, lowVariants: 0, variants: 9, locations: 1 });
+    inventory.listStock.and.resolveTo({ rows: [row], total: 1 });
+    await service.refresh();
+    expect(inventory.listStock).toHaveBeenCalledWith({ search: '', locationId: null, status: 'attention', limit: 3, offset: 0 });
+    expect(service.latest()).toEqual([row]);
+    service.reset();
+    expect(service.latest()).toEqual([]);
+  });
+  it('keeps the counts when only the rows fail to load', async () => {
+    spyOn(console, 'error');
+    inventory.summary.and.resolveTo({ outVariants: 2, lowVariants: 1, variants: 9, locations: 1 });
+    inventory.listStock.and.rejectWith(new Error('offline'));
+    await service.refresh();
+    expect(service.total()).toBe(3);
+    expect(service.latest()).toEqual([]);
   });
 });

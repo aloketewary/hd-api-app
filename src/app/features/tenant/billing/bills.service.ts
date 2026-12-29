@@ -4,11 +4,6 @@ import { SupabaseService } from '../../../core/supabase.service';
 export type PaymentMode = 'cash' | 'card' | 'upi' | 'bank';
 export type BillStatus = 'final' | 'voided';
 
-export interface LocationOption {
-  id: string;
-  name: string;
-  kind: 'store' | 'warehouse';
-}
 
 /** What the counter needs to sell an item: the price the bill will use, the tax rate, and how much is here. */
 export interface SellableItem {
@@ -137,18 +132,6 @@ export interface BillDetail {
 @Injectable({ providedIn: 'root' })
 export class BillsService {
   private readonly supabase = inject(SupabaseService);
-
-  async listLocations(): Promise<LocationOption[]> {
-    const { data, error } = await this.supabase.rpc('list_my_locations');
-    if (error) {
-      throw error;
-    }
-    return ((data ?? []) as any[]).map(row => ({
-      id: row.id,
-      name: row.name,
-      kind: row.kind === 'warehouse' ? 'warehouse' : 'store'
-    }));
-  }
 
   async searchItems(locationId: string, search: string, limit = 20): Promise<SellableItem[]> {
     const { data, error } = await this.supabase.rpc('search_sellable_items', {

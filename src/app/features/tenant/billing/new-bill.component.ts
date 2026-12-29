@@ -1,20 +1,22 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, inject, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { Notifier } from '../../../core/notifier.service';
+import { LocationContext, LocationOption } from '../../../core/tenant/location-context.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
+import { quoteValidDays } from '../../../core/tenant/tenant-display';
 import { UI } from '../../../core/ui';
 import { PartiesService, PartyRow } from '../parties/parties.service';
 import { QuotesService } from '../quotes/quotes.service';
 import {
-  BillsService, LocationOption, PaymentInput, PaymentMode, SellableItem, billErrorMessage
+  BillsService, PaymentInput, PaymentMode, SellableItem, billErrorMessage
 } from './bills.service';
 import { CartTotals, LineAmounts, cartTotals, formatMoney, formatQty, lineAmounts, round2 } from './money';
 import { ItemAvailabilityComponent } from './item-availability.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
-const LOCATION_KEY = 'hd.bill-location';
 
 export interface CartLine {
   item: SellableItem;
@@ -46,10 +48,11 @@ export class NewBillComponent implements OnInit, OnDestroy {
   private readonly bills = inject(BillsService);
   private readonly parties = inject(PartiesService);
   private readonly quotes = inject(QuotesService);
+  readonly locationContext = inject(LocationContext);
   /** True when this screen makes a quotation instead of a bill. */
   readonly isQuote = inject(ActivatedRoute, { optional: true })?.snapshot.data['mode'] === 'quote';
-  readonly validOptions = [3, 7, 15, 30] as const;
-  validDays = 7;
+  readonly validChoices = [3, 7, 15, 30].map(days => ({ value: days, label: `${days} days` }));
+  validDays = quoteValidDays(inject(TenantService).current?.()?.preferences, [3, 7, 15, 30]);
   note = '';
   private readonly notifier = inject(Notifier);
   private readonly router = inject(Router);
@@ -64,15 +67,35 @@ export class NewBillComponent implements OnInit, OnDestroy {
   ];
   readonly money = formatMoney;
   readonly qty = formatQty;
-  locations: LocationOption[] = [];
-  locationId = '';
-  loadingLocations = true;
-  locationError: string | null = null;
+  /** The location is chosen in the header switcher and shared with the other counter pages. */
+  get locations(): LocationOption[] {
+    return this.locationContext.locations();
+  }
+  get locationName(): string {
+    return this.locationContext.selected()?.name ?? '';
+  }
+  get locationId(): string {
+    return this.locationContext.selectedId();
+  }
+  get loadingLocations(): boolean {
+    return this.locationContext.loading() || !(this.locationContext.loaded() || this.locationContext.failed());
+  }
+  get locationError(): string | null {
+    return this.locationContext.failed() ? 'Your locations could not be loaded. Try again.' : null;
+  }
   term = '';
   results: SellableItem[] = [];
   searching = false;
   searchError: string | null = null;
-  lines: CartLine[] = [];
+  private cartLines: CartLine[] = [];
+  /** Items on the bill. While there are any, the header switcher is locked so stock checks stay true to one location. */
+  get lines(): CartLine[] {
+    return this.cartLines;
+  }
+  set lines(value: CartLine[]) {
+    this.cartLines = value;
+    this.locationContext.lock(value.length > 0 ? `Clear the ${this.isQuote ? 'quotation' : 'bill'} to change the location.` : null);
+  }
   partyTerm = '';
   partyResults: PartyRow[] = [];
   party: PartyRow | null = null;
@@ -86,11 +109,19 @@ export class NewBillComponent implements OnInit, OnDestroy {
   private partyTimer: ReturnType<typeof setTimeout> | undefined;
   private searchToken = 0;
 
+  /** Searches again when the person switches location, whether from the header or from here. */
+  private readonly followLocation: Subscription = this.locationContext.changed.subscribe(() => {
+    this.results = [];
+    void this.runSearch();
+  });
+
   ngOnInit(): void {
     void this.loadLocations();
   }
 
   ngOnDestroy(): void {
+    this.followLocation.unsubscribe();
+    this.locationContext.lock(null);
     clearTimeout(this.searchTimer);
     clearTimeout(this.partyTimer);
   }
@@ -181,28 +212,14 @@ export class NewBillComponent implements OnInit, OnDestroy {
   }
 
   async loadLocations(): Promise<void> {
-    this.loadingLocations = true;
-    this.locationError = null;
-    try {
-      this.locations = await this.bills.listLocations();
-      const saved = localStorage.getItem(LOCATION_KEY);
-      this.locationId = this.locations.find(location => location.id === saved)?.id ?? this.locations[0]?.id ?? '';
-      if (this.locationId) {
-        void this.runSearch();
-      }
-    } catch (error) {
-      console.error('Could not load locations.', error);
-      this.locationError = 'Your locations could not be loaded. Try again.';
-    } finally {
-      this.loadingLocations = false;
+    await this.locationContext.load(true);
+    if (this.locationId) {
+      void this.runSearch();
     }
   }
 
   changeLocation(id: string): void {
-    this.locationId = id;
-    localStorage.setItem(LOCATION_KEY, id);
-    this.results = [];
-    void this.runSearch();
+    this.locationContext.select(id);
   }
 
   onSearch(value: string): void {

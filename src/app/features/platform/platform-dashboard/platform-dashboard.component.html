@@ -54,13 +54,13 @@
       @if (loading()) {
         <p class="hint" role="status">Loading workspaces.</p>
       } @else if (rows().length === 0) {
-        <div class="empty">
-          <p class="empty-title">{{ loadError() ? 'Nothing to show.' : 'No workspaces yet.' }}</p>
-          @if (!loadError()) {
-            <p class="hint">Create the first one to invite its admin.</p>
+        @if (loadError()) {
+          <app-empty-state [compact]="true" icon="exclamation-circle" tone="warn" heading="Nothing to show" />
+        } @else {
+          <app-empty-state [compact]="true" icon="building" heading="No workspaces yet" hint="Create the first one to invite its admin.">
             <p-button type="button" label="Create workspace" (onClick)="createOpen = true" />
-          }
-        </div>
+          </app-empty-state>
+        }
       } @else {
         <ul class="rows">
           @for (row of rows(); track row.tenant.id) {

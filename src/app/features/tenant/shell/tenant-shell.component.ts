@@ -1,17 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
 import { ActivatedRouteSnapshot, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { AuthService } from '../../../core/auth/auth.service';
+import { IdleSignOutService } from '../../../core/auth/idle-signout.service';
 import { greetingFor } from '../../../core/greeting';
 import { groupNav, availableNav, splitNav } from '../../../core/nav/tenant-nav';
 import { Notifier } from '../../../core/notifier.service';
 import { ThemeService } from '../../../core/theme/theme.service';
+import { LocationContext } from '../../../core/tenant/location-context.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { avatarHue, initials } from '../../platform/platform-stats';
 import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { AccountPanelComponent } from './account-panel/account-panel.component';
+import { LocationSwitcherComponent } from './location-switcher/location-switcher.component';
+import { TenantSearchComponent } from './search/tenant-search.component';
+import { TenantSearchService } from './search/tenant-search.service';
 import { AttentionService } from './attention.service';
+import { NotificationsMenuComponent } from './notifications-menu/notifications-menu.component';
 
 const SIDEBAR_KEY = 'hd.tenant-sidebar';
 const COMPACT_QUERY = '(max-width: 959.98px)';
@@ -33,13 +39,17 @@ function isWide(root: ActivatedRouteSnapshot): boolean {
   selector: 'app-tenant-shell',
   templateUrl: './tenant-shell.component.html',
   styleUrls: ['./tenant-shell.component.scss'],
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, AccountPanelComponent, ConfirmDialogComponent, ...UI]
+  imports: [NotificationsMenuComponent, RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, AccountPanelComponent, ConfirmDialogComponent, LocationSwitcherComponent, TenantSearchComponent, ...UI]
 })
 export class TenantShellComponent {
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
   readonly theme = inject(ThemeService);
   readonly attention = inject(AttentionService);
+  readonly location = inject(LocationContext);
+  readonly searchService = inject(TenantSearchService);
+  private readonly idle = inject(IdleSignOutService);
+  readonly shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
   private readonly router = inject(Router);
   private readonly notifier = inject(Notifier);
 
@@ -65,6 +75,7 @@ export class TenantShellComponent {
   readonly hue = avatarHue;
 
   constructor() {
+    void this.location.load();
     if (this.canSeeStock) {
       void this.attention.refresh();
     }
@@ -86,6 +97,14 @@ export class TenantShellComponent {
         this.compact.set(event.matches);
         this.drawerOpen = false;
       });
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.searchService.open();
     }
   }
 

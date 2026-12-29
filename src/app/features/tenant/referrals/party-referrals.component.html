@@ -8,10 +8,7 @@
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   } @else if (notFound || !data) {
-    <div class="rp-empty">
-      <p class="rp-empty-title">This contractor was not found</p>
-      <p class="rp-hint">They may belong to another workspace, or you may not be allowed to see referral fees.</p>
-    </div>
+    <app-empty-state icon="search" tone="warn" heading="This contractor was not found" hint="They may belong to another workspace, or you may not be allowed to see referral fees." />
   } @else {
     <app-platform-page-header eyebrow="Referrals" [heading]="data.party.name" [intro]="[data.party.phone, data.party.city].filter(has).join(' · ')">
       <p class="rp-owes" role="status">
@@ -30,7 +27,7 @@
     <section class="rp-section" aria-labelledby="rpFees">
       <h2 id="rpFees" class="rp-section-title">Fees by bill</h2>
       @if (data.fees.length === 0) {
-        <p class="rp-hint">No fees yet.</p>
+        <app-empty-state [compact]="true" icon="share-alt" heading="No fees yet" />
       } @else {
         <div class="rp-scroll">
           <table class="rp-table">
@@ -64,7 +61,7 @@
     <section class="rp-section" aria-labelledby="rpPaid">
       <h2 id="rpPaid" class="rp-section-title">Payouts</h2>
       @if (data.payouts.length === 0) {
-        <p class="rp-hint">Nothing has been paid out yet.</p>
+        <app-empty-state [compact]="true" icon="wallet" heading="Nothing has been paid out yet" />
       } @else {
         <ul class="rp-list">
           @for (row of data.payouts; track row.id) {
@@ -84,7 +81,7 @@
     </section>
   }
 </div>
-<p-dialog header="Pay out" [modal]="true" [draggable]="false" [(visible)]="payOpen"
+<p-dialog styleClass="tenant-dialog" header="Pay out" [modal]="true" [draggable]="false" [(visible)]="payOpen"
   [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!working" [closeOnEscape]="!working">
   @if (data) {
     @if (payError) {
@@ -98,11 +95,7 @@
       </div>
       <div class="rp-field">
         <label for="rpMode">Paid by</label>
-        <select id="rpMode" class="rp-select" [(ngModel)]="mode">
-          @for (option of modes; track option.value) {
-            <option [value]="option.value">{{ option.label }}</option>
-          }
-        </select>
+        <p-select inputId="rpMode" [options]="modes" optionLabel="label" optionValue="value" [(ngModel)]="mode" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="rp-select" />
       </div>
       @if (mode !== 'cash') {
         <div class="rp-field">

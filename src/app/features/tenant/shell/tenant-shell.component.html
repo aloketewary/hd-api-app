@@ -1,4 +1,4 @@
-<div class="shell" [class.is-compact]="compact()">
+<div class="shell" [class.is-compact]="compact()" [class.has-location-choice]="location.hasChoice()">
   <a class="skip-link" href="#tenant-main" (click)="focusMain($event)">Skip to content</a>
   <header class="bar tenant-bar" role="banner">
     @if (compact()) {
@@ -14,7 +14,21 @@
       }
       <span class="brand-name">{{ name }}</span>
     </a>
+    <app-location-switcher />
     <span class="spacer"></span>
+    @if (compact()) {
+      <button type="button" class="icon-button" aria-label="Search" title="Search" aria-haspopup="dialog" (click)="searchService.open()">
+        <svg pIcon="search" aria-hidden="true"></svg>
+      </button>
+    } @else {
+      <button type="button" class="search-trigger" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
+        [attr.aria-label]="'Search pages, products, contacts and bills ' + shortcut" (click)="searchService.open()">
+        <svg pIcon="search" aria-hidden="true"></svg>
+        <span class="search-text">Search pages, products, contacts and bills</span>
+        <kbd class="shortcut" aria-hidden="true">{{ shortcut }}</kbd>
+      </button>
+      <span class="spacer"></span>
+    }
     @if (!compact() && canSettings) {
       <a class="icon-button" [routerLink]="tenants.link('/home/settings')" routerLinkActive="is-active"
         ariaCurrentWhenActive="page" aria-label="Workspace settings" title="Workspace settings">
@@ -22,8 +36,8 @@
       </a>
     }
     @if (!compact() && canSeeStock) {
-      <button type="button" class="icon-button bell" aria-haspopup="dialog" [attr.aria-label]="alertsLabel()"
-        [attr.title]="alertsLabel()" (click)="accountOpen.set(true)">
+      <button type="button" class="icon-button bell" aria-haspopup="dialog" [attr.aria-expanded]="notifications.opened()"
+        [attr.aria-label]="alertsLabel()" [attr.title]="alertsLabel()" (click)="notifications.toggle($event)">
         <svg pIcon="bell" aria-hidden="true"></svg>
         @if (attention.total() > 0) {
           <span class="badge" [class.is-bad]="(attention.counts()?.out ?? 0) > 0" aria-hidden="true">{{ badgeText() }}</span>
@@ -128,4 +142,6 @@
   }
 </p-drawer>
 <app-account-panel [(open)]="accountOpen" (signOut)="signOut()" />
+<app-notifications-menu #notifications />
 <app-confirm-dialog />
+<app-tenant-search />

@@ -1,0 +1,18 @@
+<section class="ss">
+  @if (saveError) {
+    <div class="pf-banner" role="alert">{{ saveError }}</div>
+  }
+  <form class="ss-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="ss-field">
+      <label for="ssIdle">Sign people out after</label>
+      <p-select inputId="ssIdle" [options]="choices" optionLabel="label" optionValue="value" formControlName="idle" appendTo="body" styleClass="ss-select" />
+      <small class="pf-hint is-tight">
+        Counted from the last click, key press or touch. A minute before, the person sees a reminder and can stay signed in.
+        It protects a counter screen that is left open, and applies to everyone in this workspace.
+      </small>
+    </div>
+    <div class="ss-actions">
+      <p-button type="submit" [label]="saving ? 'Saving...' : 'Save security settings'" [disabled]="saving" />
+    </div>
+  </form>
+</section>

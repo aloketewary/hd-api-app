@@ -87,6 +87,8 @@
             </td>
             @if (canManage) {
               <td class="pf-row-actions stock-actions">
+                <p-button type="button" severity="secondary" [text]="true" size="small" label="Receive" [attr.aria-label]="'Receive ' + itemName(row) + ' at ' + row.locationName"
+                  (onClick)="openReceive(row)" />
                 <p-button type="button" severity="secondary" [text]="true" size="small" label="Count" [attr.aria-label]="'Count ' + itemName(row) + ' at ' + row.locationName"
                   (onClick)="openCount(row)" />
                 <p-button type="button" severity="secondary" [text]="true" size="small" label="Move" [disabled]="row.quantity <= 0"
@@ -103,17 +105,101 @@
       <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Next" [disabled]="to >= total" (onClick)="page(1)" />
     </nav>
   } @else if (!loadError) {
-    <div class="pf-empty pf-listcard-note">
-      @if (filtersApplied) {
-        <p class="pf-empty-title">Nothing matches these filters.</p>
-        <p class="pf-hint is-tight">Clear the search or choose "All stock".</p>
-      } @else {
-        <p class="pf-empty-title">No stock yet.</p>
-        <p class="pf-hint is-tight">Add products on the Products page. Opening stock goes to your first location.</p>
-      }
-    </div>
+    @if (filtersApplied) {
+      <app-empty-state class="pf-listcard-note" icon="search" heading="Nothing matches these filters" hint='Clear the search or choose "All stock".' />
+    } @else {
+      <app-empty-state class="pf-listcard-note" icon="box" heading="No stock yet"
+        hint="Add products on the Products page. Opening stock goes to your first location." />
+    }
   }
 </section>
+<p-dialog styleClass="tenant-dialog" [header]="receiveRow ? 'Receive ' + itemName(receiveRow) : 'Receive stock'" [modal]="true" [draggable]="false"
+  [(visible)]="receiveOpen" [style]="{ width: '30rem', maxWidth: '95vw' }" [closable]="!receiveSaving" [closeOnEscape]="!receiveSaving">
+  @if (receiveRow) {
+    <form id="receive-form" class="pf-form" [formGroup]="receiveForm" (ngSubmit)="saveReceive()" novalidate>
+      <p class="pf-hint is-tight">
+        Goods that arrive from a supplier go to {{ receiveRow.locationName }}, which holds {{ quantity(receiveRow.quantity) }} {{ receiveRow.unitSymbol }} now.
+      </p>
+      @if (receiveFailure) {
+        <div class="pf-banner" role="alert">{{ receiveFailure }}</div>
+      }
+      <div class="pf-field">
+        <label for="receiveQuantity">Quantity that arrived ({{ receiveRow.unitSymbol }})</label>
+        <input pInputText id="receiveQuantity" type="number" min="0" step="any" inputmode="decimal" formControlName="quantity"
+          [attr.aria-invalid]="receiveSubmitted && receiveQuantityMessage() ? 'true' : null"
+          [attr.aria-describedby]="receiveSubmitted && receiveQuantityMessage() ? 'receiveQuantity-error' : null" />
+        @if (receiveSubmitted && receiveQuantityMessage(); as error) {
+          <small id="receiveQuantity-error" class="pf-error">{{ error }}</small>
+        }
+      </div>
+      @if (canSeeCost) {
+        <div class="pf-field">
+          <span class="stock-basis-label" id="receiveBasisLabel">What did you pay?</span>
+          <div class="stock-chips stock-basis" role="group" aria-labelledby="receiveBasisLabel">
+            <button type="button" class="stock-chip" [attr.aria-pressed]="receiveBasis === 'total'" (click)="setReceiveBasis('total')">For the whole lot</button>
+            <button type="button" class="stock-chip" [attr.aria-pressed]="receiveBasis === 'unit'" (click)="setReceiveBasis('unit')">Per {{ receiveRow.unitSymbol }}</button>
+          </div>
+          <input pInputText id="receiveCost" type="number" min="0" step="0.01" inputmode="decimal" formControlName="cost"
+            [attr.aria-label]="receiveBasis === 'total' ? 'Total paid for this lot' : 'Price per ' + receiveRow.unitSymbol"
+            [attr.placeholder]="receiveBasis === 'total' ? 'Total paid, for example 2000' : 'Price per ' + receiveRow.unitSymbol"
+            [attr.aria-invalid]="receiveSubmitted && receiveCostMessage() ? 'true' : null"
+            aria-describedby="receiveCost-hint" />
+          <small id="receiveCost-hint" class="pf-hint is-tight" role="status">
+            @if (receiveUnitCost !== null) {
+              That is {{ money(receiveUnitCost) }} per {{ receiveRow.unitSymbol }}.
+              @if (receiveAverage !== null && receiveBefore) {
+                Buy price becomes {{ money(receiveAverage) }} per {{ receiveRow.unitSymbol }}, averaged with the {{ quantity(receiveBefore.onHand) }} {{ receiveRow.unitSymbol }} you already hold at {{ money(receiveBefore.buyPrice ?? 0) }}.
+              }
+            } @else {
+              Optional. Leave it blank to add the stock without changing the buy price.
+            }
+          </small>
+          @if (receiveSubmitted && receiveCostMessage(); as error) {
+            <small class="pf-error">{{ error }}</small>
+          }
+        </div>
+      }
+      @if (canSetPrice) {
+        <div class="pf-field">
+          <label for="receiveSelling">New selling price per {{ receiveRow.unitSymbol }} (optional)</label>
+          <input pInputText id="receiveSelling" type="number" min="0" step="0.01" inputmode="decimal" formControlName="sellingPrice"
+            [attr.aria-invalid]="receiveSubmitted && receivePriceMessage() ? 'true' : null" />
+          <small class="pf-hint is-tight">Leave it blank to keep the current selling price.</small>
+          @if (receiveSubmitted && receivePriceMessage(); as error) {
+            <small class="pf-error">{{ error }}</small>
+          }
+        </div>
+      }
+      <div class="pf-field">
+        <label for="receiveNote">Supplier or bill number (optional)</label>
+        <input pInputText id="receiveNote" formControlName="note" autocomplete="off" />
+      </div>
+      @if (receipts.length > 0) {
+        <div class="stock-receipts">
+          <span class="stock-basis-label">Recent lots</span>
+          <ul>
+            @for (receipt of receipts; track $index) {
+              <li>
+                <span>{{ stamp(receipt.receivedAt) }}, {{ receipt.locationName }}</span>
+                <span class="stock-receipt-num">
+                  {{ quantity(receipt.quantity) }} {{ receiveRow.unitSymbol }}
+                  @if (receipt.unitCost !== null) {
+                    at {{ money(receipt.unitCost) }}
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+      <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+    </form>
+  }
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" [disabled]="receiveSaving" (onClick)="receiveOpen = false" />
+    <p-button type="button" [label]="receiveSaving ? 'Saving...' : 'Receive stock'" [disabled]="receiveSaving" (onClick)="saveReceive()" />
+  </ng-template>
+</p-dialog>
 <p-dialog styleClass="tenant-dialog" [header]="countRow ? 'Count ' + itemName(countRow) : 'Count'" [modal]="true" [draggable]="false"
   [(visible)]="countOpen" [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!countSaving" [closeOnEscape]="!countSaving">
   @if (countRow) {

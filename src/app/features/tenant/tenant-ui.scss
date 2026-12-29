@@ -611,9 +611,7 @@ app-tenant-shell .shell {
 }
 
 // Selects match text inputs: same height, same 14px text. The select's own label carries the padding.
-app-tenant-shell .pf-toolbar .p-select,
-app-tenant-shell .pf-panel .p-select,
-app-tenant-shell .pf-table .p-select,
+app-tenant-shell .p-select,
 .tenant-dialog .p-select {
   align-items: center;
   min-block-size: 2.25rem;
@@ -678,6 +676,40 @@ app-tenant-shell .pf-table .p-select,
   }
 }
 
+// Header location switcher. The select is sized like the other 14px controls but one step smaller to fit the 3.5rem bar.
+app-tenant-shell .shell {
+  .loc-select {
+    min-inline-size: 9rem;
+    max-inline-size: 14rem;
+    min-block-size: 2rem;
+    font-size: 0.8125rem;
+    .p-select-label {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
+    }
+  }
+  &.is-compact {
+    .loc {
+      margin-inline-start: 0;
+      padding-inline-start: 0.5rem;
+    }
+    .loc-select {
+      min-inline-size: 7rem;
+      max-inline-size: 10rem;
+    }
+    // The bar is too narrow for workspace name and switcher together. The logo or mark stays.
+    &.has-location-choice .brand-name {
+      display: none;
+    }
+  }
+}
+// Keyboard focus. :where() keeps the specificity at zero, so a component's own focus rule still wins and Optimus controls
+// keep their own ring. This only covers plain links and buttons that a page styled itself (filter chips, row buttons).
+app-tenant-shell :where(a, button:not(.p-button)):focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: reduce) {
   app-tenant-shell *,
   app-tenant-shell *::before,

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Notifier } from '../../../core/notifier.service';
+import { SupabaseService } from '../../../core/supabase.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { PartiesService, PartyRow } from '../parties/parties.service';
 import { QuotesService } from '../quotes/quotes.service';
@@ -10,6 +11,7 @@ import { NewBillComponent } from './new-bill.component';
 /** The counter screen when the route says mode: 'quote'. */
 describe('NewBillComponent as a quotation', () => {
   let bills: jasmine.SpyObj<BillsService>;
+  let supabase: jasmine.SpyObj<SupabaseService>;
   let quotes: jasmine.SpyObj<QuotesService>;
   let notifier: jasmine.SpyObj<Notifier>;
   let router: jasmine.SpyObj<Router>;
@@ -28,8 +30,9 @@ describe('NewBillComponent as a quotation', () => {
 
   beforeEach(async () => {
     localStorage.removeItem('hd.bill-location');
-    bills = jasmine.createSpyObj<BillsService>('BillsService', ['listLocations', 'searchItems', 'create']);
-    bills.listLocations.and.resolveTo([{ id: 'l1', name: 'Main store', kind: 'store' }]);
+    bills = jasmine.createSpyObj<BillsService>('BillsService', ['searchItems', 'create']);
+    supabase = jasmine.createSpyObj<SupabaseService>('SupabaseService', ['rpc']);
+    supabase.rpc.and.resolveTo({ data: [{ id: 'l1', name: 'Main store', kind: 'store' }], error: null } as any);
     bills.searchItems.and.resolveTo([bolt, none, free]);
     quotes = jasmine.createSpyObj<QuotesService>('QuotesService', ['create']);
     quotes.create.and.resolveTo('quote-1');
@@ -39,6 +42,7 @@ describe('NewBillComponent as a quotation', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: BillsService, useValue: bills },
+        { provide: SupabaseService, useValue: supabase },
         { provide: QuotesService, useValue: quotes },
         { provide: PartiesService, useValue: jasmine.createSpyObj<PartiesService>('PartiesService', ['list']) },
         { provide: Notifier, useValue: notifier },

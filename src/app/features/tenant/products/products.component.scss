@@ -120,3 +120,9 @@ tr.is-inactive td {
     padding-inline-start: 1.25rem;
   }
 }
+
+.products-label-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}

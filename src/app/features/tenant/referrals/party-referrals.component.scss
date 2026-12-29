@@ -165,13 +165,7 @@
   }
 }
 .rp-select {
-  min-block-size: 2.75rem;
-  padding: 0 0.5rem;
-  border: 1px solid var(--platform-border);
-  border-radius: 8px;
-  background: var(--platform-card);
-  color: inherit;
-  font: inherit;
+  inline-size: 100%;
 }
 .rp-remove {
   display: grid;

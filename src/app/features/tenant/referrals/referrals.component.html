@@ -52,14 +52,11 @@
       <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Next" [disabled]="to >= total || loading" (onClick)="page(1)" />
     </div>
   } @else if (!loadError && !loading) {
-    <div class="pf-empty pf-listcard-note">
-      @if (search) {
-        <p class="pf-empty-title">No contractor matches</p>
-        <p class="pf-hint is-tight">Clear the search to see everyone.</p>
-      } @else {
-        <p class="pf-empty-title">No referral fees yet</p>
-        <p class="pf-hint is-tight">A fee appears here when a quotation with a referral markup is billed. Add the markup on a quotation that is waiting for approval.</p>
-      }
-    </div>
+    @if (search) {
+      <app-empty-state class="pf-listcard-note" icon="search" heading="No contractor matches" hint="Clear the search to see everyone." />
+    } @else {
+      <app-empty-state class="pf-listcard-note" icon="share-alt" heading="No referral fees yet"
+        hint="A fee appears here when a quotation with a referral markup is billed. Add the markup on a quotation that is waiting for approval." />
+    }
   }
 </section>

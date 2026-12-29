@@ -6,6 +6,7 @@ import { UI } from '../../../core/ui';
 import { formatMoney, formatStamp } from '../billing/money';
 import { CreditNoteFilter, CreditNoteSummary, ReturnsService } from './returns.service';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 const PAGE_SIZE = 25;
 /** Credit notes, newest first, with what they came to and what was paid back. */
@@ -14,7 +15,7 @@ const PAGE_SIZE = 25;
   selector: 'app-returns',
   templateUrl: './returns.component.html',
   styleUrls: ['./returns.component.scss'],
-  imports: [SkeletonComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
 })
 export class ReturnsComponent implements OnInit, OnDestroy {
   private readonly returns = inject(ReturnsService);

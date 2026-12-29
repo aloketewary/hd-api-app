@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SupabaseService } from '../../../core/supabase.service';
-import { changeErrorMessage, NOT_ALLOWED, UsersService } from './users.service';
+import { changeErrorMessage, locationErrorMessage, NOT_ALLOWED, UsersService } from './users.service';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -16,14 +16,26 @@ describe('UsersService', () => {
   });
 
   it('maps user rows', async () => {
-    supabaseSpy.from.and.returnValue({
-      select: () => ({ order: () => Promise.resolve({ data: [
-        { id: 'u1', email: 'a@example.com', full_name: 'Asha', role_id: 'r1', enabled: true, created_at: '2026-01-01' }
-      ], error: null }) })
-    } as any);
+    supabaseSpy.from.and.callFake(((table: string) => table === 'users'
+      ? { select: () => ({ order: () => Promise.resolve({ data: [
+          { id: 'u1', email: 'a@example.com', full_name: 'Asha', role_id: 'r1', enabled: true, created_at: '2026-01-01', all_locations: true },
+          { id: 'u2', email: 'k@example.com', full_name: 'Kiran', role_id: 'r2', enabled: true, created_at: '2026-01-02', all_locations: false }
+        ], error: null }) }) }
+      : { select: () => Promise.resolve({ data: [{ user_id: 'u2', location_id: 'l1' }, { user_id: 'u2', location_id: 'l2' }], error: null }) }) as any);
     expect(await service.list()).toEqual([
-      { id: 'u1', email: 'a@example.com', fullName: 'Asha', roleId: 'r1', enabled: true, createdAt: '2026-01-01' }
+      { id: 'u1', email: 'a@example.com', fullName: 'Asha', roleId: 'r1', enabled: true, createdAt: '2026-01-01', allLocations: true, locationIds: [] },
+      { id: 'u2', email: 'k@example.com', fullName: 'Kiran', roleId: 'r2', enabled: true, createdAt: '2026-01-02', allLocations: false, locationIds: ['l1', 'l2'] }
     ]);
+  });
+  it('sets a person\'s locations through set_user_locations', async () => {
+    const rpc = jasmine.createSpy('rpc').and.resolveTo({ error: null });
+    (supabaseSpy as any).rpc = rpc;
+    await service.setLocations('u2', false, ['l1']);
+    expect(rpc).toHaveBeenCalledWith('set_user_locations', { p_user_id: 'u2', p_all_locations: false, p_location_ids: ['l1'] });
+    await service.setLocations('u2', true, ['l1']);
+    expect(rpc).toHaveBeenCalledWith('set_user_locations', { p_user_id: 'u2', p_all_locations: true, p_location_ids: null });
+    rpc.and.resolveTo({ error: new Error('You can only give access to locations you have.') });
+    await expectAsync(service.setLocations('u2', false, ['l9'])).toBeRejectedWithError('You can only give access to locations you have.');
   });
 
   it('maps roles, locked Admin first', async () => {
@@ -67,6 +79,11 @@ describe('UsersService', () => {
     await expectAsync(service.setEnabled('u1', false)).toBeRejectedWithError(NOT_ALLOWED);
   });
 
+  it('explains a refused location change', () => {
+    expect(locationErrorMessage(new Error('You can only give access to locations you have.'))).toBe('You can only give access to locations you have.');
+    expect(locationErrorMessage(new Error('Choose at least one location, or give access to all locations.'))).toContain('Choose at least one location');
+    expect(locationErrorMessage(new Error('boom'))).toBe('The locations could not be saved. Try again.');
+  });
   it('explains the common database refusals', () => {
     expect(changeErrorMessage(new Error('a workspace needs at least one enabled admin')))
       .toBe('Every workspace needs at least one enabled admin.');

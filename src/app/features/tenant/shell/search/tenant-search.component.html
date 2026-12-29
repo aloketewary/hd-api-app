@@ -1,0 +1,29 @@
+<p-dialog [(visible)]="visible" [modal]="true" [draggable]="false" [dismissableMask]="true" [showHeader]="false"
+  position="top" [style]="{ width: '36rem', maxWidth: '95vw', marginTop: '10vh' }" (onShow)="onShow()"
+  ariaLabel="Search this workspace">
+  <div class="box">
+    <div class="field">
+      <svg pIcon="search" class="field-icon" aria-hidden="true"></svg>
+      <input id="tenant-search-input" class="input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+        placeholder="Search pages, products, contacts and bills" aria-label="Search pages, products, contacts and bills"
+        aria-controls="tenant-search-list" aria-expanded="true" aria-autocomplete="list"
+        [attr.aria-activedescendant]="results().length ? 'tenant-search-option-' + active() : null"
+        [ngModel]="search.query()" (ngModelChange)="onQuery($event)" (keydown)="onKeydown($event)" />
+      <kbd class="esc" aria-hidden="true">Esc</kbd>
+    </div>
+    <ul id="tenant-search-list" class="list" role="listbox" aria-label="Results">
+      @for (item of results(); track item.id; let i = $index) {
+        <li class="option" role="option" [id]="'tenant-search-option-' + i" [class.is-active]="i === active()"
+          [attr.aria-selected]="i === active()" (mouseenter)="active.set(i)" (click)="choose(item)">
+          <svg [pIcon]="item.icon" class="option-icon" aria-hidden="true"></svg>
+          <span class="option-text">
+            <span class="option-label">{{ item.label }}</span>
+            <span class="option-detail">{{ item.detail }}</span>
+          </span>
+          <span class="option-kind">{{ kindLabels[item.kind] }}</span>
+        </li>
+      }
+    </ul>
+    <p class="status" role="status">{{ status() }}</p>
+  </div>
+</p-dialog>

@@ -5,6 +5,8 @@ export interface ConfirmOptions {
   message: string;
   /** Label of the confirming button. Defaults to "Confirm". */
   confirmLabel?: string;
+  /** Label of the cancelling button. Defaults to "Cancel". */
+  cancelLabel?: string;
   /** Styles the confirming button as destructive. */
   danger?: boolean;
 }

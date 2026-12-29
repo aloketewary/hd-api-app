@@ -6,6 +6,7 @@ import { TenantService } from '../../../core/tenant/tenant.service';
 import { BillDetail, BillsService } from './bills.service';
 import { BillDetailComponent } from './bill-detail.component';
 
+const PREFS: Record<string, string> = { BUSINESS_ADDRESS: 'Shop 4, Market Road\nPune', BUSINESS_PHONE: '98200 11111', BILL_FOOTER: 'Visit again', BILL_TERMS: 'No returns after 7 days.' };
 describe('BillDetailComponent', () => {
   let bills: jasmine.SpyObj<BillsService>;
   let notifier: jasmine.SpyObj<Notifier>;
@@ -28,7 +29,7 @@ describe('BillDetailComponent', () => {
         { provide: BillsService, useValue: bills },
         { provide: Notifier, useValue: notifier },
         { provide: AuthService, useValue: { can: (permission: string) => permissions.includes(permission) } },
-        { provide: TenantService, useValue: { link: (path: string) => `/acme${path}` } },
+        { provide: TenantService, useValue: { current: () => ({ preferences: PREFS }), link: (path: string) => `/acme${path}` } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => id } } } }
       ]
     });
@@ -67,6 +68,15 @@ describe('BillDetailComponent', () => {
     expect(text).toContain('141.60');
   });
 
+  it('prints the business contact details, the terms and the footer from Settings', async () => {
+    const fixture = await render([]);
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Shop 4, Market Road');
+    expect(text).toContain('98200 11111');
+    expect(text).toContain('No returns after 7 days.');
+    expect(text).toContain('Visit again');
+    expect(text).not.toContain('Thank you.');
+  });
   it('offers Void only to people who may void a final bill', async () => {
     bills.get.and.resolveTo({ ...bill, collections: [] });
     expect((await render([])).nativeElement.textContent).not.toContain('Void bill');

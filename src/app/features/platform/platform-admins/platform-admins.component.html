@@ -41,12 +41,11 @@
       <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading platform admins." />
     } @else if (rows().length === 0) {
       @if (!loadError()) {
-        <div class="pf-empty">
-          <p class="pf-empty-title">{{ admins().length === 0 ? 'No platform admins.' : 'No admin matches.' }}</p>
+        <app-empty-state [icon]="admins().length === 0 ? 'shield' : 'search'" [heading]="admins().length === 0 ? 'No platform admins' : 'No admin matches'">
           @if (admins().length > 0) {
             <p-button type="button" label="Clear search" severity="secondary" (onClick)="query.set('')" />
           }
-        </div>
+        </app-empty-state>
       }
     } @else {
       <p-table [value]="rows()" dataKey="admin.userId" [scrollable]="true">

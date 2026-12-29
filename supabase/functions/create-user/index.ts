@@ -5,7 +5,9 @@
 // reach the browser.
 //
 // Request  (POST, Authorization: Bearer <session token of the person adding the user>):
-//   { "email": "kiran@example.com", "fullName": "Kiran Rao", "roleId": "<uuid of a role in the same workspace>" }
+//   { "email": "kiran@example.com", "fullName": "Kiran Rao", "roleId": "<uuid of a role in the same workspace>",
+//     "allLocations": false, "locationIds": ["<uuid of a location>"] }
+//   allLocations and locationIds are optional. Leave both out and the person gets the inviter's own locations.
 // Response 201 { "email": "kiran@example.com", "roleId": "<uuid>" }
 // Errors   400 invalid input, a role the caller may not give, or the plan's user limit is reached | 401 no session
 //          403 caller may not add users | 409 email already used | 502 invite failed
@@ -82,6 +84,20 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!UUID_PATTERN.test(roleId)) {
     return reply(400, { error: 'Choose a valid role.' });
   }
+  // Locations are optional. The database checks that they belong to the workspace and that the caller may grant them.
+  let allLocations: boolean | null = null;
+  let locationIds: string[] | null = null;
+  if (input.allLocations !== undefined && input.allLocations !== null) {
+    if (typeof input.allLocations !== 'boolean') {
+      return reply(400, { error: 'Choose which locations the person may use.' });
+    }
+    allLocations = input.allLocations;
+    const ids = Array.isArray(input.locationIds) ? input.locationIds.map(String) : [];
+    if (ids.length > 200 || ids.some((id) => !UUID_PATTERN.test(id))) {
+      return reply(400, { error: 'Choose valid locations.' });
+    }
+    locationIds = allLocations ? null : ids;
+  }
 
   // The database decides whether this caller may add this user, before any email is sent.
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -129,6 +145,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     p_email: email,
     p_full_name: fullName,
     p_role_id: roleId,
+    p_all_locations: allLocations,
+    p_location_ids: locationIds,
   });
   if (createError) {
     const { error: deleteError } = await admin.auth.admin.deleteUser(invited.user.id);
