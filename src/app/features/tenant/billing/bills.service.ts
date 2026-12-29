@@ -22,7 +22,18 @@ export interface SellableItem {
   listPrice: number;
   onSale: boolean;
   taxRatePct: number;
+  /** In stock at the location being sold from. */
   available: number;
+  /** In stock at the person's other active locations, added up. */
+  elsewhere: number;
+}
+
+/** One location that holds some of an item. */
+export interface ItemAvailability {
+  locationId: string;
+  locationName: string;
+  kind: 'store' | 'warehouse';
+  quantity: number;
 }
 
 export interface BillLineInput {
@@ -159,7 +170,21 @@ export class BillsService {
       listPrice: Number(row.list_price),
       onSale: row.on_sale === true,
       taxRatePct: Number(row.tax_rate_pct),
-      available: Number(row.available)
+      available: Number(row.available),
+      elsewhere: Number(row.elsewhere ?? 0)
+    }));
+  }
+  /** Where an item is in stock, among the locations the person may use. Most stock first. */
+  async availability(variantId: string): Promise<ItemAvailability[]> {
+    const { data, error } = await this.supabase.rpc('item_availability', { p_variant_id: variantId });
+    if (error) {
+      throw error;
+    }
+    return ((data ?? []) as any[]).map(row => ({
+      locationId: row.location_id,
+      locationName: row.location_name,
+      kind: row.kind === 'warehouse' ? 'warehouse' : 'store',
+      quantity: Number(row.quantity)
     }));
   }
 

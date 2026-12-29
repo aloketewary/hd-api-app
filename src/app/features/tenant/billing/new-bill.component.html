@@ -50,7 +50,7 @@
           } @else {
             <ul class="nb-result-list">
               @for (item of results; track item.variantId) {
-                <li>
+                <li class="nb-result-row">
                   <button type="button" class="nb-result" [disabled]="!canPick(item)" (click)="add(item)">
                     <span class="nb-result-name">
                       {{ itemName(item) }}
@@ -66,6 +66,15 @@
                       <span class="nb-stock" [class.is-out]="item.available <= 0">{{ pickHint(item) }}</span>
                     </span>
                   </button>
+                  @if (showElsewhere(item)) {
+                    <button type="button" class="nb-elsewhere" aria-haspopup="dialog"
+                      [attr.aria-label]="itemName(item) + ' is out here but in stock at other locations. Show where.'"
+                      [attr.aria-expanded]="availability().openVariantId() === item.variantId"
+                      (click)="availability().open($event, item)">
+                      <svg pIcon="warehouse" aria-hidden="true"></svg>
+                      <span>{{ qty(item.elsewhere) }} elsewhere</span>
+                    </button>
+                  }
                 </li>
               }
             </ul>
@@ -222,3 +231,4 @@
     </div>
   }
 </div>
+<app-item-availability />

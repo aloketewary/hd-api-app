@@ -10,6 +10,7 @@ import {
   BillsService, LocationOption, PaymentInput, PaymentMode, SellableItem, billErrorMessage
 } from './bills.service';
 import { CartTotals, LineAmounts, cartTotals, formatMoney, formatQty, lineAmounts, round2 } from './money';
+import { ItemAvailabilityComponent } from './item-availability.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
@@ -39,7 +40,7 @@ export interface PaymentRow {
   selector: 'app-new-bill',
   templateUrl: './new-bill.component.html',
   styleUrls: ['./new-bill.component.scss'],
-  imports: [SkeletonComponent, PlatformPageHeaderComponent, FormsModule, ...UI]
+  imports: [SkeletonComponent, PlatformPageHeaderComponent, ItemAvailabilityComponent, FormsModule, ...UI]
 })
 export class NewBillComponent implements OnInit, OnDestroy {
   private readonly bills = inject(BillsService);
@@ -54,6 +55,7 @@ export class NewBillComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly tenants = inject(TenantService);
   private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
+  readonly availability = viewChild.required(ItemAvailabilityComponent);
   readonly modes: { value: PaymentMode; label: string }[] = [
     { value: 'cash', label: 'Cash' },
     { value: 'upi', label: 'UPI' },
@@ -157,6 +159,11 @@ export class NewBillComponent implements OnInit, OnDestroy {
 
   itemName(item: SellableItem): string {
     return item.variantName ? `${item.productName} ${item.variantName}` : item.productName;
+  }
+
+  /** True when the item is out here but in stock at another location the person may use. */
+  showElsewhere(item: SellableItem): boolean {
+    return item.available <= 0 && item.elsewhere > 0;
   }
 
   canPick(item: SellableItem): boolean {

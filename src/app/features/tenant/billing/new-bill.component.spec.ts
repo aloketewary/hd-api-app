@@ -14,13 +14,13 @@ describe('NewBillComponent', () => {
   let component: NewBillComponent;
   const bolt: SellableItem = {
     variantId: 'v-bolt', productName: 'Bolt', localName: null, variantName: '8 mm', code: 'BT-1', unitSymbol: 'pc',
-    unitPrice: 60, listPrice: 60, onSale: false, taxRatePct: 18, available: 10
+    unitPrice: 60, listPrice: 60, onSale: false, taxRatePct: 18, available: 10, elsewhere: 0
   };
   const nut: SellableItem = {
     variantId: 'v-nut', productName: 'Nut', localName: null, variantName: '', code: 'NT-1', unitSymbol: 'pc',
-    unitPrice: 5, listPrice: 5, onSale: false, taxRatePct: 0, available: 100
+    unitPrice: 5, listPrice: 5, onSale: false, taxRatePct: 0, available: 100, elsewhere: 0
   };
-  const gone: SellableItem = { ...nut, variantId: 'v-gone', productName: 'Gone', available: 0 };
+  const gone: SellableItem = { ...nut, variantId: 'v-gone', productName: 'Gone', available: 0, elsewhere: 14 };
   const customer: PartyRow = {
     id: 'p1', name: 'Ramesh', phone: '98200', email: '', gstin: '', address: '', city: 'Pune', notes: '',
     isCustomer: true, isContractor: false, isSupplier: false, isActive: true
@@ -254,6 +254,11 @@ describe('NewBillComponent', () => {
     expect(component.lines).toEqual([]);
     expect(component.payments).toEqual([]);
     expect(component.party).toBeNull();
+  });
+  it('points at stock elsewhere only when the item is out here and in stock somewhere else', () => {
+    expect(component.showElsewhere(gone)).toBeTrue();
+    expect(component.showElsewhere({ ...gone, elsewhere: 0 })).toBeFalse();
+    expect(component.showElsewhere({ ...bolt, elsewhere: 5 })).toBeFalse();
   });
 });
 

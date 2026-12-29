@@ -289,3 +289,54 @@
     min-block-size: 2.75rem;
   }
 }
+
+/* A result row is the pick button plus, when the item is out here, a button that opens where else it is in stock. */
+.nb-result-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.375rem;
+  .nb-result {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+}
+.nb-elsewhere {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--p-primary-color) 55%, var(--platform-border));
+  border-radius: var(--platform-radius-md);
+  background: color-mix(in srgb, var(--p-primary-color) 12%, var(--platform-card));
+  color: var(--platform-accent);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  &:hover {
+    background: color-mix(in srgb, var(--p-primary-color) 20%, var(--platform-card));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+  &[aria-expanded='true'] {
+    border-color: var(--p-primary-color);
+  }
+}
+@media (max-width: 479.98px) {
+  .nb-result-row {
+    flex-wrap: wrap;
+  }
+  .nb-elsewhere {
+    min-block-size: 2.5rem;
+    inline-size: 100%;
+    justify-content: center;
+  }
+}

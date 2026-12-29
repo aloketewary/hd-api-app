@@ -21,15 +21,27 @@ describe('BillsService', () => {
   it('searches items for a location and reads prices and stock as numbers', async () => {
     supabase.rpc.and.resolveTo({
       data: [{ variant_id: 'v1', product_name: 'Bolt', local_name: null, variant_name: '8 mm', code: 'BT-1', unit_symbol: 'pc',
-        unit_price: '300.00', list_price: '350.00', on_sale: true, tax_rate_pct: '18.00', available: '12.500' }],
+        unit_price: '300.00', list_price: '350.00', on_sale: true, tax_rate_pct: '18.00', available: '12.500', elsewhere: '7.000' }],
       error: null
     } as any);
     const items = await service.searchItems('l1', 'bolt', 10);
     expect(supabase.rpc).toHaveBeenCalledWith('search_sellable_items', { p_location_id: 'l1', p_search: 'bolt', p_limit: 10 });
     expect(items[0]).toEqual({ variantId: 'v1', productName: 'Bolt', localName: null, variantName: '8 mm', code: 'BT-1', unitSymbol: 'pc',
-      unitPrice: 300, listPrice: 350, onSale: true, taxRatePct: 18, available: 12.5 });
+      unitPrice: 300, listPrice: 350, onSale: true, taxRatePct: 18, available: 12.5, elsewhere: 7 });
   });
 
+  it('reads where an item is in stock', async () => {
+    supabase.rpc.and.resolveTo({ data: [
+      { location_id: 'l2', location_name: 'Depot', kind: 'warehouse', quantity: '12.000' },
+      { location_id: 'l3', location_name: 'Market store', kind: 'store', quantity: '2.500' }
+    ], error: null } as any);
+    const rows = await service.availability('v1');
+    expect(supabase.rpc).toHaveBeenCalledWith('item_availability', { p_variant_id: 'v1' });
+    expect(rows).toEqual([
+      { locationId: 'l2', locationName: 'Depot', kind: 'warehouse', quantity: 12 },
+      { locationId: 'l3', locationName: 'Market store', kind: 'store', quantity: 2.5 }
+    ]);
+  });
   it('sends lines and payments with the database names and never a price', async () => {
     supabase.rpc.and.resolveTo({ data: 'b1', error: null } as any);
     const id = await service.create({

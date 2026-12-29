@@ -16,7 +16,7 @@ describe('NewBillComponent as a quotation', () => {
   let component: NewBillComponent;
   const bolt: SellableItem = {
     variantId: 'v-bolt', productName: 'Bolt', localName: null, variantName: '8 mm', code: 'BT-1', unitSymbol: 'pc',
-    unitPrice: 60, listPrice: 60, onSale: false, taxRatePct: 18, available: 10
+    unitPrice: 60, listPrice: 60, onSale: false, taxRatePct: 18, available: 10, elsewhere: 0
   };
   const none: SellableItem = { ...bolt, variantId: 'v-none', productName: 'Rare', variantName: '', available: 0 };
   const free: SellableItem = { ...bolt, variantId: 'v-free', productName: 'Free', variantName: '', unitPrice: 0 };
