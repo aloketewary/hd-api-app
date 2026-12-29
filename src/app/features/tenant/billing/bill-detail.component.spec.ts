@@ -11,6 +11,7 @@ describe('BillDetailComponent', () => {
   let notifier: jasmine.SpyObj<Notifier>;
   const bill: BillDetail = {
     id: 'b1', number: 'MS/2026-27/00001', status: 'final', createdAt: '2027-01-02T09:00:00Z', voidedAt: null, voidReason: null,
+    workspace: { name: 'Acme Hardware', gstin: '27AAAAA0000A1Z5' },
     location: { id: 'l1', name: 'Main store', address: 'Shop 4', city: 'Pune' },
     party: { id: 'p1', name: 'Ramesh', phone: '98200', gstin: '27AAPFU0939F1ZV', address: '', city: 'Pune' },
     subtotal: 120, discountTotal: 0, taxTotal: 21.6, grandTotal: 141.6, paidTotal: 100, balance: 41.6,
@@ -53,6 +54,8 @@ describe('BillDetailComponent', () => {
     expect(bills.get).toHaveBeenCalledWith('b1');
     expect(text).toContain('MS/2026-27/00001');
     expect(text).toContain('Main store, Shop 4, Pune');
+    expect(text).toContain('Acme Hardware');
+    expect(text).toContain('GSTIN 27AAAAA0000A1Z5');
     expect(text).toContain('Ramesh');
     expect(text).toContain('GSTIN 27AAPFU0939F1ZV');
     expect(text).toContain('Bolt 8 mm');

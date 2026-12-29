@@ -56,6 +56,7 @@ export interface QuoteDetail {
   closedBy: string | null;
   closingReason: string | null;
   bill: { id: string; number: string } | null;
+  workspace: { name: string; gstin: string };
   location: { id: string; name: string; address: string; city: string };
   party: { id: string; name: string; phone: string; gstin: string; address: string; city: string } | null;
   subtotal: number;
@@ -188,6 +189,7 @@ export class QuotesService {
       closedBy: quote.closedBy ?? null,
       closingReason: quote.closingReason ?? null,
       bill: quote.bill ? { id: quote.bill.id, number: quote.bill.number } : null,
+      workspace: { name: quote.workspace?.name ?? '', gstin: quote.workspace?.gstin ?? '' },
       location: {
         id: quote.location.id,
         name: quote.location.name,

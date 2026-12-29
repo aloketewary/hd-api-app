@@ -555,6 +555,11 @@ begin
   perform public.save_billing_settings(' 27aapfu0939f1zv ', 1, ' Asia/Dubai ');
   select * into r from public.get_billing_settings();
   if r.gstin <> '27AAPFU0939F1ZV' or r.fy_start_month <> 1 or r.timezone <> 'Asia/Dubai' then raise exception 'FAIL B13.2: saved settings are % / % / %', r.gstin, r.fy_start_month, r.timezone; end if;
+  -- The bill carries the workspace's own name and GSTIN for printing.
+  if (public.get_bill((select id from public.bills order by created_at limit 1)) -> 'workspace' ->> 'gstin') <> '27AAPFU0939F1ZV'
+     or coalesce(public.get_bill((select id from public.bills order by created_at limit 1)) -> 'workspace' ->> 'name', '') = '' then
+    raise exception 'FAIL B13.2b: get_bill does not carry the workspace name and GSTIN';
+  end if;
   -- A blank GSTIN clears it.
   perform public.save_billing_settings('  ', 4, 'Asia/Kolkata');
   if (select gstin from public.get_billing_settings()) is not null then raise exception 'FAIL B13.3: a blank GSTIN was kept'; end if;

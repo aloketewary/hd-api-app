@@ -57,6 +57,12 @@
     <article class="bill-sheet" aria-label="Quotation">
       <header class="bs-head">
         <div>
+          @if (quote.workspace.name) {
+            <p class="bs-strong">{{ quote.workspace.name }}</p>
+          }
+          @if (quote.workspace.gstin) {
+            <p class="bs-line">GSTIN {{ quote.workspace.gstin }}</p>
+          }
           <p class="bs-label">Quotation</p>
           <h1 class="bs-number">{{ quote.number }}</h1>
           <p class="bs-line">{{ stamp(quote.createdAt) }}{{ quote.createdBy ? ' · ' + quote.createdBy : '' }}</p>

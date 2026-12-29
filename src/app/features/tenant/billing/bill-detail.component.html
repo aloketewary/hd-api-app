@@ -35,6 +35,12 @@
     <article class="bill-sheet" aria-label="Bill">
       <header class="bs-head">
         <div>
+          @if (bill.workspace.name) {
+            <p class="bs-strong">{{ bill.workspace.name }}</p>
+          }
+          @if (bill.workspace.gstin) {
+            <p class="bs-line">GSTIN {{ bill.workspace.gstin }}</p>
+          }
           <h1 class="bs-number">{{ bill.number }}</h1>
           <p class="bs-line">{{ stamp(bill.createdAt) }}</p>
           <p class="bs-line">{{ place() }}</p>

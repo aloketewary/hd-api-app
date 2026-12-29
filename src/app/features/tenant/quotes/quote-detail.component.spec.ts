@@ -13,6 +13,7 @@ describe('QuoteDetailComponent', () => {
   const quote = (over: Partial<QuoteDetail> = {}): QuoteDetail => ({
     id: 'q1', number: 'QMS/2026-27/00001', status: 'pending', createdAt: '2027-01-02T09:00:00Z', createdBy: 'Sales A', madeByYou: false,
     validUntil: '2027-01-09', note: 'Delivery on Friday', approvedAt: null, approvedBy: null, closedAt: null, closedBy: null, closingReason: null, bill: null,
+    workspace: { name: 'Acme Hardware', gstin: '27AAAAA0000A1Z5' },
     location: { id: 'l1', name: 'Main store', address: 'Shop 4', city: 'Pune' },
     party: { id: 'p1', name: 'Ramesh', phone: '98200', gstin: '27AAPFU0939F1ZV', address: '', city: 'Pune' },
     subtotal: 120, discountTotal: 3, taxTotal: 21.06, grandTotal: 138.06,

@@ -68,6 +68,7 @@ describe('QuotesService', () => {
       data: {
         id: 'q1', number: 'QMS/2026-27/00001', status: 'approved', storedStatus: 'approved', createdAt: '2027-01-02T09:00:00Z', createdBy: 'Sales A', madeByYou: true,
         validUntil: '2027-01-09', note: null, approvedAt: '2027-01-02T10:00:00Z', approvedBy: 'Manager A', closedAt: null, closedBy: null, closingReason: null, bill: null,
+        workspace: { name: 'Acme Hardware', gstin: '27AAAAA0000A1Z5' },
         location: { id: 'l1', name: 'Main store', address: null, city: 'Pune' },
         party: { id: 'p1', name: 'Ramesh', phone: null, gstin: null, address: null, city: null },
         subtotal: 120, discountTotal: 3, taxTotal: 21.06, grandTotal: 138.06,
@@ -79,6 +80,7 @@ describe('QuotesService', () => {
     expect(quote?.status).toBe('approved');
     expect(quote?.madeByYou).toBeTrue();
     expect(quote?.location.address).toBe('');
+    expect(quote?.workspace).toEqual({ name: 'Acme Hardware', gstin: '27AAAAA0000A1Z5' });
     expect(quote?.party?.phone).toBe('');
     expect(quote?.bill).toBeNull();
     expect(quote?.items[0].lineTotal).toBe(138.06);

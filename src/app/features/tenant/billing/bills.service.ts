@@ -96,6 +96,7 @@ export interface BillDetail {
   createdAt: string;
   voidedAt: string | null;
   voidReason: string | null;
+  workspace: { name: string; gstin: string };
   location: { id: string; name: string; address: string; city: string };
   party: { id: string; name: string; phone: string; gstin: string; address: string; city: string } | null;
   subtotal: number;
@@ -225,6 +226,7 @@ export class BillsService {
       createdAt: bill.createdAt,
       voidedAt: bill.voidedAt ?? null,
       voidReason: bill.voidReason ?? null,
+      workspace: { name: bill.workspace?.name ?? '', gstin: bill.workspace?.gstin ?? '' },
       location: {
         id: bill.location.id,
         name: bill.location.name,

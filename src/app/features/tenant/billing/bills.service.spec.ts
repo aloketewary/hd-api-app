@@ -74,6 +74,7 @@ describe('BillsService', () => {
     supabase.rpc.and.resolveTo({
       data: {
         id: 'b1', number: 'MS/2026-27/00001', status: 'voided', createdAt: '2027-01-02T09:00:00Z', voidedAt: '2027-01-02T10:00:00Z', voidReason: 'Mistake',
+        workspace: { name: 'Acme Hardware', gstin: '27AAAAA0000A1Z5' },
         location: { id: 'l1', name: 'Main store', address: null, city: 'Pune' },
         party: { id: 'p1', name: 'Ramesh', phone: null, gstin: null, address: null, city: null },
         subtotal: 120, discountTotal: 0, taxTotal: 21.6, grandTotal: 141.6, paidTotal: 100, balance: 41.6,
@@ -85,6 +86,7 @@ describe('BillsService', () => {
     const bill = await service.get('b1');
     expect(bill?.status).toBe('voided');
     expect(bill?.location.address).toBe('');
+    expect(bill?.workspace).toEqual({ name: 'Acme Hardware', gstin: '27AAAAA0000A1Z5' });
     expect(bill?.party?.phone).toBe('');
     expect(bill?.items[0].lineTotal).toBe(141.6);
     expect(bill?.payments[0]).toEqual({ mode: 'cash', amount: 100, reference: '' });
