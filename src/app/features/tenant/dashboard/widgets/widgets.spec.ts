@@ -6,6 +6,7 @@ import { AttentionPanelComponent } from './attention-panel.component';
 import { dayDate, formatAmount, formatMoneyCompact, longDay, shortDay, shortMonth, whenText } from './format';
 import { KpiCard, KpiCardComponent } from './kpi-card.component';
 import { MovementChartComponent } from './movement-chart.component';
+import { QuotesPanelComponent } from './quotes-panel.component';
 import { SalesChartComponent } from './sales-chart.component';
 import { TopProductsComponent } from './top-products.component';
 
@@ -176,6 +177,27 @@ describe('dashboard widgets', () => {
       await new Promise(resolve => setTimeout(resolve, 500));
       expect(host.querySelector('.canvas canvas')).not.toBeNull();
       fixture.destroy();
+    });
+  });
+
+  describe('QuotesPanelComponent', () => {
+    function render(summary: any): HTMLElement {
+      const fixture = TestBed.createComponent(QuotesPanelComponent);
+      fixture.componentRef.setInput('summary', summary);
+      fixture.componentRef.setInput('listLink', '/acme/home/quotes');
+      fixture.detectChanges();
+      return fixture.nativeElement;
+    }
+    it('links each count to its list and uses the right grammar', () => {
+      const host = render({ pendingCount: 1, pendingValue: 500, approvedCount: 3, approvedValue: 2500 });
+      const links = Array.from(host.querySelectorAll('a'));
+      expect(links.map(link => link.getAttribute('href'))).toEqual(['/acme/home/quotes?status=pending', '/acme/home/quotes?status=approved']);
+      expect(links[0].textContent).toContain('1 quotation, 500.00');
+      expect(links[1].textContent).toContain('3 quotations, 2,500.00');
+      expect(links[0].classList).toContain('is-warn');
+    });
+    it('says so when nothing is waiting', () => {
+      expect(render({ pendingCount: 0, pendingValue: 0, approvedCount: 0, approvedValue: 0 }).textContent).toContain('No quotations are waiting.');
     });
   });
 });

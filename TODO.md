@@ -24,13 +24,15 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Shop name, address and GSTIN on the printed bill.** The bill shows the location's name and address and the customer's GSTIN. The workspace's own GSTIN can now be set (Workspace > Billing) but is not printed yet: `get_bill` does not return it.
 - [ ] **Bill dates in the workspace time zone.** Dates on the bill pages use the browser's time zone. The database uses `tenants.timezone` for numbering and for "today".
 - [ ] **Check printing on a real printer.** A4 and 80 mm output was checked only with the browser's print emulation.
+- [x] **Quotations.** Done: make, approve, reject, cancel, expire and bill them (Sales > New quotation, Quotations). Migration `20270108000000_quotes.sql`, checks in `quotes_checks.sql`.
+- [ ] **Quotation follow-ups.** (1) Voiding a bill made from a quotation leaves the quotation billed, so a new quotation is needed. (2) No hidden referral fee yet: the design says it may only enter through an approved quotation. (3) A person who holds `quotes.approve` can approve their own quotation. (4) No reminder before a quotation expires. (5) The printed quotation has no terms text. (6) A quotation can only be for a customer, not a contractor-only contact.
 - [ ] **Returns and credit notes.** Only whole-bill voids exist.
 
 ## Dashboard
 - [x] **Sales widgets.** Done: sales today, credit, a daily sales chart and top products on the Overview, Counter and Finance dashboards.
 - [ ] **Sales target gauge.** The mockup's "71.3% of goal" needs a sales target setting per workspace. Not built.
 - [ ] **Pending orders on the dashboard.** The mockup shows "Pending orders". There are no orders yet, only finished bills. This needs quotations or order status.
-- [ ] **Sales and Finance placeholders.** `soon-sales` (quotations) and `soon-finance` (referrals and margins) still show text only. Search `TODO(quotes)` in `dashboard-layout.ts`.
+- [ ] **Finance placeholder.** `soon-finance` (referrals and margins) still shows text only. Search `TODO(referrals)` in `dashboard-layout.ts`.
 - [ ] **Credit collected today.** The credit figure counts unpaid balances on bills. Payments collected later against old credit are not recorded until Khata exists.
 - [ ] **Currency.** Dashboard amounts show no currency symbol because a workspace has no currency setting. Add one, then format with it in `widgets/format.ts`.
 - [ ] **Month-on-month change.** KPI cards show "added in the last 30 days" only for products. Stock value and low-stock trends need a daily snapshot table.

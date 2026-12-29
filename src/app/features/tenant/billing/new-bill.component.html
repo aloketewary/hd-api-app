@@ -1,11 +1,17 @@
 <div class="nb">
   <header class="nb-head">
     <div>
-      <h1 class="nb-title">New bill</h1>
-      <p class="nb-lead">Add items by name or code. Prices come from your catalogue.</p>
+      <h1 class="nb-title">{{ isQuote ? 'New quotation' : 'New bill' }}</h1>
+      <p class="nb-lead">
+        @if (isQuote) {
+          Add items by name or code. Prices come from your catalogue. A quotation holds no stock, and an approver must approve it before it can be billed.
+        } @else {
+          Add items by name or code. Prices come from your catalogue.
+        }
+      </p>
     </div>
     @if (lines.length > 0) {
-      <p-button type="button" label="Clear bill" severity="secondary" [disabled]="saving" (onClick)="clearBill()" />
+      <p-button type="button" [label]="isQuote ? 'Clear quotation' : 'Clear bill'" severity="secondary" [disabled]="saving" (onClick)="clearBill()" />
     }
   </header>
   @if (locationError) {
@@ -23,18 +29,18 @@
       <section class="nb-main" aria-label="Items">
         @if (locations.length > 1) {
           <div class="nb-field">
-            <label for="nbLocation">Selling from</label>
+            <label for="nbLocation">{{ isQuote ? 'Quoting from' : 'Selling from' }}</label>
             <select id="nbLocation" class="nb-select" [ngModel]="locationId" (ngModelChange)="changeLocation($event)" [disabled]="lines.length > 0 || saving">
               @for (location of locations; track location.id) {
                 <option [value]="location.id">{{ location.name }}</option>
               }
             </select>
             @if (lines.length > 0) {
-              <small class="nb-hint">Clear the bill to change the location.</small>
+              <small class="nb-hint">Clear the {{ isQuote ? 'quotation' : 'bill' }} to change the location.</small>
             }
           </div>
         } @else {
-          <p class="nb-where">Selling from <strong>{{ locations[0].name }}</strong></p>
+          <p class="nb-where">{{ isQuote ? 'Quoting from' : 'Selling from' }} <strong>{{ locations[0].name }}</strong></p>
         }
         <div class="nb-field">
           <label for="nbSearch">Find an item</label>
@@ -74,7 +80,7 @@
             </ul>
           }
         </div>
-        <h2 class="nb-section">Items on this bill</h2>
+        <h2 class="nb-section">Items on this {{ isQuote ? 'quotation' : 'bill' }}</h2>
         @if (lines.length === 0) {
           <p class="nb-hint">Nothing added yet.</p>
         } @else {
@@ -113,7 +119,7 @@
       </section>
       <aside class="nb-side" aria-label="Customer and payment">
         <section class="nb-box">
-          <h2 class="nb-section">Customer</h2>
+          <h2 class="nb-section">Customer{{ isQuote ? '' : ' (optional)' }}</h2>
           @if (party) {
             <div class="nb-party">
               <span><strong>{{ party.name }}</strong>@if (party.phone) { <span class="nb-hint"> {{ party.phone }}</span> }</span>
@@ -121,7 +127,7 @@
             </div>
           } @else {
             <div class="nb-field">
-              <label for="nbParty">Customer (optional)</label>
+              <label for="nbParty">{{ isQuote ? 'Find the customer' : 'Customer (optional)' }}</label>
               <input pInputText id="nbParty" type="search" autocomplete="off" placeholder="Name, phone or city"
                 [value]="partyTerm" (input)="onPartySearch($any($event.target).value)" />
             </div>
@@ -139,10 +145,27 @@
             } @else if (partyTerm.trim()) {
               <p class="nb-hint">No customer matches. Add one on the Contacts page.</p>
             } @else {
-              <p class="nb-hint">Leave empty for a walk-in sale.</p>
+              <p class="nb-hint">{{ isQuote ? 'A quotation needs a customer.' : 'Leave empty for a walk-in sale.' }}</p>
             }
           }
         </section>
+        @if (isQuote) {
+          <section class="nb-box">
+            <h2 class="nb-section">Validity and note</h2>
+            <div class="nb-field">
+              <label for="nbValid">Valid for</label>
+              <select id="nbValid" class="nb-select" [(ngModel)]="validDays">
+                @for (days of validOptions; track days) {
+                  <option [ngValue]="days">{{ days }} days</option>
+                }
+              </select>
+            </div>
+            <div class="nb-field">
+              <label for="nbNote">Note (optional)</label>
+              <input pInputText id="nbNote" [(ngModel)]="note" maxlength="300" autocomplete="off" placeholder="Delivery, terms, anything the customer should know" />
+            </div>
+          </section>
+        } @else {
         <section class="nb-box">
           <h2 class="nb-section">Payment</h2>
           @for (payment of payments; track payment; let i = $index) {
@@ -176,6 +199,7 @@
             <p-button type="button" label="Add a payment" severity="secondary" (onClick)="addPayment()" />
           </div>
         </section>
+        }
         <section class="nb-box nb-totals" aria-label="Totals">
           <dl>
             <div><dt>Items</dt><dd>{{ money(totals.subtotal) }}</dd></div>
@@ -186,8 +210,10 @@
               <div><dt>Tax</dt><dd>{{ money(totals.taxTotal) }}</dd></div>
             }
             <div class="nb-grand"><dt>Total</dt><dd>{{ money(totals.grandTotal) }}</dd></div>
-            <div><dt>Paid</dt><dd>{{ money(paid) }}</dd></div>
-            <div [class.is-due]="due > 0"><dt>{{ due < 0 ? 'Too much paid' : 'Left on credit' }}</dt><dd>{{ money(due < 0 ? -due : due) }}</dd></div>
+            @if (!isQuote) {
+              <div><dt>Paid</dt><dd>{{ money(paid) }}</dd></div>
+              <div [class.is-due]="due > 0"><dt>{{ due < 0 ? 'Too much paid' : 'Left on credit' }}</dt><dd>{{ money(due < 0 ? -due : due) }}</dd></div>
+            }
           </dl>
           @if (submitted && problems.length > 0) {
             <ul class="nb-problems" role="alert">
@@ -199,7 +225,7 @@
           @if (saveError) {
             <div class="nb-banner" role="alert">{{ saveError }}</div>
           }
-          <p-button type="button" styleClass="nb-save" [label]="saving ? 'Saving...' : 'Save bill'" [disabled]="saving" (onClick)="save()" />
+          <p-button type="button" styleClass="nb-save" [label]="saving ? 'Saving...' : (isQuote ? 'Save quotation' : 'Save bill')" [disabled]="saving" (onClick)="save()" />
         </section>
       </aside>
     </div>

@@ -3,10 +3,12 @@ import { provideRouter } from '@angular/router';
 import { AuthService, Profile } from '../../../core/auth/auth.service';
 import { DashboardKpis, DashboardService } from '../../../core/dashboard/dashboard.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
+import { QuotesService } from '../quotes/quotes.service';
 import { TenantDashboardComponent } from './tenant-dashboard.component';
 
 describe('TenantDashboardComponent', () => {
   let data: jasmine.SpyObj<DashboardService>;
+  let quotes: jasmine.SpyObj<QuotesService>;
   const profile: Profile = {
     id: 'u1', email: 'a@shop.test', fullName: 'Asha Rao', roleId: 'r1', roleName: 'Warehouse', tenantId: 't1',
     permissions: ['stock.view', 'stock.manage']
@@ -21,6 +23,7 @@ describe('TenantDashboardComponent', () => {
       providers: [
         provideRouter([]),
         { provide: DashboardService, useValue: data },
+        { provide: QuotesService, useValue: quotes },
         { provide: AuthService, useValue: { can: (permission: string) => permissions.includes(permission), profile: () => person } },
         { provide: TenantService, useValue: { current: () => null, link: (path: string) => `/acme${path}` } }
       ]
@@ -41,6 +44,8 @@ describe('TenantDashboardComponent', () => {
 
   beforeEach(() => {
     data = jasmine.createSpyObj<DashboardService>('DashboardService', ['kpis', 'stockCostValue', 'movementSeries', 'recentActivity', 'salesSummary', 'salesSeries', 'topProducts']);
+    quotes = jasmine.createSpyObj<QuotesService>('QuotesService', ['summary']);
+    quotes.summary.and.resolveTo({ pendingCount: 2, pendingValue: 1500, approvedCount: 1, approvedValue: 1000 });
     data.kpis.and.resolveTo(kpis);
     data.stockCostValue.and.resolveTo(null);
     data.movementSeries.and.resolveTo([]);
@@ -92,7 +97,7 @@ describe('TenantDashboardComponent', () => {
   it('shows the counter page with real sales, credit, top products and a New bill button', async () => {
     const host = await render(['bills.create', 'bills.view', 'products.view']);
     const labels = Array.from(host.querySelectorAll('.metric dt')).map(item => item.textContent?.trim());
-    expect(labels).toEqual(['Sales today', 'On credit', 'Products']);
+    expect(labels).toEqual(['Sales today', 'On credit', 'Ready to bill']);
     const text = host.textContent ?? '';
     expect(text).toContain('230.00');
     expect(text).toContain('3 bills · yesterday 100.00');
@@ -104,6 +109,33 @@ describe('TenantDashboardComponent', () => {
     expect(data.salesSeries).toHaveBeenCalledWith(14);
     expect(data.topProducts).toHaveBeenCalledWith(30, 5);
     expect(text).not.toContain('once billing is available');
+  });
+
+  it('shows the sales person quotations waiting and approved, with links to those lists', async () => {
+    const host = await render(['quotes.create', 'products.view', 'stock.view']);
+    const labels = Array.from(host.querySelectorAll('.metric dt')).map(item => item.textContent?.trim());
+    expect(labels.slice(0, 2)).toEqual(['Waiting for approval', 'Ready to bill']);
+    const values = Array.from(host.querySelectorAll('.metric dd')).map(item => item.textContent?.trim());
+    expect(values.slice(0, 2)).toEqual(['2', '1']);
+    const links = Array.from(host.querySelectorAll<HTMLAnchorElement>('a.metric')).map(link => link.getAttribute('href'));
+    expect(links.slice(0, 2)).toEqual(['/acme/home/quotes?status=pending', '/acme/home/quotes?status=approved']);
+    expect(host.textContent).toContain('2 quotations, 1,500.00');
+    expect(host.textContent).toContain('1 quotation, 1,000.00');
+    expect(quotes.summary).toHaveBeenCalledTimes(1);
+    expect(data.salesSummary).not.toHaveBeenCalled();
+  });
+
+  it('does not ask for quotations from someone who has nothing to do with them', async () => {
+    await render(['users.manage', 'stock.view', 'products.view']);
+    expect(quotes.summary).not.toHaveBeenCalled();
+  });
+
+  it('shows an error in the quotation widgets without breaking the rest', async () => {
+    spyOn(console, 'error');
+    quotes.summary.and.rejectWith(new Error('offline'));
+    const host = await render(['quotes.create', 'products.view']);
+    expect(host.textContent).toContain('Unavailable');
+    expect(host.textContent).toContain('Quotations could not be loaded.');
   });
 
   it('never asks for sales from someone who cannot read bills', async () => {

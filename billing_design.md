@@ -128,3 +128,19 @@ gauge implies. **[decide]** default: gauge hidden until a target is set.
 3. Block selling more than the stock on hand, or allow it and let stock go negative? (`stock_levels` forbids negative
    today, so allowing it means a schema change.)
 4. No price editing at the counter, only discounts within a role cap. Agree?
+
+## Quotations (built after slice 3)
+
+Migration `20270108000000_quotes.sql`, checks in `supabase/tests/quotes_checks.sql`.
+
+- **Flow:** a salesperson makes a quotation (`quotes.create`), an approver approves or rejects it (`quotes.approve`), billing
+  turns an approved one into a bill (`bills.create`). The person who made it, or an approver, can cancel it before it is billed.
+- **Pricing:** the same rules as a bill. Prices come from the catalogue, discounts stay within the role's limit unless the
+  person holds `discounts.override`, and a price sent by a client is ignored. A quotation holds no stock.
+- **Billing a quotation** keeps the quoted prices, tax rates and discounts, even if the catalogue changed since, and checks
+  stock only at that moment. The bill links back to the quotation, and a quotation can be billed once.
+- **Numbering:** its own series, prefixed Q (`QMS/2026-27/00001`), separate from tax invoices.
+- **Expiry:** valid for 1 to 90 days (default 7). A pending or approved quotation past its date shows as expired and can
+  no longer be approved or billed.
+- **Refactor:** `create_bill` now calls an internal `_make_bill` (no client access), which `bill_from_quote` also uses.
+- **Not built:** hidden referral fees, reminders before expiry, returns of a billed quotation.

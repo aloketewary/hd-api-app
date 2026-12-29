@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, inject, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Notifier } from '../../../core/notifier.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { PartiesService, PartyRow } from '../parties/parties.service';
+import { QuotesService } from '../quotes/quotes.service';
 import {
   BillsService, LocationOption, PaymentInput, PaymentMode, SellableItem, billErrorMessage
 } from './bills.service';
@@ -27,6 +28,9 @@ export interface PaymentRow {
 /**
  * The counter. Pick a location, add items by name or code, optionally choose a customer, take payments, save. The
  * database prices the bill and checks stock and discount limits; this screen only shows what it will most likely come to.
+ *
+ * The same screen makes a quotation when the route says so (route data mode: 'quote'). A quotation needs a customer, takes
+ * no payment, and holds no stock, so items that are out of stock can still be quoted.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -38,6 +42,12 @@ export interface PaymentRow {
 export class NewBillComponent implements OnInit, OnDestroy {
   private readonly bills = inject(BillsService);
   private readonly parties = inject(PartiesService);
+  private readonly quotes = inject(QuotesService);
+  /** True when this screen makes a quotation instead of a bill. */
+  readonly isQuote = inject(ActivatedRoute, { optional: true })?.snapshot.data['mode'] === 'quote';
+  readonly validOptions = [3, 7, 15, 30] as const;
+  validDays = 7;
+  note = '';
   private readonly notifier = inject(Notifier);
   private readonly router = inject(Router);
   private readonly tenants = inject(TenantService);
@@ -105,6 +115,7 @@ export class NewBillComponent implements OnInit, OnDestroy {
   /** Everything that stops the bill from being saved, in plain words. */
   get problems(): string[] {
     const problems: string[] = [];
+    const what = this.isQuote ? 'quotation' : 'bill';
     if (this.lines.length === 0) {
       problems.push('Add at least one item.');
     }
@@ -113,7 +124,7 @@ export class NewBillComponent implements OnInit, OnDestroy {
       const quantity = line.quantity ?? 0;
       if (quantity <= 0 || quantity !== Math.round(quantity * 1000) / 1000) {
         problems.push(`${name}: enter a quantity above zero, with up to 3 decimals.`);
-      } else if (quantity > line.item.available) {
+      } else if (!this.isQuote && quantity > line.item.available) {
         problems.push(`${name}: only ${formatQty(line.item.available)} ${line.item.unitSymbol} here.`);
       }
       const discount = line.discount ?? 0;
@@ -121,11 +132,20 @@ export class NewBillComponent implements OnInit, OnDestroy {
         problems.push(`${name}: the discount cannot be more than the item total.`);
       }
     }
+    if (this.isQuote) {
+      if (!this.party) {
+        problems.push('Choose the customer for this quotation.');
+      }
+      if (this.note.length > 300) {
+        problems.push('The note can have 300 characters at most.');
+      }
+      return problems;
+    }
     if (this.payments.some(payment => !payment.amount || payment.amount <= 0)) {
       problems.push('Enter an amount for every payment, or remove it.');
     }
     if (this.paid > this.totals.grandTotal) {
-      problems.push('The payments are more than the bill total.');
+      problems.push('The payments are more than the ' + what + ' total.');
     }
     if (this.lines.length > 0 && this.due > 0 && !this.party) {
       problems.push('Choose a customer to leave the balance on credit, or take the full payment.');
@@ -138,14 +158,17 @@ export class NewBillComponent implements OnInit, OnDestroy {
   }
 
   canPick(item: SellableItem): boolean {
-    return item.available > 0 && item.unitPrice > 0;
+    return item.unitPrice > 0 && (this.isQuote || item.available > 0);
   }
 
   pickHint(item: SellableItem): string {
     if (item.unitPrice <= 0) {
       return 'No selling price';
     }
-    return item.available > 0 ? `${formatQty(item.available)} ${item.unitSymbol} here` : 'Out of stock here';
+    if (item.available > 0) {
+      return `${formatQty(item.available)} ${item.unitSymbol} here`;
+    }
+    return this.isQuote ? 'None here now' : 'Out of stock here';
   }
 
   async loadLocations(): Promise<void> {
@@ -241,6 +264,8 @@ export class NewBillComponent implements OnInit, OnDestroy {
   clearBill(): void {
     this.lines = [];
     this.payments = [];
+    this.validDays = 7;
+    this.note = '';
     this.party = null;
     this.partyTerm = '';
     this.partyResults = [];
@@ -307,40 +332,50 @@ export class NewBillComponent implements OnInit, OnDestroy {
     if (this.problems.length > 0) {
       return;
     }
-    const payments: PaymentInput[] = this.payments.map(payment => ({
-      mode: payment.mode,
-      amount: round2(payment.amount ?? 0),
-      reference: payment.reference.trim()
-    }));
-    const request = {
-      requestId: '',
-      locationId: this.locationId,
-      partyId: this.party?.id ?? null,
-      lines: this.lines.map(line => ({ variantId: line.item.variantId, quantity: line.quantity ?? 0, discount: round2(line.discount ?? 0) })),
-      payments
-    };
-    // The same request id is reused only while the bill is exactly the same, so a retry after a lost answer cannot
-    // return an older bill, and an edited bill never matches a bill that was already made.
-    const signature = JSON.stringify({ ...request, requestId: '' });
+    const lines = this.lines.map(line => ({ variantId: line.item.variantId, quantity: line.quantity ?? 0, discount: round2(line.discount ?? 0) }));
+    const payments: PaymentInput[] = this.isQuote
+      ? []
+      : this.payments.map(payment => ({ mode: payment.mode, amount: round2(payment.amount ?? 0), reference: payment.reference.trim() }));
+    // The same request id is reused only while the document is exactly the same, so a retry after a lost answer cannot
+    // return an older one, and an edited one never matches one that was already made.
+    const signature = JSON.stringify({
+      quote: this.isQuote, locationId: this.locationId, partyId: this.party?.id ?? null, lines, payments,
+      validDays: this.validDays, note: this.note.trim()
+    });
     if (signature !== this.requestSignature || !this.requestId) {
       this.requestSignature = signature;
       this.requestId = crypto.randomUUID();
     }
-    request.requestId = this.requestId;
     this.saving = true;
     try {
-      const id = await this.bills.create(request);
-      this.notifier.info('The bill was saved.');
-      this.requestId = '';
-      this.requestSignature = '';
-      this.clearBill();
-      await this.router.navigateByUrl(this.tenants.link(`/home/bills/${id}`));
+      if (this.isQuote) {
+        const id = await this.quotes.create({
+          requestId: this.requestId, locationId: this.locationId, partyId: this.party?.id ?? '', lines,
+          validDays: this.validDays, note: this.note.trim()
+        });
+        this.afterSave();
+        this.notifier.info('The quotation was saved.');
+        await this.router.navigateByUrl(this.tenants.link(`/home/quotes/${id}`));
+      } else {
+        const id = await this.bills.create({
+          requestId: this.requestId, locationId: this.locationId, partyId: this.party?.id ?? null, lines, payments
+        });
+        this.afterSave();
+        this.notifier.info('The bill was saved.');
+        await this.router.navigateByUrl(this.tenants.link(`/home/bills/${id}`));
+      }
     } catch (error) {
-      console.error('Saving the bill failed.', error);
-      this.saveError = billErrorMessage(error);
+      console.error('Saving failed.', error);
+      this.saveError = billErrorMessage(error, this.isQuote ? 'The quotation could not be saved. Try again.' : undefined);
     } finally {
       this.saving = false;
     }
+  }
+
+  private afterSave(): void {
+    this.requestId = '';
+    this.requestSignature = '';
+    this.clearBill();
   }
 }
 

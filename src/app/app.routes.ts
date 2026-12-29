@@ -89,6 +89,22 @@ export const routes: Routes = [
             loadComponent: () => import('./features/tenant/billing/bill-detail.component').then(m => m.BillDetailComponent)
           },
           {
+            path: 'new-quote',
+            canActivate: [permissionGuard('quotes.create')],
+            data: { mode: 'quote' },
+            loadComponent: () => import('./features/tenant/billing/new-bill.component').then(m => m.NewBillComponent)
+          },
+          {
+            path: 'quotes',
+            canActivate: [permissionGuard('quotes.create', 'quotes.approve', 'bills.create')],
+            loadComponent: () => import('./features/tenant/quotes/quotes.component').then(m => m.QuotesComponent)
+          },
+          {
+            path: 'quotes/:id',
+            canActivate: [permissionGuard('quotes.create', 'quotes.approve', 'bills.create')],
+            loadComponent: () => import('./features/tenant/quotes/quote-detail.component').then(m => m.QuoteDetailComponent)
+          },
+          {
             path: 'parties',
             canActivate: [permissionGuard('parties.manage')],
             loadComponent: () => import('./features/tenant/parties/parties.component').then(m => m.PartiesComponent)

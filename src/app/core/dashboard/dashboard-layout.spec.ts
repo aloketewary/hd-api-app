@@ -24,7 +24,7 @@ describe('dashboard layouts', () => {
     expect(result.layout.id).toBe('overview');
     expect(result.widgets.map(widget => widget.id)).toEqual([
       'kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-low-stock', 'chart-sales', 'top-products',
-      'chart-movements', 'list-activity', 'panel-attention'
+      'panel-quotes', 'panel-attention', 'chart-movements', 'list-activity'
     ]);
   });
 
@@ -47,13 +47,13 @@ describe('dashboard layouts', () => {
     const billing = holding('bills.create', 'bills.view', 'quotes.create', 'khata.view', 'products.view');
     const result = resolveDashboard(billing);
     expect(result.layout.id).toBe('billing');
-    expect(result.widgets.map(widget => widget.id)).toEqual(['kpi-sales-today', 'kpi-credit', 'kpi-products', 'chart-sales', 'top-products']);
+    expect(result.widgets.map(widget => widget.id)).toEqual(['kpi-sales-today', 'kpi-credit', 'kpi-quotes-approved', 'chart-sales', 'top-products']);
   });
 
   it('gives sales its own page with stock lookups', () => {
     const sales = holding('quotes.create', 'discounts.apply', 'products.view', 'stock.view');
     expect(resolveDashboard(sales).layout.id).toBe('sales');
-    expect(ids(sales)).toEqual(['soon-sales', 'kpi-products', 'kpi-low-stock', 'kpi-out-stock', 'panel-attention']);
+    expect(ids(sales)).toEqual(['kpi-quotes-pending', 'kpi-quotes-approved', 'kpi-products', 'kpi-low-stock', 'panel-quotes', 'panel-attention']);
   });
 
   it('gives finance roles the finance page, with only what they may see', () => {
@@ -78,6 +78,14 @@ describe('dashboard layouts', () => {
     const nobody = resolveDashboard(holding());
     expect(nobody.layout.id).toBe('basic');
     expect(nobody.widgets).toEqual([]);
+  });
+
+  it('shows quotation numbers to people who make, approve or bill quotations, and to nobody else', () => {
+    expect(ids(holding('quotes.create', 'products.view'))).toContain('kpi-quotes-pending');
+    expect(ids(holding('bills.create', 'bills.view'))).not.toContain('kpi-quotes-pending');
+    expect(ids(holding('bills.create', 'bills.view'))).toContain('kpi-quotes-approved');
+    expect(ids(holding('users.manage', 'stock.view', 'products.view'))).not.toContain('panel-quotes');
+    expect(sourcesOf(resolveDashboard(holding('quotes.create')).widgets)).toContain('quotesSummary');
   });
 
   it('lists each data source once', () => {

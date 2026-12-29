@@ -6,11 +6,13 @@ import { DashboardSource, KpiMetric, WidgetDef, resolveDashboard, sourcesOf } fr
 import { availableNav } from '../../../core/nav/tenant-nav';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
+import { QuotesService, QuotesSummary } from '../quotes/quotes.service';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { ActivityListComponent } from './widgets/activity-list.component';
 import { AttentionPanelComponent } from './widgets/attention-panel.component';
 import { formatAmount, formatMoneyCompact } from './widgets/format';
 import { KpiCard, KpiCardComponent } from './widgets/kpi-card.component';
+import { QuotesPanelComponent } from './widgets/quotes-panel.component';
 import { MovementChartComponent } from './widgets/movement-chart.component';
 import { SalesChartComponent } from './widgets/sales-chart.component';
 import { TopProductsComponent } from './widgets/top-products.component';
@@ -31,7 +33,7 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
   selector: 'app-tenant-dashboard',
   imports: [
     RouterLink, PlatformPageHeaderComponent, KpiCardComponent, MovementChartComponent, ActivityListComponent,
-    AttentionPanelComponent, SalesChartComponent, TopProductsComponent, ...UI
+    AttentionPanelComponent, SalesChartComponent, TopProductsComponent, QuotesPanelComponent, ...UI
   ],
   template: `
     <div class="hero">
@@ -85,6 +87,16 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                     <app-top-products [items]="items" />
                   } @else {
                     <p class="pf-hint" role="status">{{ topProducts().status === 'error' ? 'Top products could not be loaded.' : 'Loading top products.' }}</p>
+                  }
+                </section>
+              }
+              @case ('quotes') {
+                <section class="panel" [attr.aria-labelledby]="widget.id">
+                  <h2 class="panel-title" [id]="widget.id">{{ widget.title }}</h2>
+                  @if (quotesSummary().data; as summary) {
+                    <app-quotes-panel [summary]="summary" [listLink]="tenants.link('/home/quotes')" />
+                  } @else {
+                    <p class="pf-hint" role="status">{{ quotesSummary().status === 'error' ? 'Quotations could not be loaded.' : 'Loading quotations.' }}</p>
                   }
                 </section>
               }
@@ -336,6 +348,7 @@ export class TenantDashboardComponent implements OnInit {
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
   private readonly dashboardData = inject(DashboardService);
+  private readonly quotes = inject(QuotesService);
   readonly shortcuts = computed(() => availableNav(permission => this.auth.can(permission)).filter(item => item.id !== 'dashboard'));
   readonly dashboard = computed(() => resolveDashboard(permission => this.auth.can(permission)));
   readonly kpis = signal<Loadable<DashboardKpis>>(loading());
@@ -347,6 +360,7 @@ export class TenantDashboardComponent implements OnInit {
   readonly salesSummary = signal<Loadable<SalesSummary>>(loading());
   readonly salesSeries = signal<Loadable<SalesPoint[]>>(loading());
   readonly topProducts = signal<Loadable<TopProduct[]>>(loading());
+  readonly quotesSummary = signal<Loadable<QuotesSummary>>(loading());
   readonly salesRangeOptions = [7, 14, 30] as const;
   readonly salesDays = signal<number>(14);
   readonly rangeOptions = [6, 12, 24] as const;
@@ -408,6 +422,8 @@ export class TenantDashboardComponent implements OnInit {
         return this.run(this.salesSummary, () => this.dashboardData.salesSummary());
       case 'salesSeries':
         return this.run(this.salesSeries, () => this.dashboardData.salesSeries(this.salesDays()));
+      case 'quotesSummary':
+        return this.run(this.quotesSummary, () => this.quotes.summary());
       case 'topProducts':
         return this.run(this.topProducts, () => this.dashboardData.topProducts(30, 5));
     }
@@ -429,6 +445,7 @@ export class TenantDashboardComponent implements OnInit {
     const state =
       metric === 'costValue' ? this.costValue().status
       : metric === 'salesToday' || metric === 'credit' ? this.salesSummary().status
+      : metric === 'quotesPending' || metric === 'quotesApproved' ? this.quotesSummary().status
       : this.kpis().status;
     const count = (value: number | null | undefined): string => (value === null || value === undefined ? '–' : formatAmount(value));
     const base = { label: widget.title, state };
@@ -454,6 +471,17 @@ export class TenantDashboardComponent implements OnInit {
       case 'credit':
         return { ...base, value: sales ? formatMoneyCompact(sales.creditOutstanding) : '–', icon: 'credit-card', link: this.tenants.link('/home/bills'),
           tone: (sales?.creditOutstanding ?? 0) > 0 ? 'warn' : undefined, hint: 'Owed by customers on bills' };
+      case 'quotesPending': {
+        const waiting = this.quotesSummary().data;
+        return { ...base, value: waiting ? String(waiting.pendingCount) : '–', icon: 'clock', link: this.tenants.link('/home/quotes'), query: { status: 'pending' },
+          tone: (waiting?.pendingCount ?? 0) > 0 ? 'warn' : undefined,
+          hint: waiting ? `${formatMoneyCompact(waiting.pendingValue)} in quotations` : '' };
+      }
+      case 'quotesApproved': {
+        const ready = this.quotesSummary().data;
+        return { ...base, value: ready ? String(ready.approvedCount) : '–', icon: 'check-circle', link: this.tenants.link('/home/quotes'), query: { status: 'approved' },
+          hint: ready ? `${formatMoneyCompact(ready.approvedValue)} waiting to be billed` : '' };
+      }
       case 'variants':
         return { ...base, value: count(counts?.variants), icon: 'tags', link: stock, hint: 'Variants included in inventory' };
       case 'locations':

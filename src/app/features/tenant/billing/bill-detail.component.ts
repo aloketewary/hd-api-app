@@ -8,6 +8,7 @@ import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { BillDetail, BillsService, PaymentMode, billErrorMessage } from './bills.service';
 import { formatMoney, formatQty, formatStamp } from './money';
+import { printSheet } from './print-sheet';
 
 const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', upi: 'UPI', bank: 'Bank transfer' };
 
@@ -75,19 +76,9 @@ export class BillDetailComponent implements OnInit {
     }
   }
 
-  /** Prints the bill sheet only. The page size is set for the chosen paper, and cleaned up afterwards. */
+  /** Prints the bill sheet only, on A4 or as an 80 mm receipt. */
   print(kind: 'a4' | 'receipt'): void {
-    const style = document.createElement('style');
-    style.textContent = kind === 'receipt' ? '@page { size: 80mm auto; margin: 3mm; }' : '@page { size: A4; margin: 12mm; }';
-    document.head.appendChild(style);
-    document.body.classList.add('print-bill', `print-${kind}`);
-    const done = () => {
-      document.body.classList.remove('print-bill', `print-${kind}`);
-      style.remove();
-      window.removeEventListener('afterprint', done);
-    };
-    window.addEventListener('afterprint', done);
-    window.print();
+    printSheet(kind);
   }
 
   openVoid(): void {

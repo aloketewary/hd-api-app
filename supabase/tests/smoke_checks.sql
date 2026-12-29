@@ -16,7 +16,7 @@ declare
 begin
   -- Tables, with row level security on.
   foreach v_name in array array['parties', 'bills', 'bill_items', 'bill_payments', 'invoice_series', 'stock_levels',
-                                'stock_movements', 'locations', 'product_variants', 'roles'] loop
+                                'stock_movements', 'locations', 'product_variants', 'roles', 'quotes', 'quote_items'] loop
     if to_regclass('public.' || v_name) is null then
       v_problems := v_problems || ('table ' || v_name || ' is missing');
     elsif not (select c.relrowsecurity from pg_class as c where c.oid = to_regclass('public.' || v_name)) then
@@ -28,7 +28,8 @@ begin
     'save_party', 'list_parties', 'create_bill', 'void_bill', 'list_bills', 'get_bill', 'list_my_locations',
     'search_sellable_items', 'set_role_max_discount', 'dashboard_kpis', 'stock_cost_value', 'stock_movement_series',
     'recent_stock_activity', 'sales_summary', 'sales_series', 'top_products', 'current_tenant_timezone',
-    'get_billing_settings', 'save_billing_settings', 'set_variant_tax_rate'] loop
+    'get_billing_settings', 'save_billing_settings', 'set_variant_tax_rate', 'create_quote', 'approve_quote', 'reject_quote',
+    'cancel_quote', 'bill_from_quote', 'list_quotes', 'get_quote', 'quotes_summary', 'quote_shown_status', 'person_name'] loop
     if not exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
                     where n.nspname = 'public' and p.proname = v_name) then
       v_problems := v_problems || ('function ' || v_name || ' is missing');
@@ -40,10 +41,14 @@ begin
       v_problems := v_problems || ('function ' || v_name || ' cannot be run by signed-in users');
     end if;
   end loop;
-  if exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
-              where n.nspname = 'public' and p.proname = 'take_bill_number' and has_function_privilege('authenticated', p.oid, 'execute')) then
-    v_problems := array_append(v_problems, 'take_bill_number can be run by signed-in users (it must stay internal)');
-  end if;
+  foreach v_name in array array['take_document_number', '_make_bill'] loop
+    if not exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = v_name) then
+      v_problems := array_append(v_problems, 'function ' || v_name || ' is missing');
+    elsif exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
+                   where n.nspname = 'public' and p.proname = v_name and has_function_privilege('authenticated', p.oid, 'execute')) then
+      v_problems := array_append(v_problems, v_name || ' can be run by signed-in users (it must stay internal)');
+    end if;
+  end loop;
   if not exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
                   where n.nspname = 'public' and p.proname = 'list_variants' and pg_get_function_result(p.oid) like '%tax_rate_pct%') then
     v_problems := array_append(v_problems, 'list_variants does not return tax_rate_pct');
@@ -51,7 +56,7 @@ begin
   -- Columns.
   for v_name, v_code in
     select * from (values ('tenants', 'gstin'), ('tenants', 'fy_start_month'), ('tenants', 'timezone'),
-      ('product_variants', 'tax_rate_pct'), ('roles', 'max_discount_pct'), ('stock_movements', 'bill_id'),
+      ('product_variants', 'tax_rate_pct'), ('roles', 'max_discount_pct'), ('stock_movements', 'bill_id'), ('bills', 'quote_id'),
       ('bill_items', 'unit_cost')) as x (t, c)
   loop
     if not exists (select 1 from information_schema.columns as c where c.table_schema = 'public' and c.table_name = v_name and c.column_name = v_code) then
@@ -93,7 +98,7 @@ begin
   if has_column_privilege('authenticated', 'public.product_variants', 'buy_price', 'select') then
     v_problems := array_append(v_problems, 'signed-in users can read product_variants.buy_price');
   end if;
-  foreach v_name in array array['bills', 'bill_items', 'bill_payments', 'invoice_series'] loop
+  foreach v_name in array array['bills', 'bill_items', 'bill_payments', 'invoice_series', 'quotes', 'quote_items'] loop
     if has_table_privilege('authenticated', 'public.' || v_name, 'insert') or has_table_privilege('authenticated', 'public.' || v_name, 'update')
        or has_table_privilege('authenticated', 'public.' || v_name, 'delete') then
       v_problems := v_problems || ('signed-in users can write ' || v_name || ' directly');

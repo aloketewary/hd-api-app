@@ -126,10 +126,10 @@ begin
   v_id := public.save_party(null, 'Counter customer', null, null, null, null, null, null, true, false, false);
   select count(*) into v_n from public.list_parties();
   if v_n <> 3 then raise exception 'FAIL P4.1: billing sees % parties', v_n; end if;
-  -- Auditor holds neither parties.manage nor bills.create.
+  -- Auditor holds bills.view, so it can read the contacts that appear on bills, but it cannot change them (P4.3 to P4.5).
   perform pg_temp.act_as('9a470000-0000-4000-8000-00000000a003');
   select count(*) into v_n from public.list_parties('', 'all', true);
-  if v_n <> 0 then raise exception 'FAIL P4.2: auditor reads % parties', v_n; end if;
+  if v_n <> 4 then raise exception 'FAIL P4.2: auditor reads % parties, expected 4', v_n; end if;
   begin perform public.save_party(null, 'Sneaky', null, null, null, null, null, null, true, false, false);
     raise exception 'FAIL P4.3: auditor saved a party';
   exception when raise_exception then if sqlerrm <> 'You are not allowed to change contacts.' then raise; end if; end;

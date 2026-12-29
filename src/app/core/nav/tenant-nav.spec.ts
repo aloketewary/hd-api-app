@@ -28,9 +28,13 @@ describe('tenant navigation', () => {
     expect(groups.map(group => group.label)).toEqual([null, 'Inventory', 'Sales']);
   });
   it('shows the counter and bills to the people who make or read bills', () => {
-    expect(ids(visibleNav(holding('bills.create')))).toEqual(['dashboard', 'new-bill', 'bills']);
+    expect(ids(visibleNav(holding('bills.create')))).toEqual(['dashboard', 'new-bill', 'bills', 'quotes']);
     expect(ids(visibleNav(holding('bills.view')))).toEqual(['dashboard', 'bills']);
     expect(ids(visibleNav(holding('bills.void')))).toEqual(['dashboard', 'bills']);
+  });
+  it('shows quotations to the people who make, approve or bill them', () => {
+    expect(ids(visibleNav(holding('quotes.create')))).toEqual(['dashboard', 'new-quote', 'quotes']);
+    expect(ids(visibleNav(holding('quotes.approve')))).toEqual(['dashboard', 'quotes']);
   });
   it('groups items under headings and leaves empty groups out', () => {
     const groups = groupNav(visibleNav(holding('stock.view')));

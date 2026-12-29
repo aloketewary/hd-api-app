@@ -1,0 +1,194 @@
+<div class="bd">
+  <a class="bd-back bd-noprint" [routerLink]="tenants.link('/home/quotes')">All quotations</a>
+  @if (loading) {
+    <p class="bd-hint" role="status">Loading the quotation.</p>
+  } @else if (loadError) {
+    <div class="bd-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  } @else if (notFound || !quote) {
+    <div class="bd-empty">
+      <p class="bd-empty-title">This quotation was not found</p>
+      <p class="bd-hint">It may belong to another location, or you may not be allowed to see it.</p>
+    </div>
+  } @else {
+    @if (actionError && !closing && !billOpen) {
+      <div class="bd-banner" role="alert">{{ actionError }}</div>
+    }
+    <div class="bd-actions bd-noprint">
+      @if (canApprove) {
+        <p-button type="button" label="Approve" [disabled]="working" (onClick)="approve()" />
+        <p-button type="button" label="Reject" severity="secondary" [disabled]="working" (onClick)="openClosing('reject')" />
+      }
+      @if (canBill) {
+        <p-button type="button" label="Make a bill" [disabled]="working" (onClick)="openBill()" />
+      }
+      <p-button type="button" label="Print" severity="secondary" (onClick)="print()" />
+      @if (canCancel) {
+        <p-button type="button" label="Cancel quotation" severity="danger" [outlined]="true" [disabled]="working" (onClick)="openClosing('cancel')" />
+      }
+    </div>
+    <div class="bd-info bd-noprint" role="status">
+      <strong>{{ label[quote.status] }}.</strong>{{ ' ' }}
+      @switch (quote.status) {
+        @case ('pending') {
+          <span>An approver needs to approve it before it can be billed. Valid until {{ quote.validUntil }}.</span>
+        }
+        @case ('approved') {
+          <span>{{ quote.approvedBy ? quote.approvedBy + ' approved it. ' : '' }}It can be billed until {{ quote.validUntil }}, at the prices below.</span>
+        }
+        @case ('billed') {
+          <span>
+            It was turned into a bill
+            @if (quote.bill; as bill) {
+              : <a [routerLink]="tenants.link('/home/bills/' + bill.id)">{{ bill.number }}</a>.
+            }
+          </span>
+        }
+        @case ('expired') {
+          <span>It was valid until {{ quote.validUntil }}. Make a new quotation if the customer still wants these items.</span>
+        }
+        @default {
+          <span>{{ quote.closingReason }}{{ quote.closedBy ? ' (' + quote.closedBy + ')' : '' }}</span>
+        }
+      }
+    </div>
+    <article class="bill-sheet" aria-label="Quotation">
+      <header class="bs-head">
+        <div>
+          <p class="bs-label">Quotation</p>
+          <h1 class="bs-number">{{ quote.number }}</h1>
+          <p class="bs-line">{{ stamp(quote.createdAt) }}{{ quote.createdBy ? ' · ' + quote.createdBy : '' }}</p>
+          <p class="bs-line">Valid until {{ quote.validUntil }}</p>
+          <p class="bs-line">{{ place() }}</p>
+        </div>
+        @if (quote.party) {
+          <div class="bs-party">
+            <p class="bs-label">Prepared for</p>
+            <p class="bs-strong">{{ quote.party.name }}</p>
+            @if (quote.party.phone) {
+              <p class="bs-line">{{ quote.party.phone }}</p>
+            }
+            @if (partyAddress()) {
+              <p class="bs-line">{{ partyAddress() }}</p>
+            }
+            @if (quote.party.gstin) {
+              <p class="bs-line">GSTIN {{ quote.party.gstin }}</p>
+            }
+          </div>
+        }
+      </header>
+      <table class="bs-items">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col" class="bs-num">Qty</th>
+            <th scope="col" class="bs-num">Price</th>
+            <th scope="col" class="bs-num">Discount</th>
+            <th scope="col" class="bs-num">Tax</th>
+            <th scope="col" class="bs-num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of quote.items; track item.lineNo) {
+            <tr>
+              <td>{{ item.productName }}{{ item.variantName ? ' ' + item.variantName : '' }}</td>
+              <td class="bs-num">{{ qty(item.quantity) }} {{ item.unitSymbol }}</td>
+              <td class="bs-num">{{ money(item.unitPrice) }}</td>
+              <td class="bs-num">{{ item.lineDiscount > 0 ? money(item.lineDiscount) : '-' }}</td>
+              <td class="bs-num">{{ item.lineTax > 0 ? money(item.lineTax) + ' (' + item.taxRatePct + '%)' : '-' }}</td>
+              <td class="bs-num">{{ money(item.lineTotal) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <dl class="bs-totals">
+        <div><dt>Items</dt><dd>{{ money(quote.subtotal) }}</dd></div>
+        @if (quote.discountTotal > 0) {
+          <div><dt>Discount</dt><dd>-{{ money(quote.discountTotal) }}</dd></div>
+        }
+        @if (quote.taxTotal > 0) {
+          <div><dt>Tax</dt><dd>{{ money(quote.taxTotal) }}</dd></div>
+        }
+        <div class="bs-grand"><dt>Total</dt><dd>{{ money(quote.grandTotal) }}</dd></div>
+      </dl>
+      @if (quote.note) {
+        <p class="bs-line">{{ quote.note }}</p>
+      }
+      <p class="bs-thanks">Prices are fixed until {{ quote.validUntil }}.</p>
+    </article>
+  }
+</div>
+<p-dialog [header]="closing === 'reject' ? 'Reject this quotation' : 'Cancel this quotation'" [modal]="true" [draggable]="false"
+  [visible]="closing !== null" (visibleChange)="$event ? null : closing = null" [style]="{ width: '26rem', maxWidth: '95vw' }"
+  [closable]="!working" [closeOnEscape]="!working">
+  @if (actionError) {
+    <div class="bd-banner" role="alert">{{ actionError }}</div>
+  }
+  <p>{{ closing === 'reject' ? 'The person who made it will see the reason.' : 'It can no longer be approved or billed.' }}</p>
+  <div class="bd-field">
+    <label for="qdReason">Reason</label>
+    <input pInputText id="qdReason" [(ngModel)]="closingReason" maxlength="300" autocomplete="off" (keydown.enter)="confirmClosing()" />
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="closing = null" />
+    <p-button type="button" [label]="working ? 'Saving...' : (closing === 'reject' ? 'Reject' : 'Cancel quotation')" severity="danger" [disabled]="working" (onClick)="confirmClosing()" />
+  </ng-template>
+</p-dialog>
+<p-dialog header="Make a bill" [modal]="true" [draggable]="false" [(visible)]="billOpen" [style]="{ width: '30rem', maxWidth: '95vw' }"
+  [closable]="!working" [closeOnEscape]="!working">
+  @if (quote) {
+    @if (billError) {
+      <div class="bd-banner" role="alert">{{ billError }}</div>
+    }
+    <p>
+      The bill keeps the quoted prices. Total <strong>{{ money(quote.grandTotal) }}</strong>. Stock is taken now.
+      Whatever is not paid goes on credit against {{ quote.party?.name }}.
+    </p>
+    <div class="bd-paylist">
+      @for (payment of payments; track payment; let i = $index) {
+        <div class="bd-pay">
+          <div class="bd-field">
+            <label [for]="'qdMode' + i">Method</label>
+            <select [id]="'qdMode' + i" class="bd-select" [(ngModel)]="payment.mode">
+              @for (mode of modes; track mode.value) {
+                <option [value]="mode.value">{{ mode.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="bd-field">
+            <label [for]="'qdAmount' + i">Amount</label>
+            <input pInputText [id]="'qdAmount' + i" type="number" inputmode="decimal" min="0" step="any"
+              [value]="payment.amount ?? ''" (input)="setPaymentAmount(payment, $any($event.target).value)" />
+          </div>
+          @if (payment.mode !== 'cash') {
+            <div class="bd-field bd-wide">
+              <label [for]="'qdRef' + i">Reference (optional)</label>
+              <input pInputText [id]="'qdRef' + i" [(ngModel)]="payment.reference" maxlength="60" autocomplete="off" />
+            </div>
+          }
+          <button type="button" class="bd-remove" [attr.aria-label]="'Remove payment ' + (i + 1)" (click)="removePayment(payment)">
+            <svg pIcon="trash" aria-hidden="true"></svg>
+          </button>
+        </div>
+      }
+    </div>
+    <div class="bd-actions">
+      <p-button type="button" label="Pay the rest in cash" severity="secondary" [disabled]="due <= 0" (onClick)="payRest()" />
+      <p-button type="button" label="Add a payment" severity="secondary" (onClick)="addPayment()" />
+    </div>
+    <p class="bd-hint">Paid {{ money(paid) }}. Left on credit {{ money(due < 0 ? 0 : due) }}.</p>
+    @if (billProblems.length > 0) {
+      <ul class="bd-problems" role="alert">
+        @for (problem of billProblems; track problem) {
+          <li>{{ problem }}</li>
+        }
+      </ul>
+    }
+  }
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="billOpen = false" />
+    <p-button type="button" [label]="working ? 'Saving...' : 'Save bill'" [disabled]="working || billProblems.length > 0" (onClick)="confirmBill()" />
+  </ng-template>
+</p-dialog>
