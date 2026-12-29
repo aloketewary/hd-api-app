@@ -1,0 +1,74 @@
+import { MAX_IMPORT_ROWS, parseImportSheet, TEMPLATE_EXAMPLES, TEMPLATE_HEADERS } from './product-import';
+
+describe('parseImportSheet', () => {
+  const header = ['Product', 'Local name', 'Code', 'Variant', 'Unit', 'Stock', 'Buy price', 'Wholesale price', 'Selling price', 'On sale', 'Sale price'];
+
+  it('reads the downloadable template without problems', () => {
+    const result = parseImportSheet([TEMPLATE_HEADERS, ...TEMPLATE_EXAMPLES]);
+    expect(result.problems).toEqual([]);
+    expect(result.rows.length).toBe(2);
+    expect(result.rows[1]).toEqual({
+      row: 3, product: 'Hex bolt', localName: '', code: 'HB-8-60', variant: 'M8 x 60 mm', unit: 'pc', stock: 80,
+      buyPrice: 3, wholesalePrice: 3.5, sellingPrice: 5, onSale: true, salePrice: 4.5
+    });
+  });
+
+  it('matches column titles ignoring case, spaces and punctuation, in any order', () => {
+    const result = parseImportSheet([
+      ['unit', 'SELLING_PRICE', 'product name', 'Qty'],
+      ['kg', '12.5', 'Cement', '40']
+    ]);
+    expect(result.problems).toEqual([]);
+    expect(result.rows[0]).toEqual(jasmine.objectContaining({ product: 'Cement', unit: 'kg', sellingPrice: 12.5, stock: 40, code: '', onSale: false }));
+  });
+
+  it('accepts numbers typed with thousands separators and treats blank numbers as zero', () => {
+    const result = parseImportSheet([header, ['Pipe', '', '', '', 'm', '1,200', '', '', '85.50', '', '']]);
+    expect(result.problems).toEqual([]);
+    expect(result.rows[0].stock).toBe(1200);
+    expect(result.rows[0].buyPrice).toBe(0);
+    expect(result.rows[0].sellingPrice).toBe(85.5);
+  });
+
+  it('needs a Product and a Unit column', () => {
+    const result = parseImportSheet([['Name'], ['x']]);
+    expect(result.rows).toEqual([]);
+    expect(result.problems).toEqual(['The first row needs a "Unit" column.']);
+    expect(parseImportSheet([['Stock'], [1]]).problems.length).toBe(2);
+  });
+
+  it('skips blank rows and numbers rows as the sheet does', () => {
+    const result = parseImportSheet([header, ['', '', '', '', '', '', '', '', '', '', ''], ['Nail', '', '', '', 'kg', 1, 1, 1, 1, '', '']]);
+    expect(result.rows.map(row => row.row)).toEqual([3]);
+  });
+
+  it('reports every problem with its row, and returns no rows when there is one', () => {
+    const result = parseImportSheet([
+      header,
+      ['', '', '', '', 'pc', 'many', '', '', '', '', ''],
+      ['Nail', '', '', '', '', -1, '', '', '', 'yes', 0]
+    ]);
+    expect(result.rows).toEqual([]);
+    expect(result.problems).toEqual([
+      'Row 2: the product name is empty.',
+      'Row 2: "Stock" must be a number.',
+      'Row 3: the unit is empty.',
+      'Row 3: "Stock" cannot be negative.',
+      'Row 3: a row on sale needs a "Sale price" above zero.'
+    ]);
+  });
+
+  it('stops listing problems after ten', () => {
+    const many = Array.from({ length: 15 }, () => ['', '', '', '', 'pc', '', '', '', '', '', '']);
+    const result = parseImportSheet([header, ...many]);
+    expect(result.problems.length).toBe(11);
+    expect(result.problems[10]).toBe('More problems were found. Fix these first.');
+  });
+
+  it('refuses an empty file, a header-only file, and too many rows', () => {
+    expect(parseImportSheet([]).problems).toEqual(['The file is empty.']);
+    expect(parseImportSheet([header]).problems).toEqual(['The file has no rows below the header.']);
+    const big = Array.from({ length: MAX_IMPORT_ROWS + 1 }, (_, i) => [`P${i}`, '', '', '', 'pc', 1, 1, 1, 1, '', '']);
+    expect(parseImportSheet([header, ...big]).problems[0]).toContain('Import at most 2000 rows');
+  });
+});

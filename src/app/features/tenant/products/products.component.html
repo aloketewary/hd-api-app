@@ -1,0 +1,220 @@
+<app-platform-page-header eyebrow="Catalog" heading="Products" intro="Items, variants, prices and Excel import.">
+  @if (canManage) {
+    <p-button type="button" label="Import from Excel" severity="secondary" [outlined]="true" (onClick)="importOpen = true" />
+    <p-button type="button" label="Add product" (onClick)="openNew()" />
+  }
+</app-platform-page-header>
+<section class="pf-section" aria-label="Products">
+  <div class="pf-toolbar">
+    <input pInputText class="pf-search" type="search" placeholder="Search name, variant or code"
+      aria-label="Search products" [value]="search" (input)="onSearch($any($event.target).value)" />
+    @if (!loading) { <span class="pf-count">{{ total }} {{ total === 1 ? 'variant' : 'variants' }}</span> }
+  </div>
+  @if (loadError) {
+    <div class="pf-banner" role="alert">{{ loadError }}</div>
+  }
+  @if (loading && rows.length === 0) {
+    <p class="pf-hint is-tight" role="status">Loading products.</p>
+  } @else if (rows.length === 0 && !loadError) {
+    <p class="pf-hint is-tight">{{ search ? 'Nothing matches that search.' : 'No products yet.' }}</p>
+  } @else if (rows.length > 0) {
+    <div class="products-scroll">
+      <p-table [value]="rows" dataKey="id" styleClass="products-table">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Product</th>
+            <th>Variant</th>
+            <th>Code</th>
+            <th class="num products-num">Stock</th>
+            <th class="num products-num">Buy</th>
+            <th class="num products-num">Wholesale</th>
+            <th class="num products-num">Selling</th>
+            <th class="num products-num">Sale</th>
+            <th>Status</th>
+            @if (canManage) { <th><span class="pf-visually-hidden">Actions</span></th> }
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr [class.is-inactive]="!row.isActive">
+            <td>
+              <div class="pf-ident-name">{{ row.productName }}</div>
+              @if (row.localName) { <div class="pf-ident-sub">{{ row.localName }}</div> }
+            </td>
+            <td>{{ row.variantName }}</td>
+            <td><span class="pf-ident-sub">{{ row.code }}</span></td>
+            <td class="num products-num">{{ row.stock | number: '1.0-3' }} {{ row.unitSymbol }}</td>
+            <td class="num products-num">{{ row.buyPrice | number: '1.2-2' }}</td>
+            <td class="num products-num">{{ row.wholesalePrice | number: '1.2-2' }}</td>
+            <td class="num products-num">{{ row.sellingPrice | number: '1.2-2' }}</td>
+            <td class="num products-num">{{ row.onSale ? (row.salePrice | number: '1.2-2') : '' }}</td>
+            <td><span class="pf-chip" [class.is-good]="row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span></td>
+            @if (canManage) {
+              <td class="products-row-actions">
+                <p-button type="button" severity="secondary" [outlined]="true" label="Edit" [attr.aria-label]="'Edit ' + row.productName + ' ' + row.variantName"
+                  (onClick)="edit(row)" />
+                <p-button type="button" severity="secondary" [outlined]="true" [label]="row.isActive ? 'Deactivate' : 'Activate'"
+                  [attr.aria-label]="(row.isActive ? 'Deactivate ' : 'Activate ') + row.productName + ' ' + row.variantName"
+                  [disabled]="changing.has(row.id)" (onClick)="toggleActive(row)" />
+                <p-button type="button" severity="secondary" [outlined]="true" label="Delete"
+                  [attr.aria-label]="'Delete ' + row.productName + ' ' + row.variantName"
+                  [disabled]="changing.has(row.id)" (onClick)="remove(row)" />
+              </td>
+            }
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div class="products-pager">
+      <span class="pf-hint is-tight pager-info" role="status">Showing {{ from }} to {{ to }} of {{ total }}</span>
+      <p-button type="button" label="Previous" severity="secondary" [outlined]="true" [disabled]="loading || offset === 0" (onClick)="page(-1)" />
+      <p-button type="button" label="Next" severity="secondary" [outlined]="true" [disabled]="loading || to >= total" (onClick)="page(1)" />
+    </div>
+  }
+</section>
+@if (canManage) {
+  <p-dialog [header]="editing ? 'Edit ' + editing.productName : 'Add a product'" [modal]="true" [draggable]="false"
+    [(visible)]="dialogOpen" [style]="{ width: '36rem', maxWidth: '95vw' }" [closable]="!saving" [closeOnEscape]="!saving"
+    (onHide)="startNew()">
+    <p class="pf-hint is-tight products-dialog-hint">
+      A product can have several variants, such as sizes. Use the same product name to add another variant to it.
+    </p>
+    @if (saveError) {
+      <div class="pf-banner" role="alert">{{ saveError }}</div>
+    }
+      <form class="pf-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="pf-field">
+          <label for="pName">Product name</label>
+          <input pInputText id="pName" formControlName="productName" autocomplete="off" required
+            [attr.aria-invalid]="fieldError('productName') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('productName') ? 'pName-error' : null" />
+          @if (fieldError('productName'); as error) {
+            <small id="pName-error" class="pf-error">{{ error }}</small>
+          }
+        </div>
+
+        <div class="pf-field">
+          <label for="pLocal">Name in your language (optional)</label>
+          <input pInputText id="pLocal" formControlName="localName" autocomplete="off"
+            [attr.aria-invalid]="fieldError('localName') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('localName') ? 'pLocal-error' : null" />
+          @if (fieldError('localName'); as error) {
+            <small id="pLocal-error" class="pf-error">{{ error }}</small>
+          }
+        </div>
+
+        <div class="products-pair">
+          <div class="pf-field">
+            <label for="pVariant">Variant (optional)</label>
+            <input pInputText id="pVariant" formControlName="variantName" autocomplete="off" placeholder="M8 x 40 mm" />
+          </div>
+          <div class="pf-field">
+            <label for="pCode">Code (optional)</label>
+            <input pInputText id="pCode" formControlName="code" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="products-pair">
+          <div class="pf-field">
+            <label for="pUnit">Unit</label>
+            <p-select inputId="pUnit" formControlName="unitId" [options]="units" optionLabel="name" optionValue="id"
+              appendTo="body" styleClass="products-select" />
+            @if (fieldError('unitId'); as error) {
+              <small class="pf-error">{{ error }}</small>
+            }
+          </div>
+          <div class="pf-field">
+            <label for="pStock">{{ editing ? 'Stock (all locations)' : 'Opening stock' }}</label>
+            <input pInputText id="pStock" type="number" min="0" step="any" inputmode="decimal" formControlName="stock"
+              [attr.aria-invalid]="fieldError('stock') ? 'true' : null"
+              [attr.aria-describedby]="'pStock-hint'" />
+            <small id="pStock-hint" class="pf-hint is-tight">{{ editing ? 'Count or move stock on the Stock page.' : 'Goes to your first active store or warehouse.' }}</small>
+            @if (fieldError('stock'); as error) {
+              <small class="pf-error">{{ error }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="products-pair">
+          <div class="pf-field">
+            <label for="pBuy">Buy price</label>
+            <input pInputText id="pBuy" type="number" min="0" step="0.01" inputmode="decimal" formControlName="buyPrice"
+              [attr.aria-invalid]="fieldError('buyPrice') ? 'true' : null" />
+            @if (fieldError('buyPrice'); as error) {
+              <small class="pf-error">{{ error }}</small>
+            }
+          </div>
+          <div class="pf-field">
+            <label for="pWholesale">Wholesale price</label>
+            <input pInputText id="pWholesale" type="number" min="0" step="0.01" inputmode="decimal" formControlName="wholesalePrice"
+              [attr.aria-invalid]="fieldError('wholesalePrice') ? 'true' : null" />
+            @if (fieldError('wholesalePrice'); as error) {
+              <small class="pf-error">{{ error }}</small>
+            }
+          </div>
+        </div>
+
+        <div class="products-pair">
+          <div class="pf-field">
+            <label for="pSelling">Selling price</label>
+            <input pInputText id="pSelling" type="number" min="0" step="0.01" inputmode="decimal" formControlName="sellingPrice"
+              [attr.aria-invalid]="fieldError('sellingPrice') ? 'true' : null" />
+            @if (fieldError('sellingPrice'); as error) {
+              <small class="pf-error">{{ error }}</small>
+            }
+          </div>
+          <div class="pf-field">
+            <label for="pSale">Sale price</label>
+            <input pInputText id="pSale" type="number" min="0" step="0.01" inputmode="decimal" formControlName="salePrice"
+              [attr.aria-invalid]="fieldError('salePrice') ? 'true' : null" />
+            @if (fieldError('salePrice'); as error) {
+              <small class="pf-error">{{ error }}</small>
+            }
+          </div>
+        </div>
+
+        <label class="products-check">
+          <input type="checkbox" formControlName="onSale" />
+          <span>On sale at the sale price</span>
+        </label>
+        <label class="products-check">
+          <input type="checkbox" formControlName="isActive" />
+          <span>Active (shown to staff)</span>
+        </label>
+
+        <div class="products-actions">
+          <p-button type="submit" [label]="saving ? 'Saving...' : (editing ? 'Save changes' : 'Add')" [disabled]="saving" />
+          <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" [disabled]="saving" (onClick)="closeDialog()" />
+        </div>
+      </form>
+  </p-dialog>
+  <p-dialog header="Import from Excel" [modal]="true" [draggable]="false" [(visible)]="importOpen"
+    [style]="{ width: '34rem', maxWidth: '95vw' }" [closable]="!importing" [closeOnEscape]="!importing">
+    <div class="products-import">
+      <p class="pf-hint is-tight">
+        One variant per row. Use the template's columns. The unit is the symbol of a unit on the Units page.
+        A file is imported whole or not at all.
+      </p>
+      <div class="products-actions">
+        <p-button type="button" label="Download template" severity="secondary" [outlined]="true" (onClick)="downloadTemplate()" />
+        <label class="products-file">
+          <span class="products-file-button" [class.is-busy]="importing">{{ importing ? 'Importing...' : 'Choose file' }}</span>
+          <input #file class="products-file-input" type="file" accept=".xlsx,.xls,.csv" [disabled]="importing"
+            (change)="onFileChosen(file)" aria-label="Choose an Excel or CSV file to import" />
+        </label>
+      </div>
+      @if (importMessage) {
+        <p class="products-ok" role="status">{{ importMessage }}</p>
+      }
+      @if (importProblems.length > 0) {
+        <div class="pf-banner" role="alert">
+          <strong>Nothing was imported.</strong>
+          <ul>
+            @for (problem of importProblems; track $index) {
+              <li>{{ problem }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </p-dialog>
+}

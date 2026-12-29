@@ -1,0 +1,95 @@
+<app-platform-page-header eyebrow="Team" heading="People" intro="Invite your team and manage who can sign in." />
+<div class="users">
+  <section class="pf-section" aria-labelledby="add-title">
+    <h2 id="add-title" class="pf-section-title">Add a person</h2>
+    <p class="pf-hint is-tight">They get an email invitation and choose their own password.</p>
+    @if (createError) {
+      <div class="pf-banner" role="alert">{{ createError }}</div>
+    }
+    <form class="pf-form" [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <div class="pf-field">
+        <label for="userFullName">Full name</label>
+        <input pInputText id="userFullName" formControlName="fullName" autocomplete="off" required
+          [attr.aria-invalid]="fieldError('fullName') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('fullName') ? 'userFullName-error' : null" />
+        @if (fieldError('fullName'); as error) {
+          <small id="userFullName-error" class="pf-error">{{ error }}</small>
+        }
+      </div>
+      <div class="pf-field">
+        <label for="userEmail">Email</label>
+        <input pInputText id="userEmail" type="email" formControlName="email" autocomplete="off" required
+          [attr.aria-invalid]="fieldError('email') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('email') ? 'userEmail-error' : null" />
+        @if (fieldError('email'); as error) {
+          <small id="userEmail-error" class="pf-error">{{ error }}</small>
+        }
+      </div>
+      <div class="pf-field">
+        <label for="userRole">Role</label>
+        <p-select inputId="userRole" formControlName="roleId" [options]="roles" optionLabel="name" optionValue="id"
+          styleClass="users-select" appendTo="body" />
+        <small class="pf-hint is-tight">{{ roleDescription(form.value.roleId) }}</small>
+      </div>
+      <div>
+        <p-button type="submit" [label]="creating ? 'Sending...' : 'Send invitation'" [disabled]="creating" />
+      </div>
+    </form>
+  </section>
+  <section class="pf-section" aria-labelledby="people-title">
+    <div class="pf-section-head">
+      <h2 id="people-title" class="pf-section-title">Everyone <span class="pf-count">{{ rows.length }}</span></h2>
+      <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" [disabled]="loading" (onClick)="load()" />
+    </div>
+    @if (loadError) {
+      <div class="pf-banner" role="alert">{{ loadError }}</div>
+    }
+    @if (loading) {
+      <p class="pf-hint is-tight" role="status">Loading users.</p>
+    } @else if (rows.length > 0) {
+      <p-table [value]="rows" dataKey="id" styleClass="users-table">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th><span class="pf-visually-hidden">Actions</span></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-user>
+          <tr>
+            <td>
+              <div class="pf-ident">
+                <span class="pf-avatar" [style.--hue]="hue(user.email)" aria-hidden="true">{{ initials(user.fullName) }}</span>
+                <span class="pf-ident-text">
+                  <span class="pf-ident-name">{{ user.fullName }}@if (isSelf(user)) { <span class="users-you">(you)</span> }</span>
+                  <span class="pf-ident-sub">{{ user.email }}</span>
+                </span>
+              </div>
+            </td>
+            <td>
+              <p-select [options]="roles" optionLabel="name" optionValue="id" appendTo="body"
+                [ngModel]="user.roleId" (ngModelChange)="changeRole(user, $event)"
+                [disabled]="isSelf(user) || changing.has(user.id)"
+                [attr.aria-label]="'Role of ' + user.fullName" />
+            </td>
+            <td>
+              <span class="pf-chip" [class.is-good]="user.enabled" [class.is-bad]="!user.enabled">{{ user.enabled ? 'Active' : 'Disabled' }}</span>
+            </td>
+            <td class="row-actions">
+              <p-button type="button" severity="secondary" [outlined]="true"
+                [label]="user.enabled ? 'Disable' : 'Enable'"
+                [attr.aria-label]="(user.enabled ? 'Disable ' : 'Enable ') + user.fullName"
+                [attr.aria-describedby]="disableHint(user) ? 'admin-hint-' + user.id : null"
+                [disabled]="isSelf(user) || changing.has(user.id) || (user.enabled && isAdmin(user))"
+                (onClick)="toggleEnabled(user)" />
+              @if (disableHint(user); as hint) {
+                <small class="users-hint" [id]="'admin-hint-' + user.id">{{ hint }}</small>
+              }
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </section>
+</div>

@@ -1,0 +1,107 @@
+.settings {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.settings-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.settings-field {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+
+  input[pInputText] {
+    width: 100%;
+  }
+}
+
+.settings-color legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+
+.settings-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.settings-color-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  input[type='color'] {
+    width: 3rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--p-content-border-color, rgba(128, 128, 128, 0.5));
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+  }
+
+  input[type='color']:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+}
+
+.settings-logo {
+  display: flex;
+  align-items: center;
+  min-height: 4rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--p-content-border-color, rgba(128, 128, 128, 0.5));
+  border-radius: 8px;
+}
+
+.settings-logo-image {
+  max-height: 3.5rem;
+  max-width: 12rem;
+  object-fit: contain;
+}
+
+.settings-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.settings-file {
+  position: relative;
+  display: inline-flex;
+}
+
+.settings-file-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.settings-file-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--p-content-border-color, rgba(128, 128, 128, 0.5));
+  font-weight: 500;
+}
+
+.settings-file:focus-within .settings-file-button {
+  outline: 2px solid var(--p-primary-color, currentColor);
+  outline-offset: 2px;
+}
+

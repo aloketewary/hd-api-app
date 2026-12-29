@@ -1,0 +1,47 @@
+@use '../../../shared/shell/shell-frame';
+
+.logo {
+  max-block-size: 2rem;
+  max-inline-size: 8rem;
+  object-fit: contain;
+}
+
+.user {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-inline-size: 14rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border: 1px solid var(--platform-border);
+  border-radius: 999px;
+  color: inherit;
+  font-size: 0.875rem;
+  text-decoration: none;
+  &:hover,
+  &.is-active {
+    background: var(--platform-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+  .pf-avatar {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 50%;
+    font-size: 0.6875rem;
+  }
+}
+
+.user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brand-name {
+  overflow: hidden;
+  max-inline-size: 14rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

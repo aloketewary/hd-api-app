@@ -1,0 +1,85 @@
+import { Routes } from '@angular/router';
+import { authGuard, guestGuard, permissionGuard } from './core/auth/auth.guards';
+import { tenantGuard } from './core/tenant/tenant.guard';
+import { platformGuard } from './features/platform/platform.guard';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent) },
+  {
+    path: 'platform',
+    children: [
+      { path: 'login', loadComponent: () => import('./features/platform/platform-login/platform-login.component').then(m => m.PlatformLoginComponent) },
+      { path: 'forgot-password', loadComponent: () => import('./features/platform/platform-forgot-password/platform-forgot-password.component').then(m => m.PlatformForgotPasswordComponent) },
+      { path: 'set-password', loadComponent: () => import('./features/platform/platform-set-password/platform-set-password.component').then(m => m.PlatformSetPasswordComponent) },
+      {
+        path: '',
+        canActivate: [platformGuard],
+        loadComponent: () => import('./features/platform/platform-shell/platform-shell.component').then(m => m.PlatformShellComponent),
+        children: [
+          { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+          { path: 'dashboard', loadComponent: () => import('./features/platform/platform-dashboard/platform-dashboard.component').then(m => m.PlatformDashboardComponent) },
+          { path: 'subscriptions', loadComponent: () => import('./features/platform/platform-subscriptions/platform-subscriptions.component').then(m => m.PlatformSubscriptionsComponent) },
+          { path: 'admins', loadComponent: () => import('./features/platform/platform-admins/platform-admins.component').then(m => m.PlatformAdminsComponent) },
+          { path: 'workspaces', loadComponent: () => import('./features/platform/platform-workspaces/platform-workspaces.component').then(m => m.PlatformWorkspacesComponent) },
+        ]
+      },
+    ]
+  },
+  { path: 'status-error', loadComponent: () => import('./features/status-error/status-error.component').then(m => m.StatusErrorComponent) },
+  {
+    path: ':tenant',
+    canMatch: [tenantGuard],
+    children: [
+      { path: '', redirectTo: 'home', pathMatch: 'full' },
+      {
+        path: 'auth/login',
+        canActivate: [guestGuard],
+        loadComponent: () => import('./features/tenant/login/tenant-login.component').then(m => m.TenantLoginComponent)
+      },
+      {
+        path: 'auth/forgot-password',
+        canActivate: [guestGuard],
+        loadComponent: () => import('./features/tenant/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
+      },
+      { path: 'setup/set-password', loadComponent: () => import('./features/tenant/set-password/set-password.component').then(m => m.SetPasswordComponent) },
+      // Invitation emails sent before the move still point here.
+      { path: 'set-password', redirectTo: 'setup/set-password', pathMatch: 'full' },
+      {
+        path: 'home',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/tenant/shell/tenant-shell.component').then(m => m.TenantShellComponent),
+        children: [
+          { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+          { path: 'dashboard', loadComponent: () => import('./features/tenant/dashboard/tenant-dashboard.component').then(m => m.TenantDashboardComponent) },
+          { path: 'profile', loadComponent: () => import('./features/tenant/profile/profile.component').then(m => m.ProfileComponent) },
+          {
+            path: 'products',
+            canActivate: [permissionGuard('products.view')],
+            loadComponent: () => import('./features/tenant/products/products.component').then(m => m.ProductsComponent)
+          },
+          {
+            path: 'units',
+            canActivate: [permissionGuard('products.view')],
+            loadComponent: () => import('./features/tenant/units/units.component').then(m => m.UnitsComponent)
+          },
+          {
+            path: 'users',
+            canActivate: [permissionGuard('users.manage')],
+            loadComponent: () => import('./features/tenant/users/users.component').then(m => m.UsersComponent)
+          },
+          {
+            path: 'roles',
+            canActivate: [permissionGuard('roles.manage')],
+            loadComponent: () => import('./features/tenant/roles/roles.component').then(m => m.RolesComponent)
+          },
+          {
+            path: 'settings',
+            canActivate: [permissionGuard('settings.manage')],
+            loadComponent: () => import('./features/tenant/settings/settings.component').then(m => m.SettingsComponent)
+          },
+        ]
+      },
+    ]
+  },
+  { path: '**', loadComponent: () => import('./features/not-found/not-found.component').then(m => m.NotFoundComponent) }
+];

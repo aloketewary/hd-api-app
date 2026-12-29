@@ -1,0 +1,57 @@
+<div class="auth">
+  <div class="auth-column">
+    <header class="auth-top">
+      <a class="auth-brand" [routerLink]="homeLink()">
+        <span class="auth-mark" aria-hidden="true">
+          @if (logoUrl(); as logo) {
+            <img [src]="logo" alt="" />
+          } @else {
+            <svg pIcon="wrench"></svg>
+          }
+        </span>
+        <span class="auth-brand-name">{{ name() }}</span>
+      </a>
+      <button type="button" class="auth-icon-button"
+        [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
+        <svg [pIcon]="theme.dark() ? 'sun' : 'moon'" aria-hidden="true"></svg>
+      </button>
+    </header>
+    <main class="auth-main">
+      <section class="auth-card">
+        <ng-content />
+      </section>
+    </main>
+    <footer class="auth-bottom">
+      <ng-content select="[authHelp]" />
+    </footer>
+  </div>
+
+  <aside class="auth-showcase" aria-label="About this product">
+    <div class="auth-showcase-body">
+      @if (eyebrow()) {
+        <p class="auth-eyebrow">{{ eyebrow() }}</p>
+      }
+      <h2 class="auth-headline">{{ headline() }}</h2>
+      @if (intro()) {
+        <p class="auth-intro">{{ intro() }}</p>
+      }
+      @if (features().length) {
+        <ul class="auth-features">
+          @for (feature of features(); track feature.title) {
+            <li class="auth-feature">
+              <span class="auth-feature-icon" aria-hidden="true"><svg [pIcon]="feature.icon"></svg></span>
+              <span class="auth-feature-text">
+                <span class="auth-feature-title">{{ feature.title }}</span>
+                <span class="auth-feature-detail">{{ feature.text }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+    @if (footer()) {
+      <p class="auth-foot">{{ footer() }}</p>
+    }
+  </aside>
+</div>

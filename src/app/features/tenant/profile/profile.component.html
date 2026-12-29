@@ -1,0 +1,82 @@
+<app-platform-page-header eyebrow="Account" heading="Your profile" intro="How you appear to your team, and how you sign in." />
+@if (auth.profile(); as profile) {
+  <div class="profile">
+    <section class="profile-section" aria-labelledby="details-title">
+      <div class="pf-ident profile-ident">
+        <span class="pf-avatar profile-avatar" aria-hidden="true" [style.--hue]="hue(profile.fullName)">{{ initials(profile.fullName) }}</span>
+        <div class="pf-ident-text">
+          <h2 id="details-title" class="profile-title">{{ profile.fullName }}</h2>
+          <span class="pf-ident-sub">{{ profile.email }}</span>
+        </div>
+      </div>
+      <dl class="profile-facts">
+        <div><dt class="pf-label">Role</dt><dd>{{ profile.roleName }}</dd></div>
+        <div><dt class="pf-label">Workspace</dt><dd>{{ workspace() }}</dd></div>
+      </dl>
+      <p class="pf-hint">An administrator changes your role. To change your email, ask one to add you again.</p>
+      @if (nameError) {
+        <div class="pf-banner" role="alert">{{ nameError }}</div>
+      }
+      <form class="profile-form" [formGroup]="nameForm" (ngSubmit)="saveName()" novalidate>
+        <div class="profile-field">
+          <label for="profileName">Full name</label>
+          <input pInputText id="profileName" formControlName="fullName" autocomplete="name" required
+            [attr.aria-invalid]="nameFieldError() ? 'true' : null"
+            [attr.aria-describedby]="nameFieldError() ? 'profileName-error' : null" />
+          @if (nameFieldError(); as error) {
+            <small id="profileName-error" class="profile-error">{{ error }}</small>
+          }
+        </div>
+        <div>
+          <p-button type="submit" [label]="savingName ? 'Saving...' : 'Save name'" [disabled]="savingName || !nameChanged" />
+        </div>
+      </form>
+    </section>
+    <section class="profile-section" aria-labelledby="password-title">
+      <h2 id="password-title" class="profile-title">Password</h2>
+      <p class="pf-hint">Use at least 8 characters. You stay signed in on this device.</p>
+      @if (passwordError) {
+        <div class="pf-banner" role="alert">{{ passwordError }}</div>
+      }
+      <form class="profile-form" [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+        <div class="profile-field">
+          <label for="currentPassword">Current password</label>
+          <input pInputText id="currentPassword" formControlName="currentPassword"
+            [type]="showPasswords ? 'text' : 'password'" autocomplete="current-password" required
+            [attr.aria-invalid]="passwordFieldError('currentPassword') ? 'true' : null"
+            [attr.aria-describedby]="passwordFieldError('currentPassword') ? 'currentPassword-error' : null" />
+          @if (passwordFieldError('currentPassword'); as error) {
+            <small id="currentPassword-error" class="profile-error">{{ error }}</small>
+          }
+        </div>
+        <div class="profile-field">
+          <label for="newPassword">New password</label>
+          <input pInputText id="newPassword" formControlName="newPassword"
+            [type]="showPasswords ? 'text' : 'password'" autocomplete="new-password" required
+            [attr.aria-invalid]="passwordFieldError('newPassword') ? 'true' : null"
+            [attr.aria-describedby]="passwordFieldError('newPassword') ? 'newPassword-error' : null" />
+          @if (passwordFieldError('newPassword'); as error) {
+            <small id="newPassword-error" class="profile-error">{{ error }}</small>
+          }
+        </div>
+        <div class="profile-field">
+          <label for="confirmPassword">Confirm new password</label>
+          <input pInputText id="confirmPassword" formControlName="confirmPassword"
+            [type]="showPasswords ? 'text' : 'password'" autocomplete="new-password" required
+            [attr.aria-invalid]="passwordFieldError('confirmPassword') ? 'true' : null"
+            [attr.aria-describedby]="passwordFieldError('confirmPassword') ? 'confirmPassword-error' : null" />
+          @if (passwordFieldError('confirmPassword'); as error) {
+            <small id="confirmPassword-error" class="profile-error">{{ error }}</small>
+          }
+        </div>
+        <label class="profile-check">
+          <input type="checkbox" [checked]="showPasswords" (change)="showPasswords = !showPasswords" />
+          <span>Show passwords</span>
+        </label>
+        <div>
+          <p-button type="submit" [label]="savingPassword ? 'Saving...' : 'Change password'" [disabled]="savingPassword" />
+        </div>
+      </form>
+    </section>
+  </div>
+}

@@ -1,0 +1,41 @@
+import { TENANT_NAV, availableNav, groupNav, visibleNav } from './tenant-nav';
+
+describe('tenant navigation', () => {
+  const holding = (...codes: string[]) => (permission: string) => codes.includes(permission);
+  const ids = (items: { id: string }[]) => items.map(item => item.id);
+
+  it('shows every page to someone who holds every permission, as Admin does', () => {
+    const everything = new Set(TENANT_NAV.flatMap(item => item.permissions));
+    expect(ids(visibleNav(permission => everything.has(permission)))).toEqual(ids([...TENANT_NAV]));
+  });
+
+  it('always shows the dashboard, and nothing else to someone with no permissions', () => {
+    expect(ids(visibleNav(holding()))).toEqual(['dashboard']);
+  });
+
+  it('shows pages on any one of their permissions', () => {
+    expect(ids(visibleNav(holding('stock.view')))).toEqual(['dashboard', 'stock', 'locations']);
+    expect(ids(visibleNav(holding('products.manage')))).toEqual(['dashboard', 'products', 'units']);
+  });
+
+  it('keeps people and workspace pages behind their own permission', () => {
+    expect(ids(visibleNav(holding('users.manage', 'settings.manage')))).toEqual(['dashboard', 'users', 'settings']);
+  });
+
+  it('groups items under headings and leaves empty groups out', () => {
+    const groups = groupNav(visibleNav(holding('stock.view')));
+    expect(groups.map(group => group.label)).toEqual([null, 'Inventory']);
+    expect(ids(groups[1].items)).toEqual(['stock', 'locations']);
+  });
+
+  it('has unique ids and paths', () => {
+    expect(new Set(TENANT_NAV.map(item => item.id)).size).toBe(TENANT_NAV.length);
+    expect(new Set(TENANT_NAV.map(item => item.path)).size).toBe(TENANT_NAV.length);
+  });
+
+  it('offers every page that has a route to a holder of its permissions', () => {
+    const everything = new Set(TENANT_NAV.flatMap(item => item.permissions));
+    expect(ids(availableNav(permission => everything.has(permission)))).toEqual(ids([...TENANT_NAV]));
+    expect(ids(availableNav(holding('stock.view', 'locations.manage')))).toEqual(['dashboard', 'stock', 'locations']);
+  });
+});

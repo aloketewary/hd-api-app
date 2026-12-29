@@ -1,0 +1,70 @@
+.profile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 26rem));
+  gap: 2.5rem;
+  align-items: start;
+}
+.profile-section {
+  display: grid;
+  gap: 0.75rem;
+}
+.profile-ident {
+  gap: 1rem;
+}
+.profile-avatar {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: 16px;
+  font-size: 1.125rem;
+}
+.profile-title {
+  margin: 0;
+  font-family: Raleway, Roboto, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  div {
+    display: grid;
+    gap: 0.125rem;
+  }
+  dt {
+    margin: 0;
+  }
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+}
+.profile-form {
+  display: grid;
+  gap: 1rem;
+}
+.profile-field {
+  display: grid;
+  gap: 0.375rem;
+  input {
+    inline-size: 100%;
+  }
+}
+.profile-error {
+  color: var(--platform-tone-bad);
+}
+.profile-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pf-hint {
+  margin: 0;
+}
+@media (max-width: 959.98px) {
+  .profile {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}

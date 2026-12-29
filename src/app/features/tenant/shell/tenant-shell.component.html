@@ -1,0 +1,87 @@
+<div class="shell" [class.is-compact]="compact()">
+  <a class="skip-link" href="#tenant-main" (click)="focusMain($event)">Skip to content</a>
+  <header class="bar" role="banner">
+    @if (compact()) {
+      <button type="button" class="icon-button" aria-label="Open navigation" (click)="drawerOpen = true">
+        <svg pIcon="bars" aria-hidden="true"></svg>
+      </button>
+    }
+    <a class="brand" [routerLink]="tenants.link('/home/dashboard')">
+      @if (tenants.current()?.theme.logoUrl; as logo) {
+        <img class="logo" [src]="logo" alt="" />
+      } @else {
+        <span class="mark" aria-hidden="true"><svg pIcon="wrench"></svg></span>
+      }
+      <span class="brand-name">{{ name }}</span>
+    </a>
+    <span class="spacer"></span>
+    @if (profileName(); as person) {
+      <a class="user" [routerLink]="tenants.link('/home/profile')" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+        title="Your profile" [attr.aria-label]="'Your profile, ' + person">
+        <span class="pf-avatar" aria-hidden="true" [style.--hue]="hue(person)">{{ initials(person) }}</span>
+        @if (!compact()) {
+          <span class="user-name">{{ person }}</span>
+        }
+      </a>
+    }
+    <button type="button" class="icon-button"
+      [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+      [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
+      <svg [pIcon]="theme.dark() ? 'sun' : 'moon'" aria-hidden="true"></svg>
+    </button>
+    <button type="button" class="icon-button" aria-label="Sign out" title="Sign out" (click)="signOut()">
+      <svg pIcon="sign-out" aria-hidden="true"></svg>
+    </button>
+  </header>
+  @if (!compact()) {
+    <aside class="side" [class.is-collapsed]="!expanded()" aria-label="Workspace sections">
+      <nav class="side-nav">
+        @for (group of groups(); track group.id) {
+          @if (group.label) {
+            @if (expanded()) {
+              <p class="group-label">{{ group.label }}</p>
+            } @else {
+              <hr class="group-rule" aria-hidden="true" />
+            }
+          }
+          @for (item of group.items; track item.id) {
+            <a class="side-link" [routerLink]="tenants.link(item.path)" routerLinkActive="is-active"
+              ariaCurrentWhenActive="page" [attr.title]="expanded() ? null : item.label">
+              <svg [pIcon]="item.icon" aria-hidden="true"></svg>
+              <span class="side-label">{{ item.label }}</span>
+            </a>
+          }
+        }
+      </nav>
+      <button type="button" class="side-link side-toggle" (click)="toggleSidebar()"
+        [attr.aria-label]="expanded() ? 'Collapse sidebar' : 'Expand sidebar'"
+        [attr.aria-expanded]="expanded()">
+        <svg [pIcon]="expanded() ? 'chevron-left' : 'chevron-right'" aria-hidden="true"></svg>
+        <span class="side-label">Collapse</span>
+      </button>
+    </aside>
+  }
+  <main id="tenant-main" class="content" tabindex="-1">
+    <div class="pf-page">
+      <div class="pf-card">
+        <router-outlet />
+      </div>
+    </div>
+  </main>
+</div>
+<p-drawer [(visible)]="drawerOpen" position="left" [header]="name">
+  <nav class="drawer-nav" aria-label="Workspace sections">
+    @for (group of groups(); track group.id) {
+      @if (group.label) {
+        <p class="group-label">{{ group.label }}</p>
+      }
+      @for (item of group.items; track item.id) {
+        <a class="side-link" [routerLink]="tenants.link(item.path)" routerLinkActive="is-active"
+          ariaCurrentWhenActive="page" (click)="drawerOpen = false">
+          <svg [pIcon]="item.icon" aria-hidden="true"></svg>
+          <span class="side-label">{{ item.label }}</span>
+        </a>
+      }
+    }
+  </nav>
+</p-drawer>

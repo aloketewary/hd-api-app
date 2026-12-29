@@ -1,0 +1,76 @@
+/**
+ * Every page of a workspace's signed-in area, in one list. The sidebar, the mobile drawer and the dashboard
+ * shortcuts are all generated from it, so a new page needs one entry here and a route.
+ * A person sees an item when they hold ANY of its permissions. Admin holds every permission, so an admin sees every
+ * item. An item with no permissions is shown to everyone.
+ * TODO(billing): add the Sales group (Bills, Sales) when the billing module exists.
+ */
+export interface NavItem {
+  id: string;
+  label: string;
+  /** Path below the workspace, such as /home/stock. Build the link with TenantService.link(). */
+  path: string;
+  /** A PrimeIcons name. */
+  icon: string;
+  group: NavGroupId;
+  permissions: readonly string[];
+  /** One sentence for the dashboard shortcut. */
+  description: string;
+}
+
+export type NavGroupId = 'overview' | 'catalog' | 'inventory' | 'people' | 'workspace';
+
+export interface NavGroup {
+  id: NavGroupId;
+  /** Null for the first group, which needs no heading. */
+  label: string | null;
+  items: NavItem[];
+}
+
+const GROUP_LABELS: Record<NavGroupId, string | null> = {
+  overview: null,
+  catalog: 'Catalog',
+  inventory: 'Inventory',
+  people: 'People',
+  workspace: 'Workspace'
+};
+
+export const TENANT_NAV: readonly NavItem[] = [
+  { id: 'dashboard', label: 'Dashboard', path: '/home/dashboard', icon: 'th-large', group: 'overview', permissions: [],
+    description: 'What needs your attention today.' },
+  { id: 'products', label: 'Products', path: '/home/products', icon: 'box', group: 'catalog',
+    permissions: ['products.view', 'products.manage'], description: 'Items, variants, prices and Excel import.' },
+  { id: 'units', label: 'Units', path: '/home/units', icon: 'calculator', group: 'catalog',
+    permissions: ['products.view', 'products.manage'], description: 'Kilograms, dozens and the words your customers use.' },
+  { id: 'stock', label: 'Stock', path: '/home/stock', icon: 'warehouse', group: 'inventory',
+    permissions: ['stock.view', 'stock.manage'], description: 'Count, move and restock across every location.' },
+  { id: 'locations', label: 'Locations', path: '/home/locations', icon: 'map-marker', group: 'inventory',
+    permissions: ['locations.manage', 'stock.view', 'stock.manage'], description: 'Your stores and warehouses.' },
+  { id: 'users', label: 'People', path: '/home/users', icon: 'users', group: 'people',
+    permissions: ['users.manage'], description: 'Invite your team and manage who can sign in.' },
+  { id: 'roles', label: 'Roles', path: '/home/roles', icon: 'key', group: 'people',
+    permissions: ['roles.manage'], description: 'Choose what each role can see and do.' },
+  { id: 'settings', label: 'Branding', path: '/home/settings', icon: 'palette', group: 'workspace',
+    permissions: ['settings.manage'], description: 'Name, colour and logo of your workspace.' }
+];
+
+/** The items a person may open, given a permission check. */
+export function visibleNav(can: (permission: string) => boolean, items: readonly NavItem[] = TENANT_NAV): NavItem[] {
+  return items.filter(item => item.permissions.length === 0 || item.permissions.some(can));
+}
+
+/** Items arranged under their group headings, empty groups left out. */
+export function groupNav(items: readonly NavItem[]): NavGroup[] {
+  const order = Object.keys(GROUP_LABELS) as NavGroupId[];
+  return order
+    .map(id => ({ id, label: GROUP_LABELS[id], items: items.filter(item => item.group === id) }))
+    .filter(group => group.items.length > 0);
+}
+
+/** Pages in TENANT_NAV that have no route yet. They stay out of the sidebar and dashboard until the page ships. */
+export const PENDING_NAV_IDS: ReadonlySet<string> = new Set();
+
+/** The pages a person may open and that exist today. Use it for the sidebar, drawer and dashboard shortcuts. */
+export function availableNav(can: (permission: string) => boolean): NavItem[] {
+  return visibleNav(can, TENANT_NAV.filter(item => !PENDING_NAV_IDS.has(item.id)));
+}

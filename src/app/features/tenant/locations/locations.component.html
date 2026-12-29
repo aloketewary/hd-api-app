@@ -1,0 +1,116 @@
+<div class="loc">
+  <header class="loc-head">
+    <div>
+      <h1 class="loc-title">Locations</h1>
+      <p class="loc-lead">The stores and warehouses where you keep stock. Move stock between them on the Stock page.</p>
+    </div>
+    @if (canManage) {
+      <p-button type="button" label="Add location" (onClick)="openNew()" />
+    }
+  </header>
+  @if (loadError) {
+    <div class="loc-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  }
+  <section class="loc-panel" aria-label="Locations">
+    @if (loading) {
+      <p class="loc-hint" role="status">Loading locations.</p>
+    } @else if (rows.length > 0) {
+      <div class="loc-scroll">
+        <p-table [value]="rows" dataKey="id" styleClass="loc-table">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Address</th>
+              <th>Status</th>
+              <th><span class="loc-visually-hidden">Actions</span></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr [class.is-inactive]="!row.isActive">
+              <td class="loc-name">{{ row.name }}</td>
+              <td>
+                <span class="loc-kind">
+                  <svg [pIcon]="row.kind === 'warehouse' ? 'warehouse' : 'shop'" aria-hidden="true"></svg>
+                  {{ kindLabel(row.kind) }}
+                </span>
+              </td>
+              <td>{{ place(row) || '-' }}</td>
+              <td>
+                <span class="loc-status" [class.is-off]="!row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span>
+              </td>
+              <td class="loc-actions">
+                @if (canManage) {
+                  <p-button type="button" severity="secondary" label="Edit" [attr.aria-label]="'Edit ' + row.name" (onClick)="openEdit(row)" />
+                  <p-button type="button" severity="secondary" [label]="row.isActive ? 'Deactivate' : 'Activate'"
+                    [attr.aria-label]="(row.isActive ? 'Deactivate ' : 'Activate ') + row.name"
+                    [disabled]="changing.has(row.id)" (onClick)="setActive(row, !row.isActive)" />
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    } @else if (!loadError) {
+      <div class="loc-empty">
+        <p class="loc-empty-title">No locations yet</p>
+        <p class="loc-hint">Add a store or warehouse before you enter stock.</p>
+        @if (canManage) {
+          <p-button type="button" label="Add location" (onClick)="openNew()" />
+        }
+      </div>
+    }
+  </section>
+</div>
+<p-dialog [header]="editing ? 'Edit ' + editing.name : 'Add a location'" [modal]="true" [draggable]="false"
+  [(visible)]="dialogOpen" [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!saving" [closeOnEscape]="!saving">
+  @if (saveError) {
+    <div class="loc-banner" role="alert">{{ saveError }}</div>
+  }
+  <form id="location-form" class="loc-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="loc-field">
+      <label for="locName">Name</label>
+      <input pInputText id="locName" formControlName="name" autocomplete="off" required
+        [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+        [attr.aria-describedby]="fieldError('name') ? 'locName-error' : null" />
+      @if (fieldError('name'); as error) {
+        <small id="locName-error" class="loc-error">{{ error }}</small>
+      }
+    </div>
+    <div class="loc-field">
+      <label for="locKind">Type</label>
+      <p-select inputId="locKind" formControlName="kind" [options]="kinds" optionLabel="label" optionValue="value"
+        appendTo="body" styleClass="loc-select" />
+    </div>
+    <div class="loc-field">
+      <label for="locAddress">Address (optional)</label>
+      <input pInputText id="locAddress" formControlName="address" autocomplete="off"
+        [attr.aria-invalid]="fieldError('address') ? 'true' : null"
+        [attr.aria-describedby]="fieldError('address') ? 'locAddress-error' : null" />
+      @if (fieldError('address'); as error) {
+        <small id="locAddress-error" class="loc-error">{{ error }}</small>
+      }
+    </div>
+    <div class="loc-field">
+      <label for="locCity">City (optional)</label>
+      <input pInputText id="locCity" formControlName="city" autocomplete="off"
+        [attr.aria-invalid]="fieldError('city') ? 'true' : null"
+        [attr.aria-describedby]="fieldError('city') ? 'locCity-error' : null" />
+      @if (fieldError('city'); as error) {
+        <small id="locCity-error" class="loc-error">{{ error }}</small>
+      }
+    </div>
+    <label class="loc-check" for="locActive">
+      <input type="checkbox" id="locActive" formControlName="isActive" />
+      <span>Active. Inactive locations take no new stock.</span>
+    </label>
+    <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+  </form>
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Cancel" severity="secondary" [disabled]="saving" (onClick)="dialogOpen = false" />
+    <p-button type="button" [label]="saving ? 'Saving...' : 'Save'" [disabled]="saving" (onClick)="save()" />
+  </ng-template>
+</p-dialog>

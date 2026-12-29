@@ -1,0 +1,53 @@
+<p-dialog header="Create a workspace" [modal]="true" [draggable]="false" [(visible)]="visible"
+  [style]="{ width: '30rem', maxWidth: '95vw' }" [closable]="!creating" [closeOnEscape]="!creating">
+  <p class="hint">The admin gets an email invitation and sets their own password.</p>
+  @if (createError) {
+    <div class="banner" role="alert">{{ createError }}</div>
+  }
+  <form id="create-workspace-form" class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="tenantName">Company name</label>
+      <input pInputText id="tenantName" formControlName="name" autocomplete="off" required
+        [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+        [attr.aria-describedby]="fieldError('name') ? 'tenantName-error' : null" />
+      @if (fieldError('name'); as error) {
+        <small id="tenantName-error" class="error">{{ error }}</small>
+      }
+    </div>
+    <div class="field">
+      <label for="tenantSlug">Workspace address</label>
+      <input pInputText id="tenantSlug" formControlName="slug" autocomplete="off" autocapitalize="none"
+        spellcheck="false" required (input)="onSlugInput()"
+        [attr.aria-invalid]="fieldError('slug') ? 'true' : null"
+        [attr.aria-describedby]="fieldError('slug') ? 'tenantSlug-error tenantSlug-hint' : 'tenantSlug-hint'" />
+      <small id="tenantSlug-hint" class="hint mono">{{ baseUrl }}/{{ slug || 'company-name' }}</small>
+      @if (fieldError('slug'); as error) {
+        <small id="tenantSlug-error" class="error">{{ error }}</small>
+      }
+    </div>
+    <div class="field">
+      <label for="adminFullName">Admin full name</label>
+      <input pInputText id="adminFullName" formControlName="adminFullName" autocomplete="off" required
+        [attr.aria-invalid]="fieldError('adminFullName') ? 'true' : null"
+        [attr.aria-describedby]="fieldError('adminFullName') ? 'adminFullName-error' : null" />
+      @if (fieldError('adminFullName'); as error) {
+        <small id="adminFullName-error" class="error">{{ error }}</small>
+      }
+    </div>
+    <div class="field">
+      <label for="adminEmail">Admin email</label>
+      <input pInputText id="adminEmail" type="email" formControlName="adminEmail" autocomplete="off" required
+        [attr.aria-invalid]="fieldError('adminEmail') ? 'true' : null"
+        [attr.aria-describedby]="fieldError('adminEmail') ? 'adminEmail-error' : null" />
+      @if (fieldError('adminEmail'); as error) {
+        <small id="adminEmail-error" class="error">{{ error }}</small>
+      }
+    </div>
+    <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+  </form>
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Cancel" severity="secondary" [disabled]="creating" (onClick)="visible.set(false)" />
+    <p-button type="button" [label]="creating ? 'Creating...' : 'Create workspace'" [disabled]="creating"
+      (onClick)="submit()" />
+  </ng-template>
+</p-dialog>

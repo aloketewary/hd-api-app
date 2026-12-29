@@ -8,7 +8,7 @@ This design covers the Supabase SQL, a small setup service and guards in the Ang
 
 ### Key decisions
 
-1. **One company per Supabase project.** Setup state is a singleton row, so no `tenant_id` columns are added.
+1. **One company per Supabase project.** Superseded by the tenants migrations (`20261226000000` to `20261226030000`): a platform admin creates each workspace and invites its single admin (Edge Function `create-tenant`). There is no public setup wizard or Setup Code any more. Business tables carry `tenant_id` with row level security, and the singleton `app_settings` is no longer read.
 2. **Setup state in `app_settings`, not `configs`.** The admin config screen lists `configs`, so the setup flag would show up there.
 3. **Setup Code gate.** The operator runs `select public.generate_setup_code();` in the Supabase SQL editor. The code is 122 random bits from `gen_random_uuid()`, and only its SHA-256 hash is stored. Anonymous clients cannot call the generator. This blocks a stranger from claiming admin.
 4. **Pending Setup stored in the database.** The Begin Setup Function validates the code and stores the admin details. After the admin confirms the email, the Complete Setup Function needs no code. It checks the caller's session email against the Pending Setup. The code is not held in the browser across the confirmation link.

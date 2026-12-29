@@ -1,0 +1,76 @@
+<div class="landing">
+  <header class="landing-nav">
+    <a class="landing-brand" routerLink="/" aria-label="HardwareDash home">
+      <svg pIcon="wrench" class="landing-brand-icon" aria-hidden="true"></svg>
+      <span>HardwareDash</span>
+    </a>
+    <a class="landing-platform" routerLink="/platform/login">Platform</a>
+  </header>
+
+  <main>
+    <section class="landing-hero" aria-labelledby="landing-title">
+      <div class="landing-hero-copy">
+        <h1 id="landing-title">Stock, prices and staff for your hardware shop, in one place.</h1>
+        <p class="landing-lead">
+          HardwareDash keeps your product list, units and price lists current, so counter staff always quote the right number.
+        </p>
+
+        <form class="landing-open" (ngSubmit)="open()" novalidate>
+          <label for="workspace">Your workspace address</label>
+          <div class="landing-address">
+            <span class="landing-address-prefix" aria-hidden="true">{{ host }}/</span>
+            <input id="workspace" name="workspace" [(ngModel)]="address" autocomplete="off" autocapitalize="none"
+              spellcheck="false" placeholder="nandi-hardware"
+              [attr.aria-invalid]="errorMessage ? 'true' : null"
+              [attr.aria-describedby]="errorMessage ? 'workspace-error workspace-hint' : 'workspace-hint'" />
+            <button type="submit" class="landing-button">Open workspace</button>
+          </div>
+          <small id="workspace-hint" class="landing-hint">The address your shop owner received.</small>
+          @if (errorMessage) {
+            <small id="workspace-error" class="landing-error" role="alert">{{ errorMessage }}</small>
+          }
+        </form>
+      </div>
+
+      <!-- TODO(landing-image): P2. These animated blocks stand in for a real photo or product shot.
+           Replace the whole .landing-blocks element once there is one. Tracked in TODO.md. -->
+      <div class="landing-blocks" aria-hidden="true">
+        <span class="landing-block landing-block-1"></span>
+        <span class="landing-block landing-block-2"></span>
+        <span class="landing-block landing-block-3"></span>
+        <span class="landing-block landing-block-4"></span>
+        <span class="landing-block landing-block-5"></span>
+        <span class="landing-block landing-block-6"></span>
+      </div>
+    </section>
+
+    <section class="landing-what" aria-labelledby="what-title">
+      <h2 id="what-title">What you get</h2>
+      <dl class="landing-list">
+        <div class="landing-row">
+          <dt>Product list</dt>
+          <dd>Every product with its variants, buy price and selling price in one searchable list. Import hundreds of rows from an Excel sheet.</dd>
+        </div>
+        <div class="landing-row">
+          <dt>Units</dt>
+          <dd>Define kilograms, boxes and pieces once and reuse them on every product.</dd>
+        </div>
+        <div class="landing-row">
+          <dt>Price lists</dt>
+          <dd>See buy, wholesale, selling and sale prices side by side.</dd>
+        </div>
+        <div class="landing-row">
+          <dt>Staff access</dt>
+          <dd>The owner adds staff. Staff can look up products and prices. Only the owner can change them.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="landing-own" aria-labelledby="own-title">
+      <h2 id="own-title">Your shop, your address</h2>
+      <p>Each shop gets its own web address, logo and colors. Its data stays separate from every other shop.</p>
+    </section>
+  </main>
+
+  <footer class="landing-footer">HardwareDash</footer>
+</div>
