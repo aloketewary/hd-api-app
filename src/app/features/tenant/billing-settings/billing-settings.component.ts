@@ -3,6 +3,7 @@ import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators }
 import { Notifier } from '../../../core/notifier.service';
 import { PREF } from '../../../core/tenant/tenant-display';
 import { UI } from '../../../core/ui';
+import { amountWithin, indianPhone, validationMessage } from '../../../core/validators';
 import { PreferencesService } from '../settings/preferences.service';
 import {
   BillingSettings, BillingSettingsService, MONTHS, billingSettingsErrorMessage
@@ -10,6 +11,9 @@ import {
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+/** The sales target is a `numeric(14, 2)` column. */
+const MAX_TARGET = 999_999_999_999.99;
 
 /**
  * Business tab of Settings: the GST number and contact details printed on bills, the month the financial year starts and the
@@ -30,8 +34,8 @@ export class BillingSettingsComponent implements OnInit {
   readonly form: UntypedFormGroup = inject(UntypedFormBuilder).group({
     gstin: ['', [Validators.pattern(GSTIN)]],
     fyStartMonth: [4, [Validators.required]],
-    monthlySalesTarget: [null, [Validators.min(0), Validators.max(9999999999999)]],
-    phone: ['', [Validators.maxLength(30)]],
+    monthlySalesTarget: [null, [Validators.min(0), amountWithin(MAX_TARGET, 2)]],
+    phone: ['', [Validators.maxLength(30), indianPhone]],
     email: ['', [Validators.maxLength(120), Validators.email]],
     address: ['', [Validators.maxLength(300)]]
   });
@@ -72,16 +76,13 @@ export class BillingSettingsComponent implements OnInit {
     if (control.hasError('pattern')) {
       return 'A GSTIN has 15 letters and digits, for example 27AAPFU0939F1ZV.';
     }
-    if (control.hasError('min') || control.hasError('max')) {
+    if (control.hasError('min')) {
       return 'Use an amount of 0 or more. Leave it blank for no target.';
     }
     if (control.hasError('email')) {
       return 'Enter a valid email address.';
     }
-    if (control.hasError('maxlength')) {
-      return `Use ${control.getError('maxlength').requiredLength} characters at most.`;
-    }
-    return null;
+    return validationMessage(control);
   }
 
   async load(): Promise<void> {

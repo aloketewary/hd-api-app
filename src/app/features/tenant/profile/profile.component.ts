@@ -1,20 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { AbstractControl, FormsModule, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
+import { PASSWORD_MIN_LENGTH, matchingPasswords } from '../../../core/validators';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { avatarHue, initials } from '../../platform/platform-stats';
-
-/** The new password and its confirmation must match. An empty confirmation is the required validator's job. */
-export function newPasswordsMatch(group: AbstractControl): ValidationErrors | null {
-  const confirm = group.get('confirmPassword')?.value;
-  if (!confirm) {
-    return null;
-  }
-  return group.get('newPassword')?.value === confirm ? null : { mismatch: true };
-}
 
 /**
  * The signed-in person's own page: who they are, rename themselves, change their password.
@@ -45,9 +37,9 @@ export class ProfileComponent {
   });
   readonly passwordForm: UntypedFormGroup = this.formBuilder.group({
     currentPassword: ['', [Validators.required]],
-    newPassword: ['', [Validators.required, Validators.minLength(8)]],
+    newPassword: ['', [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)]],
     confirmPassword: ['', [Validators.required]]
-  }, { validators: newPasswordsMatch });
+  }, { validators: matchingPasswords('newPassword', 'confirmPassword') });
 
   savingName = false;
   nameSubmitted = false;

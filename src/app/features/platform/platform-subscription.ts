@@ -1,3 +1,4 @@
+import { todayInput } from '../../core/validators';
 import { PlatformSubscription, SubscriptionStatus } from './platform.service';
 
 export type Tone = 'neutral' | 'good' | 'warn' | 'bad';
@@ -101,4 +102,54 @@ export function fromDateInput(value: string | null | undefined): string | null {
   }
   const date = new Date(`${value}T23:59:59.000Z`);
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+/** The dates and status as typed in the subscription dialog (`yyyy-mm-dd`, empty when blank). */
+export interface SubscriptionDates {
+  status: SubscriptionStatus;
+  trialEndsAt: string;
+  currentPeriodEnd: string;
+}
+
+export type SubscriptionDateProblems = Partial<Record<'trialEndsAt' | 'currentPeriodEnd', string>>;
+
+const EARLIEST_DATE = '2020-01-01';
+const LATEST_DATE = '2100-12-31';
+
+/**
+ * What is wrong with the dates for the chosen status, one sentence per field. `initial` is what the dialog opened with:
+ * a date that was left alone is not checked against today, so a note on an old expired trial can still be saved.
+ * - Every date set must fall between 2020 and 2100.
+ * - A trial needs an end date. A new or changed end date cannot be in the past.
+ * - An active workspace cannot get a "paid until" date that is already past.
+ * - "Paid until" cannot be before the trial end (a canceled workspace is not checked).
+ */
+export function subscriptionDateProblems(
+  value: SubscriptionDates,
+  initial: SubscriptionDates | null,
+  today: string = todayInput()
+): SubscriptionDateProblems {
+  const problems: SubscriptionDateProblems = {};
+  for (const field of ['trialEndsAt', 'currentPeriodEnd'] as const) {
+    const date = value[field];
+    if (date && (date < EARLIEST_DATE || date > LATEST_DATE)) {
+      problems[field] = 'Choose a date between 2020 and 2100.';
+    }
+  }
+  const trialChanged = !initial || initial.trialEndsAt !== value.trialEndsAt || initial.status !== 'trialing';
+  if (!problems.trialEndsAt && value.status === 'trialing') {
+    if (!value.trialEndsAt) {
+      problems.trialEndsAt = 'Set the date the trial ends.';
+    } else if (trialChanged && value.trialEndsAt < today) {
+      problems.trialEndsAt = 'The trial end cannot be in the past.';
+    }
+  }
+  const periodChanged = !initial || initial.currentPeriodEnd !== value.currentPeriodEnd || initial.status !== 'active';
+  if (!problems.currentPeriodEnd && value.status === 'active' && value.currentPeriodEnd && periodChanged && value.currentPeriodEnd < today) {
+    problems.currentPeriodEnd = 'An active workspace cannot be paid until a date in the past.';
+  }
+  if (!problems.currentPeriodEnd && value.status !== 'canceled' && value.trialEndsAt && value.currentPeriodEnd && value.currentPeriodEnd < value.trialEndsAt) {
+    problems.currentPeriodEnd = 'Paid until cannot be before the trial end.';
+  }
+  return problems;
 }

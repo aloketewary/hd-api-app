@@ -3,6 +3,13 @@
  * (xlsx) happens in ProductsService.
  */
 
+import { MAX_MONEY, MAX_QUANTITY, amountLimitMessage } from '../../../core/validators';
+
+/** The same text limits as the product form. */
+const TEXT_LIMITS: ReadonlyArray<readonly ['product' | 'localName' | 'code' | 'variant', number]> = [
+  ['product', 200], ['localName', 200], ['code', 60], ['variant', 200]
+];
+
 export interface ImportRow {
   /** The row number in the sheet, counting the header as row 1. */
   row: number;
@@ -163,7 +170,17 @@ export function parseImportSheet(grid: unknown[][]): ParsedImport {
       } else if (value < 0) {
         addProblem(`Row ${rowNumber}: "${FIELD_TITLES[field]}" cannot be negative.`);
       } else {
+        const limit = field === 'stock' ? amountLimitMessage(value, MAX_QUANTITY, 3)
+          : field === 'taxRate' ? null : amountLimitMessage(value, MAX_MONEY, 2);
+        if (limit) {
+          addProblem(`Row ${rowNumber}: "${FIELD_TITLES[field]}". ${limit}`);
+        }
         row[field as 'stock'] = value;
+      }
+    }
+    for (const [field, max] of TEXT_LIMITS) {
+      if (row[field].length > max) {
+        addProblem(`Row ${rowNumber}: "${FIELD_TITLES[field]}" is longer than ${max} characters.`);
       }
     }
     if (row.taxRate > 100) {
@@ -171,6 +188,9 @@ export function parseImportSheet(grid: unknown[][]): ParsedImport {
     }
     if (row.onSale && row.salePrice <= 0) {
       addProblem(`Row ${rowNumber}: a row on sale needs a "Sale price" above zero.`);
+    }
+    if (row.onSale && row.salePrice > row.sellingPrice) {
+      addProblem(`Row ${rowNumber}: the "Sale price" cannot be above the "Selling price".`);
     }
     rows.push(row);
   });

@@ -214,6 +214,9 @@
             }
           </div>
         </div>
+        @for (warning of priceWarnings; track warning) {
+          <p class="pf-warning products-warning" role="status">{{ warning }}</p>
+        }
         <div class="products-toggles">
           <label class="pf-check">
             <p-checkbox [binary]="true" formControlName="onSale" />

@@ -30,6 +30,7 @@ import {
   statusFromParam,
   statusReason,
   statusText,
+  quantityLimit,
   unitCostFrom
 } from './stock-view';
 
@@ -363,7 +364,7 @@ export class StockComponent implements OnInit, OnDestroy {
     if (this.moveRow && number > this.moveRow.quantity) {
       return `Only ${formatQuantity(this.moveRow.quantity)} ${this.moveRow.unitSymbol} here.`;
     }
-    return null;
+    return quantityLimit(number);
   }
 
   async saveMove(): Promise<void> {

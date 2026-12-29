@@ -4,7 +4,7 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { Busy } from '../../../core/busy/busy.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
-import { trimmedEmail } from '../../../core/validators';
+import { trimmedEmail, validationMessage } from '../../../core/validators';
 import { PlatformService } from '../platform.service';
 
 /** Dialog where a super admin invites a new platform admin by email. Emits `created` after the invitation is sent. */
@@ -29,7 +29,7 @@ export class AddPlatformAdminDialogComponent {
     { label: 'Super admin: can also add and remove admins', value: true }
   ];
   readonly form = this.formBuilder.nonNullable.group({
-    email: ['', [Validators.required, trimmedEmail]],
+    email: ['', [Validators.required, trimmedEmail, Validators.maxLength(254)]],
     isSuper: [false]
   });
 
@@ -59,7 +59,7 @@ export class AddPlatformAdminDialogComponent {
     if (control.hasError('email')) {
       return 'Enter a valid email address.';
     }
-    return null;
+    return validationMessage(control);
   }
 
   async submit(): Promise<void> {

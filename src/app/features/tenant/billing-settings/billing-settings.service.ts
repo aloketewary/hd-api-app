@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SupabaseService } from '../../../core/supabase.service';
+import { databaseErrorMessage } from '../../../core/database-error';
 
 export interface BillingSettings {
   gstin: string;
@@ -55,7 +56,7 @@ export function billingSettingsErrorMessage(error: unknown): string {
   if (code === 'P0001' && message) {
     return message;
   }
-  return 'The settings could not be saved. Try again.';
+  return databaseErrorMessage(error) ?? 'The settings could not be saved. Try again.';
 }
 
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

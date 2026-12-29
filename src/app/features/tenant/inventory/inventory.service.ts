@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SupabaseService } from '../../../core/supabase.service';
+import { databaseErrorMessage } from '../../../core/database-error';
 
 export type LocationKind = 'store' | 'warehouse';
 export type StockStatus = 'out' | 'low' | 'ok';
@@ -288,7 +289,7 @@ export function inventoryErrorMessage(error: unknown, fallback = 'The change cou
   if (message.startsWith('You cannot')) {
     return message;
   }
-  return fallback;
+  return databaseErrorMessage(error) ?? fallback;
 }
 
 /** "12" or "12.5": whole numbers without decimals, others with up to 3. */

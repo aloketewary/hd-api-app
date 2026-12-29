@@ -1,3 +1,4 @@
+import { MAX_MONEY, MAX_QUANTITY, amountLimitMessage } from '../../../core/validators';
 import { StockStatus } from '../inventory/inventory.service';
 
 /** The status filter on the Stock page. "all" lists every row, with the rows that need attention first. */
@@ -37,6 +38,10 @@ export function statusReason(status: StockStatus, quantity: number, reorderLevel
   return '';
 }
 
+/** Stock quantities are stored with at most 3 decimals and a ceiling. */
+export function quantityLimit(number: number): string | null {
+  return amountLimitMessage(number, MAX_QUANTITY, 3);
+}
 /**
  * Checks a counted quantity typed into a form. A blank field is not a number and is refused with a plain sentence.
  * @returns the message to show, or null when the value is a usable count
@@ -52,7 +57,7 @@ export function countError(value: unknown): string | null {
   if (number < 0) {
     return 'Cannot be negative.';
   }
-  return null;
+  return quantityLimit(number);
 }
 
 /**
@@ -71,7 +76,7 @@ export function levelError(value: unknown): string | null {
   if (number < 0) {
     return 'Cannot be negative.';
   }
-  return null;
+  return quantityLimit(number);
 }
 /** What the amount typed while receiving stock means: the price of the whole batch, or of one unit. */
 export type CostBasis = 'total' | 'unit';
@@ -85,7 +90,7 @@ export function receiveQuantityError(value: unknown): string | null {
   if (!Number.isFinite(number)) {
     return 'Enter a number.';
   }
-  return number > 0 ? null : 'Enter a quantity above zero.';
+  return number > 0 ? quantityLimit(number) : 'Enter a quantity above zero.';
 }
 /** The cost is optional. When typed it must be a number that is not negative. */
 export function receiveCostError(value: unknown): string | null {
@@ -96,7 +101,7 @@ export function receiveCostError(value: unknown): string | null {
   if (!Number.isFinite(number)) {
     return 'Enter a number.';
   }
-  return number < 0 ? 'Cannot be negative.' : null;
+  return number < 0 ? 'Cannot be negative.' : amountLimitMessage(number, MAX_MONEY, 2);
 }
 /**
  * The price of ONE unit from what was typed. "total" divides what was paid by the quantity, so 2000 for 50 kg is 40 per kg.

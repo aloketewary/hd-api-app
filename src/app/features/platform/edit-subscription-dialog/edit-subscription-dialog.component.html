@@ -17,11 +17,19 @@
     <div class="pf-form-grid">
       <div class="pf-field">
         <label for="subTrialEnd">Trial ends</label>
-        <input pInputText id="subTrialEnd" type="date" formControlName="trialEndsAt" />
+        <input pInputText id="subTrialEnd" type="date" formControlName="trialEndsAt"
+          [attr.aria-invalid]="dateError('trialEndsAt') ? 'true' : null" [attr.aria-describedby]="dateError('trialEndsAt') ? 'subTrialEnd-error' : null" />
+        @if (dateError('trialEndsAt'); as message) {
+          <small id="subTrialEnd-error" class="pf-error">{{ message }}</small>
+        }
       </div>
       <div class="pf-field">
         <label for="subPeriodEnd">Paid until</label>
-        <input pInputText id="subPeriodEnd" type="date" formControlName="currentPeriodEnd" />
+        <input pInputText id="subPeriodEnd" type="date" formControlName="currentPeriodEnd"
+          [attr.aria-invalid]="dateError('currentPeriodEnd') ? 'true' : null" [attr.aria-describedby]="dateError('currentPeriodEnd') ? 'subPeriodEnd-error' : null" />
+        @if (dateError('currentPeriodEnd'); as message) {
+          <small id="subPeriodEnd-error" class="pf-error">{{ message }}</small>
+        }
       </div>
     </div>
     <div class="pf-field">

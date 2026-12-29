@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SupabaseService } from '../../../core/supabase.service';
+import { databaseErrorMessage } from '../../../core/database-error';
 
 export type PartyKindFilter = 'all' | 'customer' | 'contractor' | 'supplier';
 
@@ -117,5 +118,5 @@ export function partyErrorMessage(error: unknown, fallback = 'The contact could 
   if (code === '42501' || /row-level security/i.test(message)) {
     return 'You are not allowed to change contacts.';
   }
-  return fallback;
+  return databaseErrorMessage(error) ?? fallback;
 }

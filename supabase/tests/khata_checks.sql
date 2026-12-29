@@ -84,7 +84,7 @@ begin
   v_nut := public.save_variant(null, 'Nut', null, 'NT-1', 'M8', v_pc, 1000, 2, 4, 5, false, 0);
   perform public.set_stock(v_nut, v_market, 1000, null, 'Count');
   perform public.set_user_locations('4a1a0000-0000-4000-8000-00000000a006', false, array[v_market]);
-  v_ramesh := public.save_party(null, 'Ramesh', '98200', null, null, null, 'Pune', null, true, false, false);
+  v_ramesh := public.save_party(null, 'Ramesh', '98200 11111', null, null, null, 'Pune', null, true, false, false);
   v_anita := public.save_party(null, 'Anita', null, null, null, null, null, null, true, false, false);
   perform set_config('fx.main', v_main::text, true);
   perform set_config('fx.market', v_market::text, true);

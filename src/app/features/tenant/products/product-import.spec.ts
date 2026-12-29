@@ -81,6 +81,25 @@ describe('parseImportSheet', () => {
     expect(result.problems).toEqual([]);
     expect(result.rows.map(row => row.taxRate)).toEqual([18, 12.5, 0]);
   });
+  it('refuses a number that is too large or has too many decimals', () => {
+    const result = parseImportSheet([['Product', 'Unit', 'Stock', 'Buy price'], ['Bolt', 'pc', 1e12, 1.005]]);
+    expect(result.rows).toEqual([]);
+    expect(result.problems[0]).toContain('Row 2: "Stock". Too large.');
+    expect(result.problems[1]).toBe('Row 2: "Buy price". Use at most 2 decimal places.');
+  });
+  it('refuses a sale price above the selling price, but allows it while not on sale', () => {
+    const bad = parseImportSheet([['Product', 'Unit', 'Selling price', 'On sale', 'Sale price'], ['Bolt', 'pc', 4, 'yes', 5]]);
+    expect(bad.problems).toEqual(['Row 2: the "Sale price" cannot be above the "Selling price".']);
+    const ok = parseImportSheet([['Product', 'Unit', 'Selling price', 'On sale', 'Sale price'], ['Bolt', 'pc', 4, 'no', 5]]);
+    expect(ok.problems).toEqual([]);
+  });
+  it('refuses a name or code longer than the form allows', () => {
+    const result = parseImportSheet([['Product', 'Unit', 'Code'], ['x'.repeat(201), 'pc', 'c'.repeat(61)]]);
+    expect(result.problems).toEqual([
+      'Row 2: "Product" is longer than 200 characters.',
+      'Row 2: "Code" is longer than 60 characters.'
+    ]);
+  });
   it('refuses a tax above 100 or below 0', () => {
     const result = parseImportSheet([['Product', 'Unit', 'Tax'], ['Bolt', 'pc', 101], ['Nut', 'pc', -1]]);
     expect(result.rows).toEqual([]);

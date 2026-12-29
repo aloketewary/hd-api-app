@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { AuthService } from '../../../core/auth/auth.service';
 import { SupabaseService } from '../../../core/supabase.service';
 import { ImportRow, parseImportSheet, ParsedImport, TEMPLATE_EXAMPLES, TEMPLATE_HEADERS } from './product-import';
+import { databaseErrorMessage } from '../../../core/database-error';
 
 export interface VariantRow {
   id: string;
@@ -197,5 +198,5 @@ export function productErrorMessage(error: unknown, fallback = 'The product coul
   if (message.startsWith('You cannot')) {
     return message;
   }
-  return fallback;
+  return databaseErrorMessage(error) ?? fallback;
 }

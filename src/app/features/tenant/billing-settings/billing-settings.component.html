@@ -30,7 +30,10 @@
         <div class="bs-field">
           <label for="bsPhone">Business phone (optional)</label>
           <input pInputText id="bsPhone" type="tel" formControlName="phone" autocomplete="off" inputmode="tel"
-            [attr.aria-invalid]="fieldError('phone') ? 'true' : null" />
+            [attr.aria-invalid]="fieldError('phone') ? 'true' : null" [attr.aria-describedby]="fieldError('phone') ? 'bsPhone-error' : null" />
+          @if (fieldError('phone'); as error) {
+            <small id="bsPhone-error" class="pf-error">{{ error }}</small>
+          }
         </div>
         <div class="bs-field">
           <label for="bsEmail">Business email (optional)</label>

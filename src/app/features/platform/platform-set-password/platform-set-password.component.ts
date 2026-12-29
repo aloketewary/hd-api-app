@@ -3,9 +3,9 @@ import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators }
 import { Router, RouterLink } from '@angular/router';
 import { SupabaseService } from '../../../core/supabase.service';
 import { UI } from '../../../core/ui';
-import { trimmedEmail } from '../../../core/validators';
+import { PASSWORD_MIN_LENGTH, matchingPasswords, trimmedEmail } from '../../../core/validators';
 import { AuthFeature, AuthLayoutComponent } from '../../../shared/auth-layout/auth-layout.component';
-import { SetPasswordState, passwordsMatch } from '../../tenant/set-password/set-password.component';
+import { SetPasswordState } from '../../tenant/set-password/set-password.component';
 import { PlatformService } from '../platform.service';
 
 /**
@@ -44,9 +44,9 @@ export class PlatformSetPasswordComponent implements OnInit {
     private router: Router
   ) {
     this.form = this.formBuilder.group({
-      password: ['', [Validators.required, Validators.minLength(8)]],
+      password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)]],
       confirmPassword: ['', [Validators.required]]
-    }, { validators: passwordsMatch });
+    }, { validators: matchingPasswords('password', 'confirmPassword') });
     this.resendForm = this.formBuilder.group({ email: ['', [Validators.required, trimmedEmail]] });
   }
 

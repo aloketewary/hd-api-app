@@ -1,7 +1,7 @@
 import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Notifier } from '../../../core/notifier.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
@@ -35,7 +35,7 @@ const MODES: { value: PaymentMode; label: string }[] = [
   selector: 'app-return',
   templateUrl: './return.component.html',
   styleUrls: ['./return.component.scss'],
-  imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, FormsModule, ...UI]
 })
 export class ReturnComponent implements OnInit {
   private readonly breadcrumbs = inject(BreadcrumbService);

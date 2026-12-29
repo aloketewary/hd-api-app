@@ -22,6 +22,7 @@
 //
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { isValidEmail } from '../_shared/validation.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -33,7 +34,6 @@ function reply(status: number, body: Record<string, unknown>): Response {
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 }
-const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -78,7 +78,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
   const email = String(input.email ?? '').trim().toLowerCase();
   const isSuper = input.isSuper === true;
-  if (!EMAIL_PATTERN.test(email) || email.length > 254) {
+  if (!isValidEmail(email)) {
     return reply(400, { error: 'Email is not valid.' });
   }
   // 2. Invite. They set their own password from the emailed link.

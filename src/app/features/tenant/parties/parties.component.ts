@@ -9,6 +9,7 @@ import { PlatformPageHeaderComponent } from '../../platform/platform-page-header
 import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
+import { indianPhone, validationMessage } from '../../../core/validators';
 import { PartiesService, PartyKindFilter, PartyRow, partyErrorMessage } from './parties.service';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
@@ -55,7 +56,7 @@ export class PartiesComponent implements OnInit, OnDestroy {
   readonly changing = new Set<string>();
   readonly form: UntypedFormGroup = inject(UntypedFormBuilder).group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
-    phone: ['', [Validators.maxLength(30)]],
+    phone: ['', [Validators.maxLength(30), indianPhone]],
     email: ['', [Validators.maxLength(200), Validators.email]],
     gstin: ['', [Validators.pattern(GSTIN)]],
     address: ['', [Validators.maxLength(300)]],
@@ -171,7 +172,7 @@ export class PartiesComponent implements OnInit, OnDestroy {
     if (control.hasError('pattern')) {
       return 'A GSTIN has 15 letters and digits, for example 27AAPFU0939F1ZV.';
     }
-    return null;
+    return validationMessage(control);
   }
 
   openNew(): void {

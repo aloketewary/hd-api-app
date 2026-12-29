@@ -68,6 +68,11 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Billing.** Subscriptions only record the plan, state, dates and a note. No payment provider is connected. The seeded plans (trial 5 users, standard 25, unlimited) are placeholders; edit `public.plans` in SQL.
 - [ ] **Platform audit log.** Nothing records who suspended a workspace, changed a subscription or added a platform admin. A log page would be the next sidebar item.
 - [ ] **Delete a removed platform admin's account.** Removing an admin only takes away platform access; their sign-in account stays (deleting it needs the service key, so an Edge Function). An invited admin who never signs in also stays in the list as "Invited", and there is no resend or cancel yet.
+## Validation
+- [ ] **Apply `20270124000000_validation_rules.sql` on the real project and redeploy the Edge Functions.** The functions now import `supabase/functions/_shared/validation.ts`, so `supabase functions deploy` must run again for `create-tenant`, `create-user` and `create-platform-admin`. They have not been run against a real project (no Deno here); `scripts/edge-validation.test.mjs` covers the shared rules under Node.
+- [ ] **Clean old data, then validate two constraints.** `parties_phone_format` and `product_variants_sale_within_selling` are `NOT VALID`: old rows that break them stay, but editing such a row is refused until it is fixed. Find them with `select * from parties where phone is not null and not public.is_valid_indian_phone(phone)` and `select * from product_variants where on_sale and sale_price > selling_price`, then `alter table ... validate constraint ...`.
+- [ ] **Business phone is not checked in the database.** It is stored as a workspace preference, so only the Business settings form checks it.
+- [ ] **Phase 5.** Browser pass over the forms that changed (Products, Contacts, Stock, Business settings, Subscription dialog).
 ## Checks not run yet
 - [ ] The Edge Functions (`supabase/functions`, including `create-platform-admin`) have not been run against a real project.
 - [ ] `supabase/tests/tenant_checks.sql` ran against a local Postgres with stand-ins for Supabase auth and storage, not against a real project.

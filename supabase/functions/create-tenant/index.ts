@@ -29,6 +29,7 @@
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { isValidEmail, isValidName } from '../_shared/validation.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -43,7 +44,6 @@ function reply(status: number, body: Record<string, unknown>): Response {
   });
 }
 
-const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
@@ -96,13 +96,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const adminEmail = String(input.adminEmail ?? '').trim().toLowerCase();
   const adminFullName = String(input.adminFullName ?? '').trim();
   const planCode = String(input.planCode ?? '').trim().toLowerCase() || 'trial';
-  if (!name || name.length > 200) {
+  if (!isValidName(name)) {
     return reply(400, { error: 'Company name is required (200 characters at most).' });
   }
-  if (!adminFullName || adminFullName.length > 200) {
+  if (!isValidName(adminFullName)) {
     return reply(400, { error: 'Admin full name is required (200 characters at most).' });
   }
-  if (!EMAIL_PATTERN.test(adminEmail) || adminEmail.length > 254) {
+  if (!isValidEmail(adminEmail)) {
     return reply(400, { error: 'Admin email is not valid.' });
   }
   // Same shape as the plans.code check constraint. The plan itself is looked up after the tenant exists.

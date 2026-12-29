@@ -289,6 +289,9 @@
 .pf-error {
   color: var(--platform-tone-bad);
 }
+.pf-warning {
+  color: var(--platform-tone-warn);
+}
 
 // Two columns on wide dialogs, one on phones. Use pf-span-full for a field that needs the whole row.
 .pf-form-grid {

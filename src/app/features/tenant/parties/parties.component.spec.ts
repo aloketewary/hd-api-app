@@ -9,7 +9,7 @@ describe('PartiesComponent', () => {
   let parties: jasmine.SpyObj<PartiesService>;
   let notifier: jasmine.SpyObj<Notifier>;
   const row = (over: Partial<PartyRow> = {}): PartyRow => ({
-    id: 'p1', name: 'Ramesh Traders', phone: '98200', email: '', gstin: '', address: '', city: 'Pune', notes: '',
+    id: 'p1', name: 'Ramesh Traders', phone: '98200 11111', email: '', gstin: '', address: '', city: 'Pune', notes: '',
     isCustomer: true, isContractor: false, isSupplier: false, isActive: true, ...over
   });
   const page = (rows: PartyRow[], total = rows.length): PartyPage => ({ rows, total });
@@ -88,12 +88,22 @@ describe('PartiesComponent', () => {
     expect(parties.save).not.toHaveBeenCalled();
   });
 
+  it('refuses a phone number that is not an Indian number, and accepts +91', async () => {
+    component.openNew();
+    component.form.patchValue({ name: 'Ramesh', phone: '98200' });
+    await component.save();
+    expect(parties.save).not.toHaveBeenCalled();
+    expect(component.fieldError('phone')).toBe('Enter a 10-digit phone number. A +91 in front is fine.');
+    component.form.patchValue({ phone: '+91 98200 11111' });
+    await component.save();
+    expect(parties.save).toHaveBeenCalled();
+  });
   it('trims and upper-cases what it sends, then reloads', async () => {
     component.openNew();
-    component.form.patchValue({ name: '  Ramesh  ', phone: ' 98200 ', gstin: ' 27aapfu0939f1zv ', isSupplier: true });
+    component.form.patchValue({ name: '  Ramesh  ', phone: ' 98200 11111 ', gstin: ' 27aapfu0939f1zv ', isSupplier: true });
     await component.save();
     expect(parties.save).toHaveBeenCalledWith(null, jasmine.objectContaining({
-      name: 'Ramesh', phone: '98200', gstin: '27AAPFU0939F1ZV', isCustomer: true, isSupplier: true, isActive: true
+      name: 'Ramesh', phone: '98200 11111', gstin: '27AAPFU0939F1ZV', isCustomer: true, isSupplier: true, isActive: true
     }));
     expect(notifier.info).toHaveBeenCalledWith('Ramesh was saved.');
     expect(component.dialogOpen).toBeFalse();
