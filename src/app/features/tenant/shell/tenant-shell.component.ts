@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterLinkAc
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { AuthService } from '../../../core/auth/auth.service';
 import { greetingFor } from '../../../core/greeting';
-import { groupNav, availableNav } from '../../../core/nav/tenant-nav';
+import { groupNav, availableNav, splitNav } from '../../../core/nav/tenant-nav';
 import { Notifier } from '../../../core/notifier.service';
 import { ThemeService } from '../../../core/theme/theme.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
@@ -43,6 +43,8 @@ export class TenantShellComponent {
   private readonly notifier = inject(Notifier);
 
   readonly groups = computed(() => groupNav(availableNav(permission => this.auth.can(permission))));
+  readonly menu = computed(() => splitNav(this.groups()));
+  readonly secondaryItems = computed(() => this.menu().secondary.flatMap(group => group.items));
   readonly profileName = computed(() => this.auth.profile()?.fullName ?? '');
   readonly expanded = signal(localStorage.getItem(SIDEBAR_KEY) !== 'collapsed');
   readonly compact = signal(false);

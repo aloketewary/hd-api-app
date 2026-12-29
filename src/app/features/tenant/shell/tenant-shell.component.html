@@ -47,8 +47,8 @@
   </header>
   @if (!compact()) {
     <aside class="side tenant-sidebar" [class.is-collapsed]="!expanded()" aria-label="Workspace sections">
-      <nav class="side-nav">
-        @for (group of groups(); track group.id) {
+      <nav class="side-nav side-primary" aria-label="Main menu">
+        @for (group of menu().primary; track group.id) {
           @if (group.label) {
             @if (expanded()) {
               <p class="group-label">{{ group.label }}</p>
@@ -65,6 +65,22 @@
           }
         }
       </nav>
+      @if (secondaryItems().length > 0) {
+        <nav class="side-nav side-secondary" aria-label="Manage workspace">
+          @if (expanded()) {
+            <p class="group-label">Manage</p>
+          } @else {
+            <hr class="group-rule" aria-hidden="true" />
+          }
+          @for (item of secondaryItems(); track item.id) {
+            <a class="side-link" [routerLink]="tenants.link(item.path)" routerLinkActive="is-active"
+              ariaCurrentWhenActive="page" [attr.title]="expanded() ? null : item.label">
+              <svg [pIcon]="item.icon" aria-hidden="true"></svg>
+              <span class="side-label">{{ item.label }}</span>
+            </a>
+          }
+        </nav>
+      }
       <button type="button" class="side-link side-toggle" (click)="toggleSidebar()"
         [attr.title]="expanded() ? null : 'Expand sidebar'">
         <svg [pIcon]="expanded() ? 'chevron-left' : 'chevron-right'" aria-hidden="true"></svg>
@@ -81,8 +97,8 @@
   </main>
 </div>
 <p-drawer [(visible)]="drawerOpen" position="left" [header]="name" styleClass="tenant-navigation-drawer">
-  <nav class="drawer-nav" aria-label="Workspace sections">
-    @for (group of groups(); track group.id) {
+  <nav class="drawer-nav" aria-label="Main menu">
+    @for (group of menu().primary; track group.id) {
       @if (group.label) {
         <p class="group-label">{{ group.label }}</p>
       }
@@ -95,5 +111,17 @@
       }
     }
   </nav>
+  @if (secondaryItems().length > 0) {
+    <nav class="drawer-nav drawer-secondary" aria-label="Manage workspace">
+      <p class="group-label">Manage</p>
+      @for (item of secondaryItems(); track item.id) {
+        <a class="side-link" [routerLink]="tenants.link(item.path)" routerLinkActive="is-active"
+          ariaCurrentWhenActive="page" (click)="drawerOpen = false">
+          <svg [pIcon]="item.icon" aria-hidden="true"></svg>
+          <span class="side-label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  }
 </p-drawer>
 <app-account-panel [(open)]="accountOpen" (signOut)="signOut()" />

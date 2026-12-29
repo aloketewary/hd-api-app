@@ -1,4 +1,4 @@
-import { TENANT_NAV, availableNav, groupNav, visibleNav } from './tenant-nav';
+import { TENANT_NAV, availableNav, groupNav, splitNav, visibleNav } from './tenant-nav';
 
 describe('tenant navigation', () => {
   const holding = (...codes: string[]) => (permission: string) => codes.includes(permission);
@@ -44,6 +44,20 @@ describe('tenant navigation', () => {
     const groups = groupNav(visibleNav(holding('stock.view')));
     expect(groups.map(group => group.label)).toEqual([null, 'Inventory']);
     expect(ids(groups[1].items)).toEqual(['stock', 'locations']);
+  });
+
+  it('puts daily work in the primary menu and administration in the secondary menu', () => {
+    const everything = new Set(TENANT_NAV.flatMap(item => item.permissions));
+    const { primary, secondary } = splitNav(groupNav(visibleNav(permission => everything.has(permission))));
+    expect(primary.map(group => group.id)).toEqual(['overview', 'catalog', 'inventory', 'sales']);
+    expect(secondary.map(group => group.id)).toEqual(['people', 'workspace']);
+    expect(ids(secondary.flatMap(group => group.items))).toEqual(['users', 'roles', 'billing-settings', 'settings']);
+  });
+
+  it('leaves the secondary menu empty for someone with no administration permissions', () => {
+    const { primary, secondary } = splitNav(groupNav(visibleNav(holding('stock.view'))));
+    expect(primary.length).toBe(2);
+    expect(secondary).toEqual([]);
   });
 
   it('has unique ids and paths', () => {
