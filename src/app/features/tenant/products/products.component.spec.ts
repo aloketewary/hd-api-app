@@ -17,7 +17,7 @@ describe('ProductsComponent', () => {
   ];
   const bolt: VariantRow = {
     id: 'v1', productId: 'p1', productName: 'Hex bolt', localName: 'Bolt', code: 'HB-8', variantName: 'M8',
-    unitId: 'u-pc', unitSymbol: 'pc', stock: 10, buyPrice: 2, wholesalePrice: 3, sellingPrice: 4, onSale: false, salePrice: 0, isActive: true
+    unitId: 'u-pc', unitSymbol: 'pc', stock: 10, buyPrice: 2, wholesalePrice: 3, sellingPrice: 4, onSale: false, salePrice: 0, taxRatePct: 18, isActive: true
   };
 
   beforeEach(() => {
@@ -112,6 +112,35 @@ describe('ProductsComponent', () => {
     expect(productsSpy.save).toHaveBeenCalledOnceWith(jasmine.objectContaining({ variantId: 'v1', productName: 'Hex bolt', sellingPrice: 4.5, code: 'HB-8' }));
   });
 
+  it('stores a tax rate for a new variant only when it is above zero', async () => {
+    component.form.patchValue({ productName: 'Nail', unitId: 'u-kg', sellingPrice: 3 });
+    await component.save();
+    expect(productsSpy.save.calls.mostRecent().args[0].taxRatePct).toBeNull();
+    component.form.patchValue({ productName: 'Screw', unitId: 'u-kg', sellingPrice: 3, taxRatePct: 12 });
+    await component.save();
+    expect(productsSpy.save.calls.mostRecent().args[0].taxRatePct).toBe(12);
+  });
+  it('shows the current tax rate when editing, and stores only a changed one', async () => {
+    component.edit(bolt);
+    expect(component.form.value.taxRatePct).toBe(18);
+    await component.save();
+    expect(productsSpy.save.calls.mostRecent().args[0].taxRatePct).toBeNull();
+    component.edit(bolt);
+    component.form.patchValue({ taxRatePct: 5 });
+    await component.save();
+    expect(productsSpy.save.calls.mostRecent().args[0].taxRatePct).toBe(5);
+    component.edit(bolt);
+    component.form.patchValue({ taxRatePct: 0 });
+    await component.save();
+    expect(productsSpy.save.calls.mostRecent().args[0].taxRatePct).toBe(0);
+  });
+  it('refuses a tax rate above 100', async () => {
+    component.edit(bolt);
+    component.form.patchValue({ taxRatePct: 101 });
+    await component.save();
+    expect(productsSpy.save).not.toHaveBeenCalled();
+    expect(component.fieldError('taxRatePct')).toBe('Enter a percentage from 0 to 100.');
+  });
   it('shows the sentence the database sent when saving is refused', async () => {
     spyOn(console, 'error');
     productsSpy.save.and.rejectWith({ code: 'P0001', message: 'The code "HB-8" is already used by another variant.' });

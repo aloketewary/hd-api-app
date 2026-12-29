@@ -19,7 +19,7 @@ describe('tenant navigation', () => {
   });
 
   it('keeps people and workspace pages behind their own permission', () => {
-    expect(ids(visibleNav(holding('users.manage', 'settings.manage')))).toEqual(['dashboard', 'users', 'settings']);
+    expect(ids(visibleNav(holding('users.manage', 'settings.manage')))).toEqual(['dashboard', 'users', 'billing-settings', 'settings']);
   });
 
   it('shows contacts to people who manage them, under Sales', () => {

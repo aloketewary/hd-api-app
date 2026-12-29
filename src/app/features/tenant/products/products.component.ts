@@ -55,6 +55,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     sellingPrice: [0, [Validators.required, Validators.min(0)]],
     onSale: [false],
     salePrice: [0, [Validators.required, Validators.min(0)]],
+    taxRatePct: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
     isActive: [true]
   });
   saving = false;
@@ -100,6 +101,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
     if (control.hasError('min')) {
       return 'Cannot be negative.';
+    }
+    if (control.hasError('max')) {
+      return 'Enter a percentage from 0 to 100.';
     }
     if (control.hasError('maxlength')) {
       return `Use ${control.getError('maxlength').requiredLength} characters at most.`;
@@ -171,7 +175,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.form.reset({
       productName: row.productName, localName: row.localName, code: row.code, variantName: row.variantName,
       unitId: row.unitId, stock: row.stock, buyPrice: row.buyPrice ?? 0, wholesalePrice: row.wholesalePrice,
-      sellingPrice: row.sellingPrice, onSale: row.onSale, salePrice: row.salePrice, isActive: row.isActive
+      sellingPrice: row.sellingPrice, onSale: row.onSale, salePrice: row.salePrice, taxRatePct: row.taxRatePct, isActive: row.isActive
     });
     // Stock of an existing variant is counted per location on the Stock page, so it is only shown here.
     this.form.controls['stock'].disable();
@@ -184,7 +188,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.form.controls['stock'].enable();
     this.form.reset({
       productName: '', localName: '', code: '', variantName: '', unitId: this.units[0]?.id ?? '', stock: 0,
-      buyPrice: 0, wholesalePrice: 0, sellingPrice: 0, onSale: false, salePrice: 0, isActive: true
+      buyPrice: 0, wholesalePrice: 0, sellingPrice: 0, onSale: false, salePrice: 0, taxRatePct: 0, isActive: true
     });
     this.saveError = null;
     this.submitted = false;
@@ -216,7 +220,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
         sellingPrice: Number(value.sellingPrice),
         onSale: !!value.onSale,
         salePrice: Number(value.salePrice),
-        isActive: !!value.isActive
+        isActive: !!value.isActive,
+        // A new variant starts at 0 percent, so only a rate above 0 needs storing. An edit stores only a changed rate.
+        taxRatePct: this.editing
+          ? (Number(value.taxRatePct) === this.editing.taxRatePct ? null : Number(value.taxRatePct))
+          : (Number(value.taxRatePct) > 0 ? Number(value.taxRatePct) : null)
       });
       this.notifier.info(`${value.productName.trim()} was saved.`);
       this.closeDialog();

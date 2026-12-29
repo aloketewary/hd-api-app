@@ -52,6 +52,20 @@
         </fieldset>
       }
 
+      @if (givesDiscounts && !editing?.isSystem) {
+        <div class="pf-field">
+          <label for="roleDiscount">Largest discount (%)</label>
+          <input pInputText id="roleDiscount" type="number" inputmode="decimal" min="0" max="100" step="any" formControlName="maxDiscountPct"
+            aria-describedby="roleDiscount-hint" [attr.aria-invalid]="fieldError('maxDiscountPct') ? 'true' : null" />
+          <small id="roleDiscount-hint" class="pf-hint is-tight">
+            The most a person with this role can take off one item, as a percentage of its price. 0 allows none.
+            People who can also go beyond the discount a role may apply are not limited.
+          </small>
+          @if (fieldError('maxDiscountPct'); as error) {
+            <small class="pf-error" role="alert">{{ error }}</small>
+          }
+        </div>
+      }
       <div class="roles-actions">
         @if (!editing?.isSystem) {
           <p-button type="submit" [label]="saving ? 'Saving...' : (editing ? 'Save changes' : 'Create role')" [disabled]="saving" />
@@ -90,7 +104,12 @@
               <div class="pf-ident-name">{{ role.name }}@if (role.isSystem) { <span class="roles-lock">(locked)</span> }</div>
               @if (role.description) { <div class="pf-ident-sub">{{ role.description }}</div> }
             </td>
-            <td>{{ describe(role) }}</td>
+            <td>
+              {{ describe(role) }}
+              @if (discountNote(role); as note) {
+                <div class="pf-ident-sub">{{ note }}</div>
+              }
+            </td>
             <td class="roles-row-actions">
               <p-button type="button" severity="secondary" [outlined]="true" [label]="role.isSystem ? 'View' : 'Edit'"
                 [attr.aria-label]="(role.isSystem ? 'View ' : 'Edit ') + role.name" (onClick)="edit(role)" />

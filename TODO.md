@@ -16,12 +16,12 @@ Things deliberately left for later. Each item says why it is not done yet.
 
 ## Billing
 - [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270106000000_sales_metrics.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
-- [ ] **Discount limit per role in the UI.** `roles.max_discount_pct` and `set_role_max_discount` exist, but the Roles page has no field for them. Seeded limits: Billing 5, Sales 5, Store Manager 20 (the Store Manager role also holds `discounts.override`, so its limit does not bind).
-- [ ] **Tax rate on a product.** `product_variants.tax_rate_pct` exists (default 0, added on top of the price) but Products has no field for it, and import does not read it.
-- [ ] **Workspace billing settings in the UI.** `tenants.gstin`, `fy_start_month` (default April) and `timezone` (default Asia/Kolkata) have no settings page yet. The timezone decides "today" and the financial year.
+- [x] **Discount limit per role in the UI.** Done on the Roles page (shown for roles that can apply discounts). Seeded limits: Billing 5, Sales 5, Store Manager 20 (the Store Manager role also holds `discounts.override`, so its limit does not bind).
+- [x] **Tax rate on a product.** Done: a Tax (%) field on the Products form. Still open: the Excel import does not read a tax column, so imported products start at 0 percent.
+- [x] **Workspace billing settings in the UI.** Done: Workspace > Billing (GST number, financial year start, time zone).
 - [ ] **Editable bill number prefix.** The prefix comes from the first letters of the location name (a digit is added if two locations match). There is no way to change it yet.
 - [ ] **Cost on bills for margin reports.** `bill_items.unit_cost` is stored and hidden from clients. A permission-checked reader (for `products.cost.view`) comes with the margin report.
-- [ ] **Shop name, address and GSTIN on the printed bill.** The bill shows the location's name and address and the customer's GSTIN. The workspace's own GSTIN (`tenants.gstin`) is not shown, because no page edits it yet.
+- [ ] **Shop name, address and GSTIN on the printed bill.** The bill shows the location's name and address and the customer's GSTIN. The workspace's own GSTIN can now be set (Workspace > Billing) but is not printed yet: `get_bill` does not return it.
 - [ ] **Bill dates in the workspace time zone.** Dates on the bill pages use the browser's time zone. The database uses `tenants.timezone` for numbering and for "today".
 - [ ] **Check printing on a real printer.** A4 and 80 mm output was checked only with the browser's print emulation.
 - [ ] **Returns and credit notes.** Only whole-bill voids exist.

@@ -104,6 +104,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/tenant/roles/roles.component').then(m => m.RolesComponent)
           },
           {
+            path: 'billing-settings',
+            canActivate: [permissionGuard('settings.manage')],
+            loadComponent: () => import('./features/tenant/billing-settings/billing-settings.component').then(m => m.BillingSettingsComponent)
+          },
+          {
             path: 'settings',
             canActivate: [permissionGuard('settings.manage')],
             loadComponent: () => import('./features/tenant/settings/settings.component').then(m => m.SettingsComponent)

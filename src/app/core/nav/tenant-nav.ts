@@ -56,6 +56,8 @@ export const TENANT_NAV: readonly NavItem[] = [
     permissions: ['users.manage'], description: 'Invite your team and manage who can sign in.' },
   { id: 'roles', label: 'Roles', path: '/home/roles', icon: 'key', group: 'people',
     permissions: ['roles.manage'], description: 'Choose what each role can see and do.' },
+  { id: 'billing-settings', label: 'Billing', path: '/home/billing-settings', icon: 'percentage', group: 'workspace',
+    permissions: ['settings.manage'], description: 'GST number, financial year and time zone.' },
   { id: 'settings', label: 'Branding', path: '/home/settings', icon: 'palette', group: 'workspace',
     permissions: ['settings.manage'], description: 'Name, colour and logo of your workspace.' }
 ];

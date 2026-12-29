@@ -35,7 +35,8 @@ export class RolesComponent implements OnInit {
   editing: RoleRow | null = null;
   readonly form: UntypedFormGroup = inject(UntypedFormBuilder).group({
     name: ['', [Validators.required, Validators.maxLength(60)]],
-    description: ['', [Validators.maxLength(300)]]
+    description: ['', [Validators.maxLength(300)]],
+    maxDiscountPct: [0, [Validators.required, Validators.min(0), Validators.max(100)]]
   });
   selected = new Set<string>();
   saving = false;
@@ -47,7 +48,7 @@ export class RolesComponent implements OnInit {
     void this.load();
   }
 
-  fieldError(name: 'name' | 'description'): string | null {
+  fieldError(name: 'name' | 'description' | 'maxDiscountPct'): string | null {
     const control = this.form.controls[name];
     if (!control.touched && !this.submitted) {
       return null;
@@ -58,7 +59,15 @@ export class RolesComponent implements OnInit {
     if (control.hasError('maxlength')) {
       return `Use ${control.getError('maxlength').requiredLength} characters at most.`;
     }
+    if (control.hasError('min') || control.hasError('max')) {
+      return 'Enter a percentage from 0 to 100.';
+    }
     return null;
+  }
+
+  /** The discount limit only means something for a role that may give discounts. */
+  get givesDiscounts(): boolean {
+    return this.selected.has('discounts.apply');
   }
 
   /**
@@ -90,6 +99,14 @@ export class RolesComponent implements OnInit {
     return role.permissions.length === 0 ? 'No permissions' : `${role.permissions.length} of ${this.total} permissions`;
   }
 
+  /** "Discounts up to 5%", or nothing for a role that cannot give discounts. */
+  discountNote(role: RoleRow): string {
+    if (role.isSystem || !role.permissions.includes('discounts.apply')) {
+      return '';
+    }
+    return role.permissions.includes('discounts.override') ? 'Discounts: no limit' : `Discounts up to ${role.maxDiscountPct}%`;
+  }
+
   get total(): number {
     return this.groups.reduce((sum, group) => sum + group.items.length, 0);
   }
@@ -111,7 +128,7 @@ export class RolesComponent implements OnInit {
 
   edit(role: RoleRow): void {
     this.editing = role;
-    this.form.reset({ name: role.name, description: role.description });
+    this.form.reset({ name: role.name, description: role.description, maxDiscountPct: role.maxDiscountPct });
     this.selected = new Set(role.permissions);
     this.saveError = null;
     this.submitted = false;
@@ -119,7 +136,7 @@ export class RolesComponent implements OnInit {
 
   startNew(): void {
     this.editing = null;
-    this.form.reset({ name: '', description: '' });
+    this.form.reset({ name: '', description: '', maxDiscountPct: 0 });
     this.selected = new Set();
     this.saveError = null;
     this.submitted = false;
@@ -137,8 +154,9 @@ export class RolesComponent implements OnInit {
     }
     this.saving = true;
     try {
-      const { name, description } = this.form.value;
-      await this.roles.save(this.editing?.id ?? null, name.trim(), (description ?? '').trim(), [...this.selected]);
+      const { name, description, maxDiscountPct } = this.form.value;
+      const limit = this.givesDiscounts ? Math.round(Number(maxDiscountPct) * 100) / 100 : null;
+      await this.roles.save(this.editing?.id ?? null, name.trim(), (description ?? '').trim(), [...this.selected], limit);
       this.notifier.info(this.editing ? `${name.trim()} was updated.` : `${name.trim()} was created.`);
       this.startNew();
       await this.load();

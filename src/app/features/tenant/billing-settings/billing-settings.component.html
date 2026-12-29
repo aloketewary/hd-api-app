@@ -1,0 +1,59 @@
+<app-platform-page-header eyebrow="Workspace" heading="Billing"
+  intro="Your GST number, when your financial year starts, and the time zone that decides what today is." />
+<section class="bs">
+  @if (loadError) {
+    <div class="pf-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  }
+  @if (saveError) {
+    <div class="pf-banner" role="alert">{{ saveError }}</div>
+  }
+  @if (loading) {
+    <p class="pf-hint is-tight" role="status">Loading.</p>
+  } @else if (current) {
+    <form class="bs-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="bs-field">
+        <label for="bsGstin">GST number (optional)</label>
+        <input pInputText id="bsGstin" formControlName="gstin" autocomplete="off" autocapitalize="characters"
+          [attr.aria-invalid]="fieldError('gstin') ? 'true' : null" [attr.aria-describedby]="fieldError('gstin') ? 'bsGstin-error' : null" />
+        @if (fieldError('gstin'); as error) {
+          <small id="bsGstin-error" class="pf-error">{{ error }}</small>
+        }
+      </div>
+      <div class="bs-field">
+        <label for="bsMonth">Financial year starts in</label>
+        <select id="bsMonth" class="bs-select" formControlName="fyStartMonth" aria-describedby="bsMonth-hint">
+          @for (month of months; track month.value) {
+            <option [ngValue]="month.value">{{ month.label }}</option>
+          }
+        </select>
+        <small id="bsMonth-hint" class="pf-hint is-tight">
+          A bill made today is numbered in {{ financialYearExample }}. Bill numbers start again from 1 each financial year.
+        </small>
+        @if (changedYearStart) {
+          <small class="bs-warn" role="status">Changing this now changes which year new bills belong to, and may restart their numbers.</small>
+        }
+      </div>
+      <div class="bs-field">
+        <label for="bsZone">Time zone</label>
+        <input pInputText id="bsZone" formControlName="timezone" autocomplete="off" list="bsZones" spellcheck="false"
+          [attr.aria-invalid]="fieldError('timezone') ? 'true' : null" [attr.aria-describedby]="fieldError('timezone') ? 'bsZone-error' : 'bsZone-hint'" />
+        <datalist id="bsZones">
+          @for (zone of zones; track zone) {
+            <option [value]="zone"></option>
+          }
+        </datalist>
+        @if (fieldError('timezone'); as error) {
+          <small id="bsZone-error" class="pf-error">{{ error }}</small>
+        } @else {
+          <small id="bsZone-hint" class="pf-hint is-tight">For example Asia/Kolkata. Start typing to see the list.</small>
+        }
+      </div>
+      <div class="bs-actions">
+        <p-button type="submit" [label]="saving ? 'Saving...' : 'Save billing settings'" [disabled]="saving" />
+      </div>
+    </form>
+  }
+</section>

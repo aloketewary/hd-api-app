@@ -14,8 +14,8 @@ describe('RolesComponent', () => {
     { code: 'products.manage', group: 'Products', description: 'Change products.' },
     { code: 'roles.manage', group: 'People', description: 'Edit roles.' }
   ];
-  const admin: RoleRow = { id: 'r1', name: 'Admin', description: 'Full access.', isSystem: true, permissions: ['products.manage', 'products.view', 'roles.manage'] };
-  const staff: RoleRow = { id: 'r2', name: 'Staff', description: 'Looks up.', isSystem: false, permissions: ['products.view'] };
+  const admin: RoleRow = { id: 'r1', name: 'Admin', description: 'Full access.', isSystem: true, permissions: ['products.manage', 'products.view', 'roles.manage'], maxDiscountPct: 0 };
+  const staff: RoleRow = { id: 'r2', name: 'Staff', description: 'Looks up.', isSystem: false, permissions: ['products.view'], maxDiscountPct: 0 };
 
   beforeEach(() => {
     held = ['products.view', 'roles.manage'];
@@ -71,10 +71,10 @@ describe('RolesComponent', () => {
     await component.load();
     rolesSpy.list.calls.reset();
     component.startNew();
-    component.form.setValue({ name: ' Cashier ', description: ' Sells. ' });
+    component.form.patchValue({ name: ' Cashier ', description: ' Sells. ' });
     component.toggle('products.view');
     await component.save();
-    expect(rolesSpy.save).toHaveBeenCalledOnceWith(null, 'Cashier', 'Sells.', ['products.view']);
+    expect(rolesSpy.save).toHaveBeenCalledOnceWith(null, 'Cashier', 'Sells.', ['products.view'], null);
     expect(notifierSpy.info).toHaveBeenCalledWith('Cashier was created.');
     expect(component.form.value.name).toBe('');
     expect(component.selected.size).toBe(0);
@@ -87,7 +87,7 @@ describe('RolesComponent', () => {
     component.form.patchValue({ name: 'Counter staff' });
     component.toggle('products.view');
     await component.save();
-    expect(rolesSpy.save).toHaveBeenCalledOnceWith('r2', 'Counter staff', 'Looks up.', []);
+    expect(rolesSpy.save).toHaveBeenCalledOnceWith('r2', 'Counter staff', 'Looks up.', [], null);
     expect(notifierSpy.info).toHaveBeenCalledWith('Counter staff was updated.');
   });
 
@@ -102,7 +102,7 @@ describe('RolesComponent', () => {
     spyOn(console, 'error');
     rolesSpy.save.and.rejectWith({ code: 'P0001', message: 'You can only give permissions you hold yourself.' });
     component.startNew();
-    component.form.setValue({ name: 'Grab', description: '' });
+    component.form.patchValue({ name: 'Grab', description: '' });
     await component.save();
     expect(component.saveError).toBe('You can only give permissions you hold yourself.');
     expect(component.saving).toBeFalse();
@@ -124,5 +124,52 @@ describe('RolesComponent', () => {
     await component.load();
     await component.remove(admin);
     expect(rolesSpy.remove).not.toHaveBeenCalled();
+  });
+
+  describe('discount limit', () => {
+    const seller: RoleRow = { id: 'r3', name: 'Seller', description: '', isSystem: false, permissions: ['discounts.apply', 'products.view'], maxDiscountPct: 5 };
+
+    it('shows the limit only for a role that may give discounts', async () => {
+      await component.load();
+      component.startNew();
+      expect(component.givesDiscounts).toBeFalse();
+      component.toggle('discounts.apply');
+      expect(component.givesDiscounts).toBeTrue();
+    });
+
+    it('describes the limit in the list, and says when there is none', () => {
+      expect(component.discountNote(seller)).toBe('Discounts up to 5%');
+      expect(component.discountNote({ ...seller, permissions: [...seller.permissions, 'discounts.override'] })).toBe('Discounts: no limit');
+      expect(component.discountNote(staff)).toBe('');
+      expect(component.discountNote(admin)).toBe('');
+    });
+
+    it('loads the current limit into the form and saves a changed one', async () => {
+      held = ['discounts.apply', 'roles.manage'];
+      await component.load();
+      component.edit(seller);
+      expect(component.form.value.maxDiscountPct).toBe(5);
+      component.form.patchValue({ maxDiscountPct: 7.456 });
+      await component.save();
+      expect(rolesSpy.save).toHaveBeenCalledOnceWith('r3', 'Seller', '', ['discounts.apply', 'products.view'], 7.46);
+    });
+
+    it('sends no limit for a role that cannot give discounts', async () => {
+      await component.load();
+      component.edit(staff);
+      component.form.patchValue({ maxDiscountPct: 40 });
+      await component.save();
+      expect(rolesSpy.save.calls.mostRecent().args[4]).toBeNull();
+    });
+
+    it('refuses a limit outside 0 to 100', async () => {
+      held = ['discounts.apply', 'roles.manage'];
+      await component.load();
+      component.edit(seller);
+      component.form.patchValue({ maxDiscountPct: 101 });
+      await component.save();
+      expect(rolesSpy.save).not.toHaveBeenCalled();
+      expect(component.fieldError('maxDiscountPct')).toBe('Enter a percentage from 0 to 100.');
+    });
   });
 });

@@ -27,7 +27,8 @@ begin
   foreach v_name in array array[
     'save_party', 'list_parties', 'create_bill', 'void_bill', 'list_bills', 'get_bill', 'list_my_locations',
     'search_sellable_items', 'set_role_max_discount', 'dashboard_kpis', 'stock_cost_value', 'stock_movement_series',
-    'recent_stock_activity', 'sales_summary', 'sales_series', 'top_products', 'current_tenant_timezone'] loop
+    'recent_stock_activity', 'sales_summary', 'sales_series', 'top_products', 'current_tenant_timezone',
+    'get_billing_settings', 'save_billing_settings', 'set_variant_tax_rate'] loop
     if not exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
                     where n.nspname = 'public' and p.proname = v_name) then
       v_problems := v_problems || ('function ' || v_name || ' is missing');
@@ -42,6 +43,10 @@ begin
   if exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
               where n.nspname = 'public' and p.proname = 'take_bill_number' and has_function_privilege('authenticated', p.oid, 'execute')) then
     v_problems := array_append(v_problems, 'take_bill_number can be run by signed-in users (it must stay internal)');
+  end if;
+  if not exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'list_variants' and pg_get_function_result(p.oid) like '%tax_rate_pct%') then
+    v_problems := array_append(v_problems, 'list_variants does not return tax_rate_pct');
   end if;
   -- Columns.
   for v_name, v_code in

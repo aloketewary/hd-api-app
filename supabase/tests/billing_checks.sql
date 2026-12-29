@@ -542,4 +542,80 @@ begin
   perform pg_temp.expect_fail('B12.13', format($q$select * from public.search_sellable_items(%L, '')$q$, pg_temp.fx('main')), 'permission denied%');
   reset role;
 end $$;
+-- B13 billing settings: who may read and change them, and what is checked.
+do $$
+declare
+  r record;
+  v_bolt uuid := pg_temp.fx('bolt');
+begin
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  select * into r from public.get_billing_settings();
+  if r.gstin is not null or r.fy_start_month <> 4 or r.timezone <> 'Asia/Kolkata' then raise exception 'FAIL B13.1: defaults are % / % / %', r.gstin, r.fy_start_month, r.timezone; end if;
+  perform public.save_billing_settings(' 27aapfu0939f1zv ', 1, ' Asia/Dubai ');
+  select * into r from public.get_billing_settings();
+  if r.gstin <> '27AAPFU0939F1ZV' or r.fy_start_month <> 1 or r.timezone <> 'Asia/Dubai' then raise exception 'FAIL B13.2: saved settings are % / % / %', r.gstin, r.fy_start_month, r.timezone; end if;
+  -- A blank GSTIN clears it.
+  perform public.save_billing_settings('  ', 4, 'Asia/Kolkata');
+  if (select gstin from public.get_billing_settings()) is not null then raise exception 'FAIL B13.3: a blank GSTIN was kept'; end if;
+  perform pg_temp.expect_fail('B13.4', $q$select public.save_billing_settings('12345', 4, 'Asia/Kolkata')$q$, 'A GSTIN has 15 letters%');
+  perform pg_temp.expect_fail('B13.5', $q$select public.save_billing_settings(null, 13, 'Asia/Kolkata')$q$, 'Choose the month your financial year starts%');
+  perform pg_temp.expect_fail('B13.6', $q$select public.save_billing_settings(null, 4, 'Mars/Olympus')$q$, 'Choose a time zone from the list%');
+  perform pg_temp.expect_fail('B13.7', $q$select public.save_billing_settings(null, 4, '')$q$, 'Choose a time zone from the list%');
+  -- Billing may not read or change the workspace settings. Another workspace's settings are its own.
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a002');
+  perform pg_temp.expect_fail('B13.8', 'select * from public.get_billing_settings()', 'You are not allowed to change settings.');
+  perform pg_temp.expect_fail('B13.9', $q$select public.save_billing_settings(null, 4, 'Asia/Kolkata')$q$, 'You are not allowed to change settings.');
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000b001');
+  perform public.save_billing_settings('27AAPFU0939F1ZV', 7, 'Europe/London');
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  if (select timezone from public.get_billing_settings()) <> 'Asia/Kolkata' then raise exception 'FAIL B13.10: another workspace changed these settings'; end if;
+  reset role;
+  set local role anon;
+  perform pg_temp.expect_fail('B13.11', 'select * from public.get_billing_settings()', 'permission denied%');
+  perform pg_temp.expect_fail('B13.12', $q$select public.save_billing_settings(null, 4, 'Asia/Kolkata')$q$, 'permission denied%');
+  reset role;
+  -- The financial year follows the setting: a bill made now takes its number from the year the workspace uses.
+  update public.tenants set fy_start_month = 1 where slug = 'bill-a';
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  if (select number from public.bills where id = public.create_bill(gen_random_uuid(), pg_temp.fx('main'), null,
+        jsonb_build_array(jsonb_build_object('variant_id', pg_temp.fx('nut'), 'quantity', 1)), jsonb_build_array(jsonb_build_object('mode', 'cash', 'amount', 5)))
+     ) <> 'MS/' || extract(year from (now() at time zone 'Asia/Kolkata'))::int || '/00001' then
+    raise exception 'FAIL B13.13: the bill number ignores the financial year setting';
+  end if;
+  reset role;
+end $$;
+-- B14 tax rate of a variant, and the catalog list that carries it.
+do $$
+declare
+  v_nut uuid := pg_temp.fx('nut');
+begin
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  if (select tax_rate_pct from public.list_variants('NT-1')) <> 0 then raise exception 'FAIL B14.1: nut starts with a tax rate'; end if;
+  perform public.set_variant_tax_rate(v_nut, 12.345);
+  if (select tax_rate_pct from public.list_variants('NT-1')) <> 12.35 then raise exception 'FAIL B14.2: the tax rate was not stored rounded'; end if;
+  if (select tax_rate_pct from public.search_sellable_items(pg_temp.fx('main'), 'NT-1')) <> 12.35 then raise exception 'FAIL B14.3: the counter does not see the new rate'; end if;
+  perform pg_temp.expect_fail('B14.4', format($q$select public.set_variant_tax_rate(%L, 100.01)$q$, v_nut), 'A tax rate is between 0 and 100 percent.');
+  perform pg_temp.expect_fail('B14.5', format($q$select public.set_variant_tax_rate(%L, -1)$q$, v_nut), 'A tax rate is between 0 and 100 percent.');
+  perform pg_temp.expect_fail('B14.6', format($q$select public.set_variant_tax_rate(%L, null)$q$, v_nut), 'A tax rate is between 0 and 100 percent.');
+  perform pg_temp.expect_fail('B14.7', format($q$select public.set_variant_tax_rate(%L, 5)$q$, gen_random_uuid()), 'That variant no longer exists.');
+  -- Billing may sell and read the list but not change a rate. Another workspace cannot reach this variant.
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a002');
+  perform pg_temp.expect_fail('B14.8', format($q$select public.set_variant_tax_rate(%L, 5)$q$, v_nut), 'You are not allowed to change products.');
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000b001');
+  perform pg_temp.expect_fail('B14.9', format($q$select public.set_variant_tax_rate(%L, 5)$q$, v_nut), 'That variant no longer exists.');
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  -- The new rate is used by the next bill: 2 x 5 = 10, 12.35 percent tax = 1.24 (1.235 rounds up).
+  if (select grand_total from public.bills where id = public.create_bill(gen_random_uuid(), pg_temp.fx('main'), null,
+        jsonb_build_array(jsonb_build_object('variant_id', v_nut, 'quantity', 2)), jsonb_build_array(jsonb_build_object('mode', 'cash', 'amount', 11.24)))) <> 11.24 then
+    raise exception 'FAIL B14.10: the bill does not use the stored tax rate';
+  end if;
+  reset role;
+  set local role anon;
+  perform pg_temp.expect_fail('B14.11', format($q$select public.set_variant_tax_rate(%L, 5)$q$, v_nut), 'permission denied%');
+  perform pg_temp.expect_fail('B14.12', $q$select * from public.list_variants()$q$, 'permission denied%');
+  reset role;
+end $$;
 rollback;

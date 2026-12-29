@@ -19,6 +19,8 @@ export interface VariantRow {
   sellingPrice: number;
   onSale: boolean;
   salePrice: number;
+  /** Tax added on top of the price, in percent. */
+  taxRatePct: number;
   isActive: boolean;
 }
 
@@ -41,6 +43,8 @@ export interface SaveVariantRequest {
   onSale: boolean;
   salePrice: number;
   isActive: boolean;
+  /** The tax rate to store after saving, or null to leave it as it is. */
+  taxRatePct?: number | null;
 }
 
 /**
@@ -72,6 +76,7 @@ export class ProductsService {
       sellingPrice: Number(row.selling_price),
       onSale: row.on_sale,
       salePrice: Number(row.sale_price),
+      taxRatePct: Number(row.tax_rate_pct ?? 0),
       isActive: row.is_active
     }));
     if (rows.length > 0 && this.auth.can('products.cost.view')) {
@@ -94,7 +99,7 @@ export class ProductsService {
   }
 
   async save(request: SaveVariantRequest): Promise<void> {
-    const { error } = await this.supabase.rpc('save_variant', {
+    const { data, error } = await this.supabase.rpc('save_variant', {
       p_variant_id: request.variantId,
       p_product_name: request.productName,
       p_local_name: request.localName,
@@ -111,6 +116,12 @@ export class ProductsService {
     });
     if (error) {
       throw error;
+    }
+    if (request.taxRatePct !== undefined && request.taxRatePct !== null) {
+      const tax = await this.supabase.rpc('set_variant_tax_rate', { p_variant_id: String(data), p_pct: request.taxRatePct });
+      if (tax.error) {
+        throw tax.error;
+      }
     }
   }
 

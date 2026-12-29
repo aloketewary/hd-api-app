@@ -13,6 +13,8 @@ export interface RoleRow {
   description: string;
   isSystem: boolean;
   permissions: string[];
+  /** The largest discount, in percent of an item's price, a person with this role may give on a bill. */
+  maxDiscountPct: number;
 }
 
 /**
@@ -39,7 +41,7 @@ export class RolesService {
     const [roles, grants] = await Promise.all([
       this.supabase
         .from('roles')
-        .select('id, name, description, is_system')
+        .select('id, name, description, is_system, max_discount_pct')
         .order('is_system', { ascending: false })
         .order('name', { ascending: true }),
       this.supabase.from('role_permissions').select('role_id, permission_code')
@@ -59,16 +61,18 @@ export class RolesService {
       name: row.name,
       description: row.description,
       isSystem: row.is_system,
-      permissions: (byRole.get(row.id) ?? []).sort()
+      permissions: (byRole.get(row.id) ?? []).sort(),
+      maxDiscountPct: Number(row.max_discount_pct ?? 0)
     }));
   }
 
   /**
-   * Creates a role (roleId null) or updates one, with its permissions, in one step.
+   * Creates a role (roleId null) or updates one, with its permissions, in one step. A discount limit, when given, is
+   * saved right after. The role keeps its old limit (0 for a new role, which allows no discount) if that second step fails.
    * @throws an Error whose message is a plain sentence, such as 'A role called "Cashier" already exists.'
    */
-  async save(roleId: string | null, name: string, description: string, permissions: string[]): Promise<void> {
-    const { error } = await this.supabase.rpc('save_role', {
+  async save(roleId: string | null, name: string, description: string, permissions: string[], maxDiscountPct: number | null = null): Promise<void> {
+    const { data, error } = await this.supabase.rpc('save_role', {
       p_role_id: roleId,
       p_name: name,
       p_description: description,
@@ -76,6 +80,12 @@ export class RolesService {
     });
     if (error) {
       throw error;
+    }
+    if (maxDiscountPct !== null) {
+      const limit = await this.supabase.rpc('set_role_max_discount', { p_role_id: roleId ?? String(data), p_pct: maxDiscountPct });
+      if (limit.error) {
+        throw limit.error;
+      }
     }
   }
 

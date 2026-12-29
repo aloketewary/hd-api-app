@@ -11,7 +11,7 @@ describe('ProductsService', () => {
   const listRow = {
     id: 'v1', product_id: 'p1', product_name: 'Hex bolt', local_name: 'Bolt', code: 'HB-8', variant_name: 'M8',
     unit_id: 'u-pc', unit_symbol: 'pc', stock: 10, wholesale_price: 3, selling_price: 4, on_sale: false,
-    sale_price: 0, is_active: true, total_count: 2
+    sale_price: 0, is_active: true, total_count: 2, tax_rate_pct: '18.00'
   };
   const secondRow = { ...listRow, id: 'v2', variant_name: 'M10' };
 
@@ -70,5 +70,42 @@ describe('ProductsService', () => {
     };
     await service.save(request);
     expect(supabaseSpy.rpc).toHaveBeenCalledWith('save_variant', jasmine.objectContaining({ p_variant_id: 'v1', p_buy_price: 12 }));
+  });
+
+  it('reads the tax rate of each variant as a number', async () => {
+    supabaseSpy.rpc.and.returnValue(Promise.resolve({ data: [listRow, { ...secondRow, tax_rate_pct: undefined }], error: null }) as any);
+    const page = await service.list('', 25, 0);
+    expect(page.rows.map(row => row.taxRatePct)).toEqual([18, 0]);
+  });
+
+  it('stores a tax rate after saving, on the variant that was saved', async () => {
+    supabaseSpy.rpc.and.callFake(((name: string) => Promise.resolve({ data: name === 'save_variant' ? 'v-new' : null, error: null })) as any);
+    await service.save({
+      variantId: null, productName: 'Nut', localName: '', code: '', variantName: '', unitId: 'u-pc', stock: 5, buyPrice: 1,
+      wholesalePrice: 2, sellingPrice: 3, onSale: false, salePrice: 0, isActive: true, taxRatePct: 12.5
+    });
+    expect(supabaseSpy.rpc).toHaveBeenCalledWith('set_variant_tax_rate', { p_variant_id: 'v-new', p_pct: 12.5 });
+  });
+
+  it('makes no tax call when the rate is unchanged or not given', async () => {
+    supabaseSpy.rpc.and.returnValue(Promise.resolve({ data: 'v1', error: null }) as any);
+    const base: SaveVariantRequest = {
+      variantId: 'v1', productName: 'Nut', localName: '', code: '', variantName: '', unitId: 'u-pc', stock: 5, buyPrice: 1,
+      wholesalePrice: 2, sellingPrice: 3, onSale: false, salePrice: 0, isActive: true
+    };
+    await service.save(base);
+    await service.save({ ...base, taxRatePct: null });
+    expect(supabaseSpy.rpc).toHaveBeenCalledTimes(2);
+    expect(supabaseSpy.rpc).not.toHaveBeenCalledWith('set_variant_tax_rate', jasmine.anything());
+  });
+
+  it('shows the error when the tax rate cannot be stored', async () => {
+    supabaseSpy.rpc.and.callFake(((name: string) => Promise.resolve(name === 'save_variant'
+      ? { data: 'v1', error: null }
+      : { data: null, error: { code: 'P0001', message: 'A tax rate is between 0 and 100 percent.' } })) as any);
+    await expectAsync(service.save({
+      variantId: 'v1', productName: 'Nut', localName: '', code: '', variantName: '', unitId: 'u-pc', stock: 5, buyPrice: 1,
+      wholesalePrice: 2, sellingPrice: 3, onSale: false, salePrice: 0, isActive: true, taxRatePct: 101
+    })).toBeRejected();
   });
 });
