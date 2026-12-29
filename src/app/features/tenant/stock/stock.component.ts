@@ -5,6 +5,7 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
+import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import {
   InventoryService,
   LocationRow,
@@ -28,7 +29,7 @@ const ALL_LOCATIONS = '';
   selector: 'app-stock',
   templateUrl: './stock.component.html',
   styleUrls: ['./stock.component.scss'],
-  imports: [FormsModule, ReactiveFormsModule, DialogModule, ...UI]
+  imports: [FormsModule, ReactiveFormsModule, DialogModule, PlatformPageHeaderComponent, ...UI]
 })
 export class StockComponent implements OnInit, OnDestroy {
   private readonly inventory = inject(InventoryService);
@@ -79,6 +80,14 @@ export class StockComponent implements OnInit, OnDestroy {
     quantity: [null],
     note: ['', [Validators.maxLength(300)]]
   });
+
+  /** One line under the title: what the workspace holds, and that problem rows come first. */
+  get intro(): string {
+    const counts = this.summary
+      ? `${this.summary.variants} ${this.summary.variants === 1 ? 'item' : 'items'} in ${this.summary.locations} ${this.summary.locations === 1 ? 'location' : 'locations'}. `
+      : '';
+    return `${counts}Rows that need attention are listed first.`;
+  }
 
   get canManage(): boolean {
     return this.auth.can('stock.manage');
