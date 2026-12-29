@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
@@ -19,6 +20,7 @@ import { UnitRow, UnitsService, unitErrorMessage } from './units.service';
 export class UnitsComponent implements OnInit {
   private readonly units = inject(UnitsService);
   private readonly notifier = inject(Notifier);
+  private readonly confirmDialog = inject(ConfirmService);
   readonly auth = inject(AuthService);
 
   rows: UnitRow[] = [];
@@ -148,7 +150,13 @@ export class UnitsComponent implements OnInit {
     if (this.deleting.has(unit.id)) {
       return;
     }
-    if (!confirm(`Delete the unit "${unit.name}"? This cannot be undone.`)) {
+    const confirmed = await this.confirmDialog.ask({
+      title: 'Delete this unit?',
+      message: `${unit.name} will be deleted. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      danger: true
+    });
+    if (!confirmed) {
       return;
     }
     this.deleting.add(unit.id);

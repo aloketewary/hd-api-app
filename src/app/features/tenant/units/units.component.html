@@ -1,7 +1,7 @@
 <app-platform-page-header eyebrow="Catalog" heading="Units" intro="Kilograms, dozens and the words your customers use." />
 <div class="units" [class.is-read-only]="!canManage">
   @if (canManage) {
-    <section class="pf-section" aria-labelledby="unit-form-title">
+    <section class="pf-section pf-panel" aria-labelledby="unit-form-title">
       <h2 id="unit-form-title" class="pf-section-title">{{ editing ? 'Edit ' + editing.name : 'Add a unit' }}</h2>
 
       @if (saveError) {
@@ -68,10 +68,10 @@
     </section>
   }
 
-  <section class="pf-section" aria-labelledby="pf-section-title">
+  <section class="pf-section pf-panel" aria-labelledby="pf-section-title">
     <div class="pf-section-head">
       <h2 id="pf-section-title" class="pf-section-title">Units</h2>
-      <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" [disabled]="loading" (onClick)="load()" />
+      <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" size="small" [disabled]="loading" (onClick)="load()" />
     </div>
 
     @if (loadError) {
@@ -81,7 +81,7 @@
     @if (loading) {
       <p class="pf-hint is-tight" role="status">Loading units.</p>
     } @else if (rows.length > 0) {
-      <p-table [value]="rows" dataKey="id" styleClass="units-table">
+      <p-table [value]="rows" dataKey="id" styleClass="pf-table">
         <ng-template pTemplate="header">
           <tr>
             <th>Name</th>
@@ -95,10 +95,10 @@
             <td>{{ unit.name }}@if (unit.localName) { <span class="units-local"> ({{ unit.localName }})</span> }</td>
             <td>{{ unit.symbol }}</td>
             <td>{{ definition(unit) }}</td>
-            <td class="units-row-actions">
+            <td class="pf-row-actions">
               @if (canManage) {
-                <p-button type="button" severity="secondary" [outlined]="true" label="Edit" [attr.aria-label]="'Edit ' + unit.name" (onClick)="edit(unit)" />
-                <p-button type="button" severity="secondary" [outlined]="true" label="Delete" [attr.aria-label]="'Delete ' + unit.name"
+                <p-button type="button" severity="secondary" [text]="true" size="small" label="Edit" [attr.aria-label]="'Edit ' + unit.name" (onClick)="edit(unit)" />
+                <p-button type="button" severity="danger" [text]="true" size="small" label="Delete" [attr.aria-label]="'Delete ' + unit.name"
                   [disabled]="deleting.has(unit.id)" (onClick)="remove(unit)" />
               }
             </td>

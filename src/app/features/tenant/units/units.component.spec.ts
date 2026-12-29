@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UnitsComponent } from './units.component';
 import { UnitRow, UnitsService, unitErrorMessage } from './units.service';
@@ -83,7 +84,7 @@ describe('UnitsComponent', () => {
 
   it('asks before deleting and explains a unit that is in use', async () => {
     await component.load();
-    spyOn(window, 'confirm').and.returnValues(false, true);
+    spyOn(TestBed.inject(ConfirmService), 'ask').and.returnValues(Promise.resolve(false), Promise.resolve(true));
     await component.remove(rows[0]);
     expect(unitsSpy.remove).not.toHaveBeenCalled();
     spyOn(console, 'error');
