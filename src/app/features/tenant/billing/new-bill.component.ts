@@ -1,0 +1,347 @@
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, inject, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { Notifier } from '../../../core/notifier.service';
+import { TenantService } from '../../../core/tenant/tenant.service';
+import { UI } from '../../../core/ui';
+import { PartiesService, PartyRow } from '../parties/parties.service';
+import {
+  BillsService, LocationOption, PaymentInput, PaymentMode, SellableItem, billErrorMessage
+} from './bills.service';
+import { CartTotals, LineAmounts, cartTotals, formatMoney, formatQty, lineAmounts, round2 } from './money';
+
+const LOCATION_KEY = 'hd.bill-location';
+
+export interface CartLine {
+  item: SellableItem;
+  quantity: number | null;
+  discount: number | null;
+}
+
+export interface PaymentRow {
+  mode: PaymentMode;
+  amount: number | null;
+  reference: string;
+}
+
+/**
+ * The counter. Pick a location, add items by name or code, optionally choose a customer, take payments, save. The
+ * database prices the bill and checks stock and discount limits; this screen only shows what it will most likely come to.
+ */
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-new-bill',
+  templateUrl: './new-bill.component.html',
+  styleUrls: ['./new-bill.component.scss'],
+  imports: [FormsModule, ...UI]
+})
+export class NewBillComponent implements OnInit, OnDestroy {
+  private readonly bills = inject(BillsService);
+  private readonly parties = inject(PartiesService);
+  private readonly notifier = inject(Notifier);
+  private readonly router = inject(Router);
+  private readonly tenants = inject(TenantService);
+  private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
+  readonly modes: { value: PaymentMode; label: string }[] = [
+    { value: 'cash', label: 'Cash' },
+    { value: 'upi', label: 'UPI' },
+    { value: 'card', label: 'Card' },
+    { value: 'bank', label: 'Bank transfer' }
+  ];
+  readonly money = formatMoney;
+  readonly qty = formatQty;
+  locations: LocationOption[] = [];
+  locationId = '';
+  loadingLocations = true;
+  locationError: string | null = null;
+  term = '';
+  results: SellableItem[] = [];
+  searching = false;
+  searchError: string | null = null;
+  lines: CartLine[] = [];
+  partyTerm = '';
+  partyResults: PartyRow[] = [];
+  party: PartyRow | null = null;
+  payments: PaymentRow[] = [];
+  saving = false;
+  submitted = false;
+  saveError: string | null = null;
+  private requestId = '';
+  private requestSignature = '';
+  private searchTimer: ReturnType<typeof setTimeout> | undefined;
+  private partyTimer: ReturnType<typeof setTimeout> | undefined;
+  private searchToken = 0;
+
+  ngOnInit(): void {
+    void this.loadLocations();
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.searchTimer);
+    clearTimeout(this.partyTimer);
+  }
+
+  get totals(): CartTotals {
+    return cartTotals(this.lines.map(line => this.amounts(line)));
+  }
+
+  get paid(): number {
+    return round2(this.payments.reduce((sum, payment) => sum + (payment.amount ?? 0), 0));
+  }
+
+  /** What is left after the payments. It goes on credit, which needs a customer. */
+  get due(): number {
+    return round2(this.totals.grandTotal - this.paid);
+  }
+
+  get itemCount(): number {
+    return this.lines.length;
+  }
+
+  amounts(line: CartLine): LineAmounts {
+    return lineAmounts(line.quantity ?? 0, line.item.unitPrice, line.discount ?? 0, line.item.taxRatePct);
+  }
+
+  /** Everything that stops the bill from being saved, in plain words. */
+  get problems(): string[] {
+    const problems: string[] = [];
+    if (this.lines.length === 0) {
+      problems.push('Add at least one item.');
+    }
+    for (const line of this.lines) {
+      const name = this.itemName(line.item);
+      const quantity = line.quantity ?? 0;
+      if (quantity <= 0 || quantity !== Math.round(quantity * 1000) / 1000) {
+        problems.push(`${name}: enter a quantity above zero, with up to 3 decimals.`);
+      } else if (quantity > line.item.available) {
+        problems.push(`${name}: only ${formatQty(line.item.available)} ${line.item.unitSymbol} here.`);
+      }
+      const discount = line.discount ?? 0;
+      if (discount < 0 || discount > this.amounts(line).gross) {
+        problems.push(`${name}: the discount cannot be more than the item total.`);
+      }
+    }
+    if (this.payments.some(payment => !payment.amount || payment.amount <= 0)) {
+      problems.push('Enter an amount for every payment, or remove it.');
+    }
+    if (this.paid > this.totals.grandTotal) {
+      problems.push('The payments are more than the bill total.');
+    }
+    if (this.lines.length > 0 && this.due > 0 && !this.party) {
+      problems.push('Choose a customer to leave the balance on credit, or take the full payment.');
+    }
+    return problems;
+  }
+
+  itemName(item: SellableItem): string {
+    return item.variantName ? `${item.productName} ${item.variantName}` : item.productName;
+  }
+
+  canPick(item: SellableItem): boolean {
+    return item.available > 0 && item.unitPrice > 0;
+  }
+
+  pickHint(item: SellableItem): string {
+    if (item.unitPrice <= 0) {
+      return 'No selling price';
+    }
+    return item.available > 0 ? `${formatQty(item.available)} ${item.unitSymbol} here` : 'Out of stock here';
+  }
+
+  async loadLocations(): Promise<void> {
+    this.loadingLocations = true;
+    this.locationError = null;
+    try {
+      this.locations = await this.bills.listLocations();
+      const saved = localStorage.getItem(LOCATION_KEY);
+      this.locationId = this.locations.find(location => location.id === saved)?.id ?? this.locations[0]?.id ?? '';
+      if (this.locationId) {
+        void this.runSearch();
+      }
+    } catch (error) {
+      console.error('Could not load locations.', error);
+      this.locationError = 'Your locations could not be loaded. Try again.';
+    } finally {
+      this.loadingLocations = false;
+    }
+  }
+
+  changeLocation(id: string): void {
+    this.locationId = id;
+    localStorage.setItem(LOCATION_KEY, id);
+    this.results = [];
+    void this.runSearch();
+  }
+
+  onSearch(value: string): void {
+    this.term = value;
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => void this.runSearch(), 250);
+  }
+
+  async runSearch(): Promise<void> {
+    clearTimeout(this.searchTimer);
+    if (!this.locationId) {
+      return;
+    }
+    const token = ++this.searchToken;
+    this.searching = true;
+    this.searchError = null;
+    try {
+      const items = await this.bills.searchItems(this.locationId, this.term.trim(), 20);
+      if (token === this.searchToken) {
+        this.results = items;
+      }
+    } catch (error) {
+      if (token === this.searchToken) {
+        console.error('Item search failed.', error);
+        this.searchError = billErrorMessage(error, 'Items could not be loaded. Try again.');
+        this.results = [];
+      }
+    } finally {
+      if (token === this.searchToken) {
+        this.searching = false;
+      }
+    }
+  }
+
+  /** Enter in the search box adds the first match, which is how a barcode scanner works. */
+  onSearchEnter(event: Event): void {
+    event.preventDefault();
+    const first = this.results.find(item => this.canPick(item));
+    if (first) {
+      this.add(first);
+    }
+  }
+
+  add(item: SellableItem): void {
+    const existing = this.lines.find(line => line.item.variantId === item.variantId);
+    if (existing) {
+      existing.quantity = round3((existing.quantity ?? 0) + 1);
+    } else {
+      this.lines = [...this.lines, { item, quantity: 1, discount: 0 }];
+    }
+    this.term = '';
+    void this.runSearch();
+    this.searchBox()?.nativeElement.focus();
+  }
+
+  setQuantity(line: CartLine, raw: string): void {
+    line.quantity = raw.trim() === '' ? null : Number(raw);
+  }
+
+  setDiscount(line: CartLine, raw: string): void {
+    line.discount = raw.trim() === '' ? 0 : Number(raw);
+  }
+
+  remove(line: CartLine): void {
+    this.lines = this.lines.filter(item => item !== line);
+  }
+
+  clearBill(): void {
+    this.lines = [];
+    this.payments = [];
+    this.party = null;
+    this.partyTerm = '';
+    this.partyResults = [];
+    this.submitted = false;
+    this.saveError = null;
+    void this.runSearch();
+  }
+
+  onPartySearch(value: string): void {
+    this.partyTerm = value;
+    clearTimeout(this.partyTimer);
+    if (value.trim() === '') {
+      this.partyResults = [];
+      return;
+    }
+    this.partyTimer = setTimeout(() => void this.searchParties(), 250);
+  }
+
+  async searchParties(): Promise<void> {
+    try {
+      const page = await this.parties.list({ search: this.partyTerm.trim(), kind: 'customer', includeInactive: false, limit: 8, offset: 0 });
+      this.partyResults = page.rows;
+    } catch (error) {
+      console.error('Customer search failed.', error);
+      this.partyResults = [];
+    }
+  }
+
+  pickParty(party: PartyRow): void {
+    this.party = party;
+    this.partyTerm = '';
+    this.partyResults = [];
+  }
+
+  clearParty(): void {
+    this.party = null;
+  }
+
+  addPayment(mode: PaymentMode = 'cash', amount: number | null = null): void {
+    this.payments = [...this.payments, { mode, amount, reference: '' }];
+  }
+
+  removePayment(payment: PaymentRow): void {
+    this.payments = this.payments.filter(item => item !== payment);
+  }
+
+  setPaymentAmount(payment: PaymentRow, raw: string): void {
+    payment.amount = raw.trim() === '' ? null : Number(raw);
+  }
+
+  /** One payment for everything that is still due. */
+  payRest(mode: PaymentMode = 'cash'): void {
+    if (this.due > 0) {
+      this.addPayment(mode, this.due);
+    }
+  }
+
+  async save(): Promise<void> {
+    if (this.saving) {
+      return;
+    }
+    this.submitted = true;
+    this.saveError = null;
+    if (this.problems.length > 0) {
+      return;
+    }
+    const payments: PaymentInput[] = this.payments.map(payment => ({
+      mode: payment.mode,
+      amount: round2(payment.amount ?? 0),
+      reference: payment.reference.trim()
+    }));
+    const request = {
+      requestId: '',
+      locationId: this.locationId,
+      partyId: this.party?.id ?? null,
+      lines: this.lines.map(line => ({ variantId: line.item.variantId, quantity: line.quantity ?? 0, discount: round2(line.discount ?? 0) })),
+      payments
+    };
+    // The same request id is reused only while the bill is exactly the same, so a retry after a lost answer cannot
+    // return an older bill, and an edited bill never matches a bill that was already made.
+    const signature = JSON.stringify({ ...request, requestId: '' });
+    if (signature !== this.requestSignature || !this.requestId) {
+      this.requestSignature = signature;
+      this.requestId = crypto.randomUUID();
+    }
+    request.requestId = this.requestId;
+    this.saving = true;
+    try {
+      const id = await this.bills.create(request);
+      this.notifier.info('The bill was saved.');
+      this.requestId = '';
+      this.requestSignature = '';
+      this.clearBill();
+      await this.router.navigateByUrl(this.tenants.link(`/home/bills/${id}`));
+    } catch (error) {
+      console.error('Saving the bill failed.', error);
+      this.saveError = billErrorMessage(error);
+    } finally {
+      this.saving = false;
+    }
+  }
+}
+
+const round3 = (value: number): number => Math.round(value * 1000) / 1000;

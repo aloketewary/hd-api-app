@@ -1,0 +1,207 @@
+<div class="nb">
+  <header class="nb-head">
+    <div>
+      <h1 class="nb-title">New bill</h1>
+      <p class="nb-lead">Add items by name or code. Prices come from your catalogue.</p>
+    </div>
+    @if (lines.length > 0) {
+      <p-button type="button" label="Clear bill" severity="secondary" [disabled]="saving" (onClick)="clearBill()" />
+    }
+  </header>
+  @if (locationError) {
+    <div class="nb-banner" role="alert">
+      <span>{{ locationError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="loadLocations()" />
+    </div>
+  }
+  @if (loadingLocations) {
+    <p class="nb-hint" role="status">Loading.</p>
+  } @else if (locations.length === 0 && !locationError) {
+    <div class="nb-banner" role="alert">You have no store to sell from. Ask an administrator to give you a location.</div>
+  } @else if (locations.length > 0) {
+    <div class="nb-grid">
+      <section class="nb-main" aria-label="Items">
+        @if (locations.length > 1) {
+          <div class="nb-field">
+            <label for="nbLocation">Selling from</label>
+            <select id="nbLocation" class="nb-select" [ngModel]="locationId" (ngModelChange)="changeLocation($event)" [disabled]="lines.length > 0 || saving">
+              @for (location of locations; track location.id) {
+                <option [value]="location.id">{{ location.name }}</option>
+              }
+            </select>
+            @if (lines.length > 0) {
+              <small class="nb-hint">Clear the bill to change the location.</small>
+            }
+          </div>
+        } @else {
+          <p class="nb-where">Selling from <strong>{{ locations[0].name }}</strong></p>
+        }
+        <div class="nb-field">
+          <label for="nbSearch">Find an item</label>
+          <input #searchBox pInputText id="nbSearch" type="search" autocomplete="off" inputmode="search" enterkeyhint="done"
+            placeholder="Name or code. Press Enter to add the first match." [value]="term"
+            (input)="onSearch($any($event.target).value)" (keydown.enter)="onSearchEnter($event)" />
+        </div>
+        @if (searchError) {
+          <div class="nb-banner" role="alert">{{ searchError }}</div>
+        }
+        <div class="nb-results" aria-live="polite">
+          @if (searching && results.length === 0) {
+            <p class="nb-hint">Searching.</p>
+          } @else if (results.length === 0 && !searchError) {
+            <p class="nb-hint">{{ term.trim() ? 'No item matches.' : 'No items yet. Add products first.' }}</p>
+          } @else {
+            <ul class="nb-result-list">
+              @for (item of results; track item.variantId) {
+                <li>
+                  <button type="button" class="nb-result" [disabled]="!canPick(item)" (click)="add(item)">
+                    <span class="nb-result-name">
+                      {{ itemName(item) }}
+                      @if (item.code) {
+                        <span class="nb-code">{{ item.code }}</span>
+                      }
+                    </span>
+                    <span class="nb-result-meta">
+                      <span class="nb-price">{{ money(item.unitPrice) }}</span>
+                      @if (item.onSale) {
+                        <span class="nb-sale">On sale</span>
+                      }
+                      <span class="nb-stock" [class.is-out]="item.available <= 0">{{ pickHint(item) }}</span>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+        <h2 class="nb-section">Items on this bill</h2>
+        @if (lines.length === 0) {
+          <p class="nb-hint">Nothing added yet.</p>
+        } @else {
+          <ul class="nb-lines">
+            @for (line of lines; track line.item.variantId; let i = $index) {
+              <li class="nb-line">
+                <div class="nb-line-head">
+                  <span class="nb-line-name">{{ itemName(line.item) }}</span>
+                  <button type="button" class="nb-remove" [attr.aria-label]="'Remove ' + itemName(line.item)" (click)="remove(line)">
+                    <svg pIcon="trash" aria-hidden="true"></svg>
+                  </button>
+                </div>
+                <div class="nb-line-fields">
+                  <div class="nb-field">
+                    <label [for]="'nbQty' + i">Quantity ({{ line.item.unitSymbol }})</label>
+                    <input pInputText [id]="'nbQty' + i" type="number" inputmode="decimal" min="0" step="any"
+                      [value]="line.quantity ?? ''" (input)="setQuantity(line, $any($event.target).value)" />
+                  </div>
+                  <div class="nb-field">
+                    <label [for]="'nbDisc' + i">Discount</label>
+                    <input pInputText [id]="'nbDisc' + i" type="number" inputmode="decimal" min="0" step="any"
+                      [value]="line.discount ?? ''" (input)="setDiscount(line, $any($event.target).value)" />
+                  </div>
+                  <div class="nb-line-total">
+                    <span class="nb-hint">{{ money(line.item.unitPrice) }} each</span>
+                    <strong>{{ money(amounts(line).total) }}</strong>
+                    @if (line.item.taxRatePct > 0) {
+                      <span class="nb-hint">includes {{ money(amounts(line).tax) }} tax ({{ line.item.taxRatePct }}%)</span>
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+      <aside class="nb-side" aria-label="Customer and payment">
+        <section class="nb-box">
+          <h2 class="nb-section">Customer</h2>
+          @if (party) {
+            <div class="nb-party">
+              <span><strong>{{ party.name }}</strong>@if (party.phone) { <span class="nb-hint"> {{ party.phone }}</span> }</span>
+              <p-button type="button" label="Change" severity="secondary" size="small" (onClick)="clearParty()" />
+            </div>
+          } @else {
+            <div class="nb-field">
+              <label for="nbParty">Customer (optional)</label>
+              <input pInputText id="nbParty" type="search" autocomplete="off" placeholder="Name, phone or city"
+                [value]="partyTerm" (input)="onPartySearch($any($event.target).value)" />
+            </div>
+            @if (partyResults.length > 0) {
+              <ul class="nb-result-list">
+                @for (result of partyResults; track result.id) {
+                  <li>
+                    <button type="button" class="nb-result" (click)="pickParty(result)">
+                      <span class="nb-result-name">{{ result.name }}</span>
+                      <span class="nb-result-meta">{{ result.phone || result.city || '' }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @else if (partyTerm.trim()) {
+              <p class="nb-hint">No customer matches. Add one on the Contacts page.</p>
+            } @else {
+              <p class="nb-hint">Leave empty for a walk-in sale.</p>
+            }
+          }
+        </section>
+        <section class="nb-box">
+          <h2 class="nb-section">Payment</h2>
+          @for (payment of payments; track payment; let i = $index) {
+            <div class="nb-payment">
+              <div class="nb-field">
+                <label [for]="'nbMode' + i">Method</label>
+                <select [id]="'nbMode' + i" class="nb-select" [(ngModel)]="payment.mode">
+                  @for (mode of modes; track mode.value) {
+                    <option [value]="mode.value">{{ mode.label }}</option>
+                  }
+                </select>
+              </div>
+              <div class="nb-field">
+                <label [for]="'nbAmount' + i">Amount</label>
+                <input pInputText [id]="'nbAmount' + i" type="number" inputmode="decimal" min="0" step="any"
+                  [value]="payment.amount ?? ''" (input)="setPaymentAmount(payment, $any($event.target).value)" />
+              </div>
+              @if (payment.mode !== 'cash') {
+                <div class="nb-field nb-wide">
+                  <label [for]="'nbRef' + i">Reference (optional)</label>
+                  <input pInputText [id]="'nbRef' + i" [(ngModel)]="payment.reference" maxlength="60" autocomplete="off" />
+                </div>
+              }
+              <button type="button" class="nb-remove" [attr.aria-label]="'Remove payment ' + (i + 1)" (click)="removePayment(payment)">
+                <svg pIcon="trash" aria-hidden="true"></svg>
+              </button>
+            </div>
+          }
+          <div class="nb-pay-buttons">
+            <p-button type="button" label="Pay the rest in cash" severity="secondary" [disabled]="due <= 0 || lines.length === 0" (onClick)="payRest('cash')" />
+            <p-button type="button" label="Add a payment" severity="secondary" (onClick)="addPayment()" />
+          </div>
+        </section>
+        <section class="nb-box nb-totals" aria-label="Totals">
+          <dl>
+            <div><dt>Items</dt><dd>{{ money(totals.subtotal) }}</dd></div>
+            @if (totals.discountTotal > 0) {
+              <div><dt>Discount</dt><dd>-{{ money(totals.discountTotal) }}</dd></div>
+            }
+            @if (totals.taxTotal > 0) {
+              <div><dt>Tax</dt><dd>{{ money(totals.taxTotal) }}</dd></div>
+            }
+            <div class="nb-grand"><dt>Total</dt><dd>{{ money(totals.grandTotal) }}</dd></div>
+            <div><dt>Paid</dt><dd>{{ money(paid) }}</dd></div>
+            <div [class.is-due]="due > 0"><dt>{{ due < 0 ? 'Too much paid' : 'Left on credit' }}</dt><dd>{{ money(due < 0 ? -due : due) }}</dd></div>
+          </dl>
+          @if (submitted && problems.length > 0) {
+            <ul class="nb-problems" role="alert">
+              @for (problem of problems; track problem) {
+                <li>{{ problem }}</li>
+              }
+            </ul>
+          }
+          @if (saveError) {
+            <div class="nb-banner" role="alert">{{ saveError }}</div>
+          }
+          <p-button type="button" styleClass="nb-save" [label]="saving ? 'Saving...' : 'Save bill'" [disabled]="saving" (onClick)="save()" />
+        </section>
+      </aside>
+    </div>
+  }
+</div>

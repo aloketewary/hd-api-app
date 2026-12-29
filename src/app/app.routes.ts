@@ -74,6 +74,21 @@ export const routes: Routes = [
             loadComponent: () => import('./features/tenant/locations/locations.component').then(m => m.LocationsComponent)
           },
           {
+            path: 'new-bill',
+            canActivate: [permissionGuard('bills.create')],
+            loadComponent: () => import('./features/tenant/billing/new-bill.component').then(m => m.NewBillComponent)
+          },
+          {
+            path: 'bills',
+            canActivate: [permissionGuard('bills.view', 'bills.create', 'bills.void')],
+            loadComponent: () => import('./features/tenant/billing/bills.component').then(m => m.BillsComponent)
+          },
+          {
+            path: 'bills/:id',
+            canActivate: [permissionGuard('bills.view', 'bills.create', 'bills.void')],
+            loadComponent: () => import('./features/tenant/billing/bill-detail.component').then(m => m.BillDetailComponent)
+          },
+          {
             path: 'parties',
             canActivate: [permissionGuard('parties.manage')],
             loadComponent: () => import('./features/tenant/parties/parties.component').then(m => m.PartiesComponent)

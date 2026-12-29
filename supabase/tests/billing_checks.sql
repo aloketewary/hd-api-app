@@ -501,4 +501,45 @@ begin
   end if;
   reset role;
 end $$;
+-- B12 the counter's item lookup.
+do $$
+declare
+  r record;
+  v_n int;
+begin
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a002');
+  select count(*) into v_n from public.search_sellable_items(pg_temp.fx('main'), '');
+  if v_n <> 3 then raise exception 'FAIL B12.1: % items listed, expected 3', v_n; end if;
+  select * into r from public.search_sellable_items(pg_temp.fx('main'), 'cement');
+  if r.unit_price <> 300 or r.list_price <> 350 or not r.on_sale or r.unit_symbol <> 'bag' or r.available <> 20 then
+    raise exception 'FAIL B12.2: cement row is %', r;
+  end if;
+  select * into r from public.search_sellable_items(pg_temp.fx('main'), 'bt-1');
+  if r.variant_name <> '8 mm' or r.tax_rate_pct <> 18 or r.unit_price <> 60 then raise exception 'FAIL B12.3: code search returned %', r; end if;
+  -- Stock is the stock of that location, not the total.
+  select * into r from public.search_sellable_items(pg_temp.fx('market'), 'bolt');
+  if r.available <> 0 then raise exception 'FAIL B12.4: market bolt available is %', r.available; end if;
+  select * into r from public.search_sellable_items(pg_temp.fx('main'), 'bolt');
+  if r.available <> (select quantity from public.stock_levels where variant_id = pg_temp.fx('bolt') and location_id = pg_temp.fx('main')) then
+    raise exception 'FAIL B12.5: main bolt available is wrong';
+  end if;
+  -- An exact code comes first.
+  select * into r from public.search_sellable_items(pg_temp.fx('main'), 'NT-1', 1);
+  if r.code <> 'NT-1' then raise exception 'FAIL B12.6: exact code is not first'; end if;
+  select count(*) into v_n from public.search_sellable_items(pg_temp.fx('main'), '', 1);
+  if v_n <> 1 then raise exception 'FAIL B12.7: limit not honoured'; end if;
+  if to_jsonb(r)::text ilike '%cost%' or to_jsonb(r)::text ilike '%buy%' then raise exception 'FAIL B12.8: cost leaked'; end if;
+  perform pg_temp.expect_fail('B12.9', format($q$select * from public.search_sellable_items(%L, '')$q$, gen_random_uuid()), 'Choose an active store or warehouse.');
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a007');
+  perform pg_temp.expect_fail('B12.10', format($q$select * from public.search_sellable_items(%L, '')$q$, pg_temp.fx('main')), 'You do not have access to that location.');
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a004');
+  perform pg_temp.expect_fail('B12.11', format($q$select * from public.search_sellable_items(%L, '')$q$, pg_temp.fx('main')), 'You are not allowed to create bills.');
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000b001');
+  perform pg_temp.expect_fail('B12.12', format($q$select * from public.search_sellable_items(%L, '')$q$, pg_temp.fx('main')), 'Choose an active store or warehouse.');
+  reset role;
+  set local role anon;
+  perform pg_temp.expect_fail('B12.13', format($q$select * from public.search_sellable_items(%L, '')$q$, pg_temp.fx('main')), 'permission denied%');
+  reset role;
+end $$;
 rollback;

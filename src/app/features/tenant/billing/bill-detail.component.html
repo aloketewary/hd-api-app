@@ -1,0 +1,113 @@
+<div class="bd">
+  <a class="bd-back bd-noprint" [routerLink]="tenants.link('/home/bills')">All bills</a>
+  @if (loading) {
+    <p class="bd-hint" role="status">Loading the bill.</p>
+  } @else if (loadError) {
+    <div class="bd-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  } @else if (notFound || !bill) {
+    <div class="bd-empty">
+      <p class="bd-empty-title">This bill was not found</p>
+      <p class="bd-hint">It may belong to another location, or you may not be allowed to see it.</p>
+    </div>
+  } @else {
+    <div class="bd-actions bd-noprint">
+      <p-button type="button" label="Print A4" severity="secondary" (onClick)="print('a4')" />
+      <p-button type="button" label="Print receipt" severity="secondary" (onClick)="print('receipt')" />
+      @if (canVoid) {
+        <p-button type="button" label="Void bill" severity="danger" (onClick)="openVoid()" />
+      }
+    </div>
+    @if (bill.status === 'voided') {
+      <div class="bd-void" role="status">
+        <strong>Void.</strong> {{ bill.voidReason }}
+        @if (bill.voidedAt) {
+          <span class="bd-hint">({{ stamp(bill.voidedAt) }})</span>
+        }
+        <span class="bd-hint">The stock was returned.</span>
+      </div>
+    }
+    <article class="bill-sheet" aria-label="Bill">
+      <header class="bs-head">
+        <div>
+          <h1 class="bs-number">{{ bill.number }}</h1>
+          <p class="bs-line">{{ stamp(bill.createdAt) }}</p>
+          <p class="bs-line">{{ place() }}</p>
+        </div>
+        @if (bill.party) {
+          <div class="bs-party">
+            <p class="bs-label">Billed to</p>
+            <p class="bs-strong">{{ bill.party.name }}</p>
+            @if (bill.party.phone) {
+              <p class="bs-line">{{ bill.party.phone }}</p>
+            }
+            @if (partyAddress()) {
+              <p class="bs-line">{{ partyAddress() }}</p>
+            }
+            @if (bill.party.gstin) {
+              <p class="bs-line">GSTIN {{ bill.party.gstin }}</p>
+            }
+          </div>
+        }
+      </header>
+      <table class="bs-items">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col" class="bs-num">Qty</th>
+            <th scope="col" class="bs-num">Price</th>
+            <th scope="col" class="bs-num">Discount</th>
+            <th scope="col" class="bs-num">Tax</th>
+            <th scope="col" class="bs-num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of bill.items; track item.lineNo) {
+            <tr>
+              <td>{{ item.productName }}{{ item.variantName ? ' ' + item.variantName : '' }}</td>
+              <td class="bs-num">{{ qty(item.quantity) }} {{ item.unitSymbol }}</td>
+              <td class="bs-num">{{ money(item.unitPrice) }}</td>
+              <td class="bs-num">{{ item.lineDiscount > 0 ? money(item.lineDiscount) : '-' }}</td>
+              <td class="bs-num">{{ item.lineTax > 0 ? money(item.lineTax) + ' (' + item.taxRatePct + '%)' : '-' }}</td>
+              <td class="bs-num">{{ money(item.lineTotal) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <dl class="bs-totals">
+        <div><dt>Items</dt><dd>{{ money(bill.subtotal) }}</dd></div>
+        @if (bill.discountTotal > 0) {
+          <div><dt>Discount</dt><dd>-{{ money(bill.discountTotal) }}</dd></div>
+        }
+        @if (bill.taxTotal > 0) {
+          <div><dt>Tax</dt><dd>{{ money(bill.taxTotal) }}</dd></div>
+        }
+        <div class="bs-grand"><dt>Total</dt><dd>{{ money(bill.grandTotal) }}</dd></div>
+        @for (payment of bill.payments; track $index) {
+          <div><dt>{{ modeLabel(payment.mode) }}{{ payment.reference ? ' (' + payment.reference + ')' : '' }}</dt><dd>{{ money(payment.amount) }}</dd></div>
+        }
+        @if (bill.balance > 0) {
+          <div class="bs-due"><dt>Balance on credit</dt><dd>{{ money(bill.balance) }}</dd></div>
+        }
+      </dl>
+      <p class="bs-thanks">Thank you.</p>
+    </article>
+  }
+</div>
+<p-dialog header="Void this bill" [modal]="true" [draggable]="false" [(visible)]="voidOpen"
+  [style]="{ width: '26rem', maxWidth: '95vw' }" [closable]="!voiding" [closeOnEscape]="!voiding">
+  @if (voidError) {
+    <div class="bd-banner" role="alert">{{ voidError }}</div>
+  }
+  <p>Voiding keeps the bill number and puts the stock back. It cannot be undone.</p>
+  <div class="bd-field">
+    <label for="bdReason">Reason</label>
+    <input pInputText id="bdReason" [(ngModel)]="voidReason" maxlength="300" autocomplete="off" (keydown.enter)="confirmVoid()" />
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Cancel" severity="secondary" [disabled]="voiding" (onClick)="voidOpen = false" />
+    <p-button type="button" [label]="voiding ? 'Voiding...' : 'Void bill'" severity="danger" [disabled]="voiding" (onClick)="confirmVoid()" />
+  </ng-template>
+</p-dialog>

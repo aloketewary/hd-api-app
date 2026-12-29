@@ -21,6 +21,9 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Workspace billing settings in the UI.** `tenants.gstin`, `fy_start_month` (default April) and `timezone` (default Asia/Kolkata) have no settings page yet. The timezone decides "today" and the financial year.
 - [ ] **Editable bill number prefix.** The prefix comes from the first letters of the location name (a digit is added if two locations match). There is no way to change it yet.
 - [ ] **Cost on bills for margin reports.** `bill_items.unit_cost` is stored and hidden from clients. A permission-checked reader (for `products.cost.view`) comes with the margin report.
+- [ ] **Shop name, address and GSTIN on the printed bill.** The bill shows the location's name and address and the customer's GSTIN. The workspace's own GSTIN (`tenants.gstin`) is not shown, because no page edits it yet.
+- [ ] **Bill dates in the workspace time zone.** Dates on the bill pages use the browser's time zone. The database uses `tenants.timezone` for numbering and for "today".
+- [ ] **Check printing on a real printer.** A4 and 80 mm output was checked only with the browser's print emulation.
 - [ ] **Returns and credit notes.** Only whole-bill voids exist.
 
 ## Dashboard

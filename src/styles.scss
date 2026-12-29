@@ -40,3 +40,59 @@ body {
 *::after {
   box-sizing: border-box;
 }
+// Printing a bill: the page shows the bill sheet only. The bill page adds print-bill (and print-a4 or print-receipt)
+// to <body> while printing, and sets the paper size with an @page rule.
+@media print {
+  body.print-bill {
+    background: #fff;
+    color: #000;
+    app-tenant-shell .bar,
+    app-tenant-shell .side,
+    app-tenant-shell .skip-link,
+    .bd-noprint,
+    .p-toast,
+    .p-drawer,
+    .p-dialog-mask {
+      display: none !important;
+    }
+    app-tenant-shell .shell {
+      position: static !important;
+      display: block !important;
+      overflow: visible !important;
+    }
+    app-tenant-shell .content {
+      overflow: visible !important;
+      background: #fff !important;
+    }
+    .pf-page {
+      max-inline-size: none;
+      padding: 0;
+    }
+    .pf-card {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .bill-sheet {
+      border: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      color: #000 !important;
+      overflow: visible !important;
+      * {
+        color: #000 !important;
+      }
+    }
+  }
+  body.print-receipt .bill-sheet {
+    max-inline-size: 74mm;
+    font-size: 11px;
+    .bs-items th:nth-child(3),
+    .bs-items td:nth-child(3),
+    .bs-items th:nth-child(4),
+    .bs-items td:nth-child(4) {
+      display: none;
+    }
+  }
+}

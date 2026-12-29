@@ -3,7 +3,6 @@
  * shortcuts are all generated from it, so a new page needs one entry here and a route.
  * A person sees an item when they hold ANY of its permissions. Admin holds every permission, so an admin sees every
  * item. An item with no permissions is shown to everyone.
- * TODO(billing): add Bills to the Sales group when the billing module exists.
  */
 export interface NavItem {
   id: string;
@@ -47,6 +46,10 @@ export const TENANT_NAV: readonly NavItem[] = [
     permissions: ['stock.view', 'stock.manage'], description: 'Count, move and restock across every location.' },
   { id: 'locations', label: 'Locations', path: '/home/locations', icon: 'map-marker', group: 'inventory',
     permissions: ['locations.manage', 'stock.view', 'stock.manage'], description: 'Your stores and warehouses.' },
+  { id: 'new-bill', label: 'New bill', path: '/home/new-bill', icon: 'plus-circle', group: 'sales',
+    permissions: ['bills.create'], description: 'Sell at the counter.' },
+  { id: 'bills', label: 'Bills', path: '/home/bills', icon: 'receipt', group: 'sales',
+    permissions: ['bills.view', 'bills.create', 'bills.void'], description: 'Past bills, payments and voids.' },
   { id: 'parties', label: 'Contacts', path: '/home/parties', icon: 'address-book', group: 'sales',
     permissions: ['parties.manage'], description: 'Customers, contractors and suppliers.' },
   { id: 'users', label: 'People', path: '/home/users', icon: 'users', group: 'people',

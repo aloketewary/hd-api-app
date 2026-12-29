@@ -1,0 +1,96 @@
+<div class="bl">
+  <header class="bl-head">
+    <div>
+      <h1 class="bl-title">Bills</h1>
+      <p class="bl-lead">Every bill made at your locations, newest first.</p>
+    </div>
+    @if (canCreate) {
+      <a class="bl-new" [routerLink]="tenants.link('/home/new-bill')">New bill</a>
+    }
+  </header>
+  <div class="bl-filters">
+    <div class="bl-field bl-search">
+      <label for="blSearch">Search</label>
+      <input pInputText id="blSearch" type="search" autocomplete="off" placeholder="Bill number or customer"
+        [value]="search" (input)="onSearch($any($event.target).value)" />
+    </div>
+    <div class="bl-field">
+      <label for="blFrom">From</label>
+      <input pInputText id="blFrom" type="date" [(ngModel)]="from" (change)="applyFilters()" />
+    </div>
+    <div class="bl-field">
+      <label for="blTo">To</label>
+      <input pInputText id="blTo" type="date" [(ngModel)]="to" (change)="applyFilters()" />
+    </div>
+    <p-button type="button" label="Today" severity="secondary" (onClick)="today()" />
+  </div>
+  <div class="bl-chips" role="group" aria-label="Show">
+    @for (option of statuses; track option.value) {
+      <button type="button" class="bl-chip" [attr.aria-pressed]="status === option.value" (click)="setStatus(option.value)">{{ option.label }}</button>
+    }
+  </div>
+  @if (loadError) {
+    <div class="bl-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  }
+  <section class="bl-panel" aria-label="Bills">
+    @if (loading && rows.length === 0) {
+      <p class="bl-hint" role="status">Loading bills.</p>
+    } @else if (rows.length > 0) {
+      <div class="bl-summary" role="status">
+        <span><strong>{{ money(rangeTotal) }}</strong> billed</span>
+        <span><strong>{{ money(rangeBalance) }}</strong> on credit</span>
+        <span class="bl-hint">Void bills are not counted.</span>
+      </div>
+      <div class="bl-scroll" [attr.aria-busy]="loading">
+        <p-table [value]="rows" dataKey="id" styleClass="bl-table">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Bill</th>
+              <th>Customer</th>
+              <th>Location</th>
+              <th class="bl-num">Items</th>
+              <th class="bl-num">Total</th>
+              <th class="bl-num">On credit</th>
+              <th>Status</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr [class.is-void]="row.status === 'voided'">
+              <td class="bl-number">
+                <a [routerLink]="tenants.link('/home/bills/' + row.id)">{{ row.number }}</a>
+                <span class="bl-sub">{{ stamp(row.createdAt) }}</span>
+              </td>
+              <td data-label="Customer">{{ row.partyName || 'Walk-in' }}</td>
+              <td data-label="Location">{{ row.locationName }}</td>
+              <td class="bl-num" data-label="Items">{{ row.itemCount }}</td>
+              <td class="bl-num" data-label="Total">{{ money(row.grandTotal) }}</td>
+              <td class="bl-num" data-label="On credit">{{ row.balance > 0 ? money(row.balance) : '-' }}</td>
+              <td><span class="bl-status" [class.is-void]="row.status === 'voided'">{{ row.status === 'voided' ? 'Void' : 'Final' }}</span></td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="bl-foot">
+        <span>Showing {{ from1 }} to {{ to1 }} of {{ total }}</span>
+        <span class="bl-pager">
+          <p-button type="button" severity="secondary" label="Previous" [disabled]="offset === 0 || loading" (onClick)="page(-1)" />
+          <p-button type="button" severity="secondary" label="Next" [disabled]="to1 >= total || loading" (onClick)="page(1)" />
+        </span>
+      </div>
+    } @else if (!loadError && !loading) {
+      <div class="bl-empty">
+        @if (filtered) {
+          <p class="bl-empty-title">No bills match</p>
+          <p class="bl-hint">Clear the filters to see every bill.</p>
+          <p-button type="button" label="Clear filters" severity="secondary" (onClick)="clearFilters()" />
+        } @else {
+          <p class="bl-empty-title">No bills yet</p>
+          <p class="bl-hint">Bills appear here as soon as the first one is saved.</p>
+        }
+      </div>
+    }
+  </section>
+</div>
