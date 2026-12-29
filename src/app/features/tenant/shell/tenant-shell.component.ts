@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ActivatedRouteSnapshot, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { AuthService } from '../../../core/auth/auth.service';
 import { greetingFor } from '../../../core/greeting';
@@ -49,6 +49,8 @@ export class TenantShellComponent {
   readonly profileName = computed(() => this.auth.profile()?.fullName ?? '');
   readonly expanded = signal(localStorage.getItem(SIDEBAR_KEY) !== 'collapsed');
   readonly compact = signal(false);
+  /** True while the router is moving to another page, which shows the thin progress bar under the header. */
+  readonly navigating = signal(false);
   /** The current page uses the full width and has no outer card. */
   readonly wide = signal(false);
   drawerOpen = false;
@@ -68,8 +70,13 @@ export class TenantShellComponent {
     }
     this.wide.set(isWide(this.router.routerState.snapshot.root));
     this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) {
+      if (event instanceof NavigationStart) {
+        this.navigating.set(true);
+      } else if (event instanceof NavigationEnd) {
+        this.navigating.set(false);
         this.wide.set(isWide(this.router.routerState.snapshot.root));
+      } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
+        this.navigating.set(false);
       }
     });
     if (typeof matchMedia === 'function') {

@@ -11,6 +11,7 @@ import { ActivityListComponent } from '../../dashboard/widgets/activity-list.com
 import { AttentionPanelComponent } from '../../dashboard/widgets/attention-panel.component';
 import { avatarHue, initials } from '../../../platform/platform-stats';
 import { AttentionService } from '../attention.service';
+import { SkeletonComponent } from '../../../../shared/skeleton/skeleton.component';
 
 /**
  * Opens from the avatar in the header, on every screen size. Holds the person's profile, stock alerts, the latest
@@ -19,7 +20,7 @@ import { AttentionService } from '../attention.service';
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-account-panel',
-  imports: [RouterLink, DrawerModule, ActivityListComponent, AttentionPanelComponent, ...UI],
+  imports: [RouterLink, SkeletonComponent, DrawerModule, ActivityListComponent, AttentionPanelComponent, ...UI],
   template: `
     <p-drawer [visible]="open()" (visibleChange)="open.set($event)" position="right" header="Account" styleClass="tenant-account-drawer" [style]="{ width: 'min(28rem, 100vw)' }">
       <div class="body" (click)="closeOnLink($event)">
@@ -42,7 +43,7 @@ import { AttentionService } from '../attention.service';
             @if (attention.counts(); as counts) {
               <app-attention-panel [out]="counts.out" [low]="counts.low" [stockLink]="tenants.link('/home/stock')" />
             } @else {
-              <p class="hint" role="status">Loading alerts.</p>
+              <app-skeleton kind="lines" [rows]="2" label="Loading alerts." />
             }
           </section>
           <section aria-labelledby="account-activity">
@@ -50,7 +51,11 @@ import { AttentionService } from '../attention.service';
             @if (activity(); as items) {
               <app-activity-list [items]="items" />
             } @else {
-              <p class="hint" role="status">{{ activityFailed() ? 'Recent activity could not be loaded.' : 'Loading recent activity.' }}</p>
+              @if (activityFailed()) {
+                <p class="hint" role="status">Recent activity could not be loaded.</p>
+              } @else {
+                <app-skeleton kind="lines" [rows]="4" label="Loading recent activity." />
+              }
             }
           </section>
         }
