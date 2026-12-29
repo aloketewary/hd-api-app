@@ -1,15 +1,15 @@
 <app-fab-actions primaryLabel="Add contact" (primary)="openNew()" />
 <app-platform-page-header eyebrow="Directory" heading="Contacts"
   intro="Customers, contractors and suppliers. A contact can be more than one of these." />
-<section class="pf-section" aria-label="Contacts">
-  <div class="pf-toolbar parties-filters">
-    <div class="pf-field parties-search">
-      <label for="ptSearch">Search</label>
-      <input pInputText id="ptSearch" type="search" autocomplete="off" placeholder="Name, phone, city or GSTIN"
+<section class="pf-listcard parties-card" aria-label="Contacts">
+  <div class="pf-toolbar">
+    <div class="pf-search">
+      <label for="ptSearch" class="pf-visually-hidden">Search contacts</label>
+      <input pInputText id="ptSearch" type="search" autocomplete="off" placeholder="Search name, phone, city or GSTIN"
         [value]="search" (input)="onSearch($any($event.target).value)" />
     </div>
-    <div class="pf-field">
-      <label for="ptKind">Show</label>
+    <div class="parties-kind">
+      <label for="ptKind" class="pf-visually-hidden">Show</label>
       <p-select inputId="ptKind" [options]="kinds" optionLabel="label" optionValue="value" [(ngModel)]="kind"
         (onChange)="applyFilters()" appendTo="body" styleClass="parties-select" />
     </div>
@@ -17,83 +17,80 @@
       <input type="checkbox" id="ptInactive" [(ngModel)]="includeInactive" (change)="applyFilters()" />
       <span>Include inactive</span>
     </label>
+    @if (!loading && total > 0) { <span class="pf-count">{{ total }} {{ total === 1 ? 'contact' : 'contacts' }}</span> }
   </div>
   @if (loadError) {
-    <div class="pf-banner" role="alert">
+    <div class="pf-banner pf-listcard-note" role="alert">
       <span>{{ loadError }}</span>
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   }
-  <section aria-label="Contacts list">
-    @if (loading && rows.length === 0) {
-      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading contacts." />
-    } @else if (rows.length > 0) {
-      <div class="parties-scroll" [attr.aria-busy]="loading">
-        <p-table [value]="rows" dataKey="id" styleClass="parties-table">
-          <ng-template pTemplate="header">
-            <tr>
-              <th>Name</th>
-              <th>Type</th>
-              <th>Contact</th>
-              <th>City</th>
-              <th>Status</th>
-              <th><span class="pf-visually-hidden">Actions</span></th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-row>
-            <tr [class.is-inactive]="!row.isActive">
-              <td class="parties-name">
-                {{ row.name }}
-                @if (row.gstin) {
-                  <div class="pf-ident-sub">GSTIN {{ row.gstin }}</div>
+  @if (loading && rows.length === 0) {
+    <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading contacts." />
+  } @else if (rows.length > 0) {
+    <div class="pf-scroll" [attr.aria-busy]="loading">
+      <p-table [value]="rows" dataKey="id" styleClass="pf-table parties-table">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Contact</th>
+            <th>City</th>
+            <th>Status</th>
+            <th><span class="pf-visually-hidden">Actions</span></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr [class.is-inactive]="!row.isActive">
+            <td class="parties-name">
+              {{ row.name }}
+              @if (row.gstin) {
+                <div class="pf-ident-sub">GSTIN {{ row.gstin }}</div>
+              }
+            </td>
+            <td>
+              <span class="parties-kinds">
+                @for (label of kindsOf(row); track label) {
+                  <span class="pf-chip is-plain">{{ label }}</span>
                 }
-              </td>
-              <td>
-                <span class="parties-kinds">
-                  @for (label of kindsOf(row); track label) {
-                    <span class="pf-chip is-plain">{{ label }}</span>
-                  }
-                </span>
-              </td>
-              <td data-label="Contact">
-                {{ row.phone || '-' }}
-                @if (row.email) {
-                  <div class="pf-ident-sub">{{ row.email }}</div>
-                }
-              </td>
-              <td data-label="City">{{ row.city || '-' }}</td>
-              <td data-label="Status"><span class="pf-chip" [class.is-good]="row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span></td>
-              <td class="parties-actions">
-                <p-button type="button" severity="secondary" [outlined]="true" label="Edit" [attr.aria-label]="'Edit ' + row.name" (onClick)="openEdit(row)" />
-                <p-button type="button" severity="secondary" [outlined]="true" [label]="row.isActive ? 'Deactivate' : 'Activate'"
-                  [attr.aria-label]="(row.isActive ? 'Deactivate ' : 'Activate ') + row.name"
-                  [disabled]="changing.has(row.id)" (onClick)="setActive(row, !row.isActive)" />
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
-      <div class="parties-foot">
-        <span class="pf-hint is-tight">Showing {{ from }} to {{ to }} of {{ total }}</span>
-        <span class="parties-pager">
-          <p-button type="button" severity="secondary" [outlined]="true" label="Previous" [disabled]="offset === 0 || loading" (onClick)="page(-1)" />
-          <p-button type="button" severity="secondary" [outlined]="true" label="Next" [disabled]="to >= total || loading" (onClick)="page(1)" />
-        </span>
-      </div>
-    } @else if (!loadError && !loading) {
-      <div class="pf-empty">
-        @if (filtered) {
-          <p class="pf-empty-title">No contacts match</p>
-          <p class="pf-hint is-tight">Clear the search or choose "All contacts".</p>
-          <p-button type="button" label="Clear filters" severity="secondary" [outlined]="true" (onClick)="clearFilters()" />
-        } @else {
-          <p class="pf-empty-title">No contacts yet</p>
-          <p class="pf-hint is-tight">Add the customers you bill often, and the contractors and suppliers you deal with.</p>
-          <p-button type="button" label="Add contact" (onClick)="openNew()" />
-        }
-      </div>
-    }
-  </section>
+              </span>
+            </td>
+            <td data-label="Contact">
+              {{ row.phone || '-' }}
+              @if (row.email) {
+                <div class="pf-ident-sub">{{ row.email }}</div>
+              }
+            </td>
+            <td data-label="City">{{ row.city || '-' }}</td>
+            <td data-label="Status"><span class="pf-chip" [class.is-good]="row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span></td>
+            <td class="pf-row-actions parties-actions">
+              <p-button type="button" severity="secondary" [text]="true" size="small" label="Edit" [attr.aria-label]="'Edit ' + row.name" (onClick)="openEdit(row)" />
+              <p-button type="button" severity="secondary" [text]="true" size="small" [label]="row.isActive ? 'Deactivate' : 'Activate'"
+                [attr.aria-label]="(row.isActive ? 'Deactivate ' : 'Activate ') + row.name"
+                [disabled]="changing.has(row.id)" (onClick)="toggleActive(row)" />
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div class="pf-pager">
+      <span class="pf-hint is-tight pager-info" role="status">Showing {{ from }} to {{ to }} of {{ total }}</span>
+      <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Previous" [disabled]="offset === 0 || loading" (onClick)="page(-1)" />
+      <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Next" [disabled]="to >= total || loading" (onClick)="page(1)" />
+    </div>
+  } @else if (!loadError && !loading) {
+    <div class="pf-empty pf-listcard-note">
+      @if (filtered) {
+        <p class="pf-empty-title">No contacts match</p>
+        <p class="pf-hint is-tight">Clear the search or choose "All contacts".</p>
+        <p-button type="button" label="Clear filters" severity="secondary" [outlined]="true" (onClick)="clearFilters()" />
+      } @else {
+        <p class="pf-empty-title">No contacts yet</p>
+        <p class="pf-hint is-tight">Add the customers you bill often, and the contractors and suppliers you deal with.</p>
+        <p-button type="button" label="Add contact" (onClick)="openNew()" />
+      }
+    </div>
+  }
 </section>
 <p-dialog styleClass="tenant-dialog" [header]="editing ? 'Edit ' + editing.name : 'Add a contact'" [modal]="true" [draggable]="false"
   [(visible)]="dialogOpen" [style]="{ width: '36rem', maxWidth: '95vw' }" [closable]="!saving" [closeOnEscape]="!saving">

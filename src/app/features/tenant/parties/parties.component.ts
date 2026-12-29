@@ -3,6 +3,7 @@ import { FormsModule, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup,
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { PartiesService, PartyKindFilter, PartyRow, partyErrorMessage } from './parties.service';
@@ -24,6 +25,7 @@ const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 export class PartiesComponent implements OnInit, OnDestroy {
   private readonly parties = inject(PartiesService);
   private readonly notifier = inject(Notifier);
+  private readonly confirmDialog = inject(ConfirmService);
   readonly kinds: { label: string; value: PartyKindFilter }[] = [
     { label: 'All contacts', value: 'all' },
     { label: 'Customers', value: 'customer' },
@@ -216,6 +218,21 @@ export class PartiesComponent implements OnInit, OnDestroy {
       this.saveError = partyErrorMessage(error);
     } finally {
       this.saving = false;
+    }
+  }
+
+  /** Asks first, then switches the contact on or off. */
+  async toggleActive(row: PartyRow): Promise<void> {
+    if (this.changing.has(row.id)) {
+      return;
+    }
+    const confirmed = await this.confirmDialog.ask(
+      row.isActive
+        ? { title: 'Make this contact inactive?', message: `${row.name} will be hidden from the list and cannot be picked on a bill. You can activate it again at any time.`, confirmLabel: 'Deactivate' }
+        : { title: 'Activate this contact?', message: `${row.name} will show in the list and can be picked on a bill again.`, confirmLabel: 'Activate' }
+    );
+    if (confirmed) {
+      await this.setActive(row, !row.isActive);
     }
   }
 
