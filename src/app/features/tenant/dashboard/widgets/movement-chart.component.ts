@@ -35,8 +35,7 @@ type Chart = ReturnType<EchartsCore['init']>;
     }
     figure {
       display: grid;
-      // minmax(0, 1fr): a plain auto column cannot shrink below the width ECharts last drew at, so the chart would
-      // stay wide after the sidebar widens.
+      /* minmax(0, 1fr): an auto column cannot shrink below the width ECharts last drew at, so the chart would stay wide. */
       grid-template-columns: minmax(0, 1fr);
       gap: 0.5rem;
       margin: 0;
