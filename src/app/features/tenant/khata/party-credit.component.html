@@ -1,5 +1,5 @@
 <div class="pc">
-  <a class="pc-back" [routerLink]="tenants.link('/home/credit')">All credit</a>
+  <a class="pc-back" [routerLink]="tenants.link('/home/credit')">&larr; All credit</a>
   @if (loading) {
     <app-skeleton kind="lines" [rows]="3" label="Loading." />
   } @else if (loadError) {
@@ -13,22 +13,18 @@
       <p class="pc-hint">They may belong to another workspace, or you may not be allowed to see their credit.</p>
     </div>
   } @else {
-    <header class="pc-head">
-      <div>
-        <h1 class="pc-title">{{ credit.party.name }}</h1>
-        <p class="pc-lead">{{ [credit.party.phone, credit.party.city].filter(has).join(' · ') }}</p>
-      </div>
+    <app-platform-page-header eyebrow="Credit" [heading]="credit.party.name" [intro]="[credit.party.phone, credit.party.city].filter(has).join(' · ')">
       <p class="pc-owes" role="status">
         <span class="pc-owes-label">{{ credit.outstanding > 0 ? 'Owes' : 'Owes nothing' }}</span>
         @if (credit.outstanding > 0) {
           <strong>{{ money(credit.outstanding) }}</strong>
         }
       </p>
-    </header>
+    </app-platform-page-header>
     @if (canCollect) {
       <div class="pc-actions">
-        <p-button type="button" label="Collect a payment" [disabled]="credit.outstanding <= 0" (onClick)="openCollect()" />
-        <p-button type="button" [label]="credit.openingBalance > 0 ? 'Change opening balance' : 'Add an opening balance'" severity="secondary" (onClick)="openOpening()" />
+        <p-button type="button" label="Collect a payment" size="small" [disabled]="credit.outstanding <= 0" (onClick)="openCollect()" />
+        <p-button type="button" [label]="credit.openingBalance > 0 ? 'Change opening balance' : 'Add an opening balance'" severity="secondary" [outlined]="true" size="small" (onClick)="openOpening()" />
       </div>
     }
     @if (credit.openingBalance > 0) {
@@ -67,7 +63,7 @@
                   <td class="pc-num pc-strong" data-label="Owes">{{ money(bill.balance) }}</td>
                   <td class="pc-row-actions">
                     @if (canCollect) {
-                      <p-button type="button" label="Pay this bill" severity="secondary" size="small" [attr.aria-label]="'Pay bill ' + bill.number" (onClick)="openCollect(bill)" />
+                      <p-button type="button" label="Pay this bill" severity="secondary" [outlined]="true" size="small" [attr.aria-label]="'Pay bill ' + bill.number" (onClick)="openCollect(bill)" />
                     }
                   </td>
                 </tr>
@@ -134,7 +130,7 @@
                 }
               </span>
               @if (canCollect && row.status === 'final') {
-                <p-button type="button" label="Void" severity="secondary" size="small" [attr.aria-label]="'Void payment of ' + money(row.amount)" (onClick)="openVoid(row)" />
+                <p-button type="button" label="Void" severity="danger" [text]="true" size="small" [attr.aria-label]="'Void payment of ' + money(row.amount)" (onClick)="openVoid(row)" />
               }
             </li>
           }
@@ -204,7 +200,7 @@
     }
   }
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="collectOpen = false" />
+    <p-button type="button" label="Back" severity="secondary" [outlined]="true" [disabled]="working" (onClick)="collectOpen = false" />
     <p-button type="button" [label]="working ? 'Saving...' : 'Save payment'" [disabled]="working || collectProblems.length > 0" (onClick)="confirmCollect()" />
   </ng-template>
 </p-dialog>
@@ -221,7 +217,7 @@
     </div>
   }
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="voiding = null" />
+    <p-button type="button" label="Back" severity="secondary" [outlined]="true" [disabled]="working" (onClick)="voiding = null" />
     <p-button type="button" [label]="working ? 'Saving...' : 'Void payment'" severity="danger" [disabled]="working" (onClick)="confirmVoid()" />
   </ng-template>
 </p-dialog>
@@ -242,7 +238,7 @@
     </div>
   </div>
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="openingOpen = false" />
+    <p-button type="button" label="Back" severity="secondary" [outlined]="true" [disabled]="working" (onClick)="openingOpen = false" />
     <p-button type="button" [label]="working ? 'Saving...' : 'Save'" [disabled]="working" (onClick)="confirmOpening()" />
   </ng-template>
 </p-dialog>
