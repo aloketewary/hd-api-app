@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { Notifier } from '../../../core/notifier.service';
 import { ThemeService } from '../../../core/theme/theme.service';
+import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { UI } from '../../../core/ui';
 import { PlatformSearchComponent } from '../platform-search/platform-search.component';
 import { PlatformSearchService } from '../platform-search/platform-search.service';
@@ -30,7 +31,7 @@ interface NavGroup {
   selector: 'app-platform-shell',
   templateUrl: './platform-shell.component.html',
   styleUrls: ['./platform-shell.component.scss'],
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, PlatformSearchComponent, ...UI]
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, PlatformSearchComponent, ConfirmDialogComponent, ...UI]
 })
 export class PlatformShellComponent {
   readonly theme = inject(ThemeService);

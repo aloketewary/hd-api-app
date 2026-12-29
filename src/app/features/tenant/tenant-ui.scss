@@ -204,14 +204,8 @@ app-platform-shell {
   }
 }
 
+// Page content rules, shared with the platform pages that are rebuilt on them. A bare .pf-card stays tenant-only.
 app-tenant-shell .shell {
-  .pf-page {
-    inline-size: 100%;
-    max-inline-size: 100rem;
-    padding: clamp(1rem, 1.8vw, 1.5rem);
-    padding-block-end: calc(7rem + env(safe-area-inset-bottom));
-  }
-
   .pf-card {
     min-inline-size: 0;
     padding: 0;
@@ -224,6 +218,15 @@ app-tenant-shell .shell {
   .pf-card .p-datatable,
   .p-datatable {
     inline-size: 100%;
+  }
+}
+
+:is(app-tenant-shell, app-platform-shell) .shell {
+  .pf-page {
+    inline-size: 100%;
+    max-inline-size: 100rem;
+    padding: clamp(1rem, 1.8vw, 1.5rem);
+    padding-block-end: calc(7rem + env(safe-area-inset-bottom));
   }
 
   .pf-section-title {
@@ -261,6 +264,11 @@ app-tenant-shell .shell {
       min-block-size: 2.25rem;
       padding: 0.375rem 0.625rem;
       font-size: 0.875rem;
+    }
+
+    // Search field with a leading icon: keep room for the icon.
+    .p-iconfield .p-inputtext {
+      padding-inline-start: 2.25rem;
     }
 
     .p-select {
@@ -616,7 +624,7 @@ app-tenant-shell .shell {
 }
 
 // Selects match text inputs: same height, same 14px text. The select's own label carries the padding.
-app-tenant-shell .p-select,
+:is(app-tenant-shell, app-platform-shell) .p-select,
 .tenant-dialog .p-select {
   align-items: center;
   min-block-size: 2.25rem;
@@ -637,7 +645,7 @@ app-tenant-shell .p-select,
 }
 
 @media (max-width: 767.98px) {
-  app-tenant-shell {
+  :is(app-tenant-shell, app-platform-shell) {
     .pf-page {
       padding: 1.125rem 1rem calc(8rem + env(safe-area-inset-bottom));
     }
@@ -724,4 +732,10 @@ app-tenant-shell .shell {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+// Platform KPI strips: two tiles per row on a phone instead of one tall column.
+app-platform-shell .pf-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.625rem;
 }

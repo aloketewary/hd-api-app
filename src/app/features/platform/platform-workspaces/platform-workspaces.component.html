@@ -1,8 +1,6 @@
 <div class="pf-page">
   <app-platform-page-header eyebrow="Platform" heading="Workspaces" headingId="workspaces-title"
-    intro="Create a workspace for a company, or suspend one to block its people from signing in.">
-    <p-button type="button" label="Create workspace" (onClick)="createOpen = true" />
-  </app-platform-page-header>
+    intro="Create a workspace for a company, or suspend one to block its people from signing in." />
 
   @if (loadError(); as message) {
     <div class="pf-banner" role="alert">
@@ -12,15 +10,15 @@
   }
 
   <dl class="pf-kpis" [attr.aria-busy]="loading()">
-    <div class="pf-card pf-kpi"><dt>Workspaces</dt><dd>{{ loading() ? '–' : summary().workspaces }}</dd></div>
-    <div class="pf-card pf-kpi"><dt>Active</dt><dd>{{ loading() ? '–' : summary().active }}</dd></div>
+    <div class="pf-kpi"><dt>Workspaces</dt><dd>{{ loading() ? '–' : summary().workspaces }}</dd></div>
+    <div class="pf-kpi"><dt>Active</dt><dd>{{ loading() ? '–' : summary().active }}</dd></div>
     <div class="pf-card pf-kpi" [class.is-alert]="!loading() && summary().suspended > 0">
       <dt>Suspended</dt><dd>{{ loading() ? '–' : summary().suspended }}</dd>
     </div>
-    <div class="pf-card pf-kpi"><dt>People</dt><dd>{{ loading() ? '–' : summary().people }}</dd></div>
+    <div class="pf-kpi"><dt>People</dt><dd>{{ loading() ? '–' : summary().people }}</dd></div>
   </dl>
 
-  <section class="pf-card" aria-labelledby="workspaces-title">
+  <section class="pf-listcard" aria-labelledby="workspaces-title">
     <div class="pf-toolbar">
       <p-iconfield class="pf-search">
         <p-inputicon><svg pIcon="search" aria-hidden="true"></svg></p-inputicon>
@@ -34,23 +32,22 @@
           {{ visible().length }} of {{ tenants().length }}
         }
       </span>
-      <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" [disabled]="loading()" (onClick)="load()" />
+      <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" size="small" [disabled]="loading()" (onClick)="load()" />
     </div>
 
     @if (loading()) {
       <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading workspaces." />
     } @else if (tenants().length === 0) {
       @if (!loadError()) {
-        <app-empty-state icon="building" heading="No workspaces yet" hint="Create the first one to invite its admin.">
-          <p-button type="button" label="Create workspace" (onClick)="createOpen = true" />
-        </app-empty-state>
+        <app-empty-state icon="building" heading="No workspaces yet" hint="Create the first one to invite its admin." />
       }
     } @else if (visible().length === 0) {
       <app-empty-state icon="search" heading="No workspace matches" hint="Try a different search or clear the filters.">
-        <p-button type="button" label="Clear filters" severity="secondary" (onClick)="clearFilters()" />
+        <p-button type="button" label="Clear filters" severity="secondary" [outlined]="true" size="small" (onClick)="clearFilters()" />
       </app-empty-state>
     } @else {
-      <p-table [value]="visible()" dataKey="id" [scrollable]="true">
+      <div class="pf-scroll workspaces-card">
+      <p-table [value]="visible()" dataKey="id" styleClass="pf-table workspaces-table">
         <ng-template pTemplate="header">
           <tr>
             <th>Company</th>
@@ -63,7 +60,7 @@
         </ng-template>
         <ng-template pTemplate="body" let-tenant>
           <tr>
-            <td>
+            <td class="ws-name">
               <div class="pf-ident">
                 <span class="pf-avatar" [style.--hue]="hue(tenant.name)" aria-hidden="true">{{ initials(tenant.name) }}</span>
                 <span class="pf-ident-text">
@@ -72,16 +69,16 @@
                 </span>
               </div>
             </td>
-            <td>{{ tenant.adminEmail || 'None' }}</td>
-            <td class="num">{{ tenant.userCount }}</td>
-            <td>{{ tenant.createdAt | date: 'mediumDate' }}</td>
+            <td data-label="Admin">{{ tenant.adminEmail || 'None' }}</td>
+            <td class="num" data-label="Users">{{ tenant.userCount }}</td>
+            <td data-label="Created">{{ tenant.createdAt | date: 'mediumDate' }}</td>
             <td>
               <span class="pf-chip" [class]="tenant.status === 'active' ? 'is-good' : 'is-bad'">
                 {{ tenant.status === 'active' ? 'Active' : 'Suspended' }}
               </span>
             </td>
-            <td class="row-actions">
-              <p-button type="button" severity="secondary" size="small"
+            <td class="pf-row-actions ws-actions">
+              <p-button type="button" severity="secondary" [text]="true" size="small"
                 [label]="tenant.status === 'active' ? 'Suspend' : 'Activate'"
                 [attr.aria-label]="(tenant.status === 'active' ? 'Suspend ' : 'Activate ') + tenant.name"
                 [disabled]="changing().has(tenant.slug)" (onClick)="toggleStatus(tenant)" />
@@ -89,8 +86,10 @@
           </tr>
         </ng-template>
       </p-table>
+      </div>
     }
   </section>
+  <app-fab-actions primaryLabel="Create workspace" (primary)="createOpen = true" />
 </div>
 
 <app-create-workspace-dialog [(visible)]="createOpen" (created)="load()" />
