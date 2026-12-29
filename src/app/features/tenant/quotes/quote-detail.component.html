@@ -1,5 +1,5 @@
 <div class="bd">
-  <a class="bd-back bd-noprint" [routerLink]="tenants.link('/home/quotes')">All quotations</a>
+  <a class="bd-back bd-noprint" [routerLink]="tenants.link('/home/quotes')">&larr; All quotations</a>
   @if (loading) {
     <app-skeleton kind="lines" [rows]="3" label="Loading the quotation." />
   } @else if (loadError) {
@@ -18,15 +18,15 @@
     }
     <div class="bd-actions bd-noprint">
       @if (canApprove) {
-        <p-button type="button" label="Approve" [disabled]="working" (onClick)="approve()" />
-        <p-button type="button" label="Reject" severity="secondary" [disabled]="working" (onClick)="openClosing('reject')" />
+        <p-button type="button" label="Approve" size="small" [disabled]="working" (onClick)="approve()" />
+        <p-button type="button" label="Reject" severity="secondary" [outlined]="true" size="small" [disabled]="working" (onClick)="openClosing('reject')" />
       }
       @if (canBill) {
-        <p-button type="button" label="Make a bill" [disabled]="working" (onClick)="openBill()" />
+        <p-button type="button" label="Make a bill" size="small" [disabled]="working" (onClick)="openBill()" />
       }
-      <p-button type="button" label="Print" severity="secondary" (onClick)="print()" />
+      <p-button type="button" label="Print" severity="secondary" [outlined]="true" size="small" (onClick)="print()" />
       @if (canCancel) {
-        <p-button type="button" label="Cancel quotation" severity="danger" [outlined]="true" [disabled]="working" (onClick)="openClosing('cancel')" />
+        <p-button type="button" label="Cancel quotation" severity="danger" [outlined]="true" size="small" [disabled]="working" (onClick)="openClosing('cancel')" />
       }
     </div>
     <div class="bd-info bd-noprint" role="status">
@@ -136,12 +136,12 @@
     <div class="bd-banner" role="alert">{{ actionError }}</div>
   }
   <p>{{ closing === 'reject' ? 'The person who made it will see the reason.' : 'It can no longer be approved or billed.' }}</p>
-  <div class="bd-field">
+  <div class="pf-field">
     <label for="qdReason">Reason</label>
     <input pInputText id="qdReason" [(ngModel)]="closingReason" maxlength="300" autocomplete="off" (keydown.enter)="confirmClosing()" />
   </div>
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="closing = null" />
+    <p-button type="button" label="Back" severity="secondary" [outlined]="true" [disabled]="working" (onClick)="closing = null" />
     <p-button type="button" [label]="working ? 'Saving...' : (closing === 'reject' ? 'Reject' : 'Cancel quotation')" severity="danger" [disabled]="working" (onClick)="confirmClosing()" />
   </ng-template>
 </p-dialog>
@@ -158,7 +158,7 @@
     <div class="bd-paylist">
       @for (payment of payments; track payment; let i = $index) {
         <div class="bd-pay">
-          <div class="bd-field">
+          <div class="pf-field">
             <label [for]="'qdMode' + i">Method</label>
             <select [id]="'qdMode' + i" class="bd-select" [(ngModel)]="payment.mode">
               @for (mode of modes; track mode.value) {
@@ -166,13 +166,13 @@
               }
             </select>
           </div>
-          <div class="bd-field">
+          <div class="pf-field">
             <label [for]="'qdAmount' + i">Amount</label>
             <input pInputText [id]="'qdAmount' + i" type="number" inputmode="decimal" min="0" step="any"
               [value]="payment.amount ?? ''" (input)="setPaymentAmount(payment, $any($event.target).value)" />
           </div>
           @if (payment.mode !== 'cash') {
-            <div class="bd-field bd-wide">
+            <div class="pf-field bd-wide">
               <label [for]="'qdRef' + i">Reference (optional)</label>
               <input pInputText [id]="'qdRef' + i" [(ngModel)]="payment.reference" maxlength="60" autocomplete="off" />
             </div>
@@ -184,8 +184,8 @@
       }
     </div>
     <div class="bd-actions">
-      <p-button type="button" label="Pay the rest in cash" severity="secondary" [disabled]="due <= 0" (onClick)="payRest()" />
-      <p-button type="button" label="Add a payment" severity="secondary" (onClick)="addPayment()" />
+      <p-button type="button" label="Pay the rest in cash" severity="secondary" [outlined]="true" [disabled]="due <= 0" (onClick)="payRest()" />
+      <p-button type="button" label="Add a payment" severity="secondary" [outlined]="true" (onClick)="addPayment()" />
     </div>
     <p class="bd-hint">Paid {{ money(paid) }}. Left on credit {{ money(due < 0 ? 0 : due) }}.</p>
     @if (billProblems.length > 0) {
@@ -197,7 +197,7 @@
     }
   }
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="billOpen = false" />
+    <p-button type="button" label="Back" severity="secondary" [outlined]="true" [disabled]="working" (onClick)="billOpen = false" />
     <p-button type="button" [label]="working ? 'Saving...' : 'Save bill'" [disabled]="working || billProblems.length > 0" (onClick)="confirmBill()" />
   </ng-template>
 </p-dialog>
