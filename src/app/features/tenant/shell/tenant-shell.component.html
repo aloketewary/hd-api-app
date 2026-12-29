@@ -24,8 +24,7 @@
         }
       </a>
     }
-    <button type="button" class="icon-button"
-      [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+    <button type="button" class="icon-button" aria-label="Dark mode" title="Dark mode"
       [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
       <svg [pIcon]="theme.dark() ? 'sun' : 'moon'" aria-hidden="true"></svg>
     </button>
@@ -54,10 +53,9 @@
         }
       </nav>
       <button type="button" class="side-link side-toggle" (click)="toggleSidebar()"
-        [attr.aria-label]="expanded() ? 'Collapse sidebar' : 'Expand sidebar'"
-        [attr.aria-expanded]="expanded()">
+        [attr.title]="expanded() ? null : 'Expand sidebar'">
         <svg [pIcon]="expanded() ? 'chevron-left' : 'chevron-right'" aria-hidden="true"></svg>
-        <span class="side-label">Collapse</span>
+        <span class="side-label">{{ expanded() ? 'Collapse' : 'Expand' }}</span>
       </button>
     </aside>
   }

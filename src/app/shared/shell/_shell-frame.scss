@@ -98,8 +98,14 @@
   overflow-y: auto;
   &.is-collapsed {
     inline-size: 4rem;
+    // Hidden from sight but still read out, so every collapsed link keeps its name.
     .side-label {
-      display: none;
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
     .side-link {
       justify-content: center;

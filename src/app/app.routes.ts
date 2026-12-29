@@ -63,6 +63,16 @@ export const routes: Routes = [
             loadComponent: () => import('./features/tenant/units/units.component').then(m => m.UnitsComponent)
           },
           {
+            path: 'stock',
+            canActivate: [permissionGuard('stock.view', 'stock.manage')],
+            loadComponent: () => import('./features/tenant/stock/stock.component').then(m => m.StockComponent)
+          },
+          {
+            path: 'locations',
+            canActivate: [permissionGuard('stock.view', 'stock.manage', 'locations.manage')],
+            loadComponent: () => import('./features/tenant/locations/locations.component').then(m => m.LocationsComponent)
+          },
+          {
             path: 'users',
             canActivate: [permissionGuard('users.manage')],
             loadComponent: () => import('./features/tenant/users/users.component').then(m => m.UsersComponent)

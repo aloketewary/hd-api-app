@@ -1,0 +1,40 @@
+import { countError, levelError, statusFromParam, statusReason, statusText } from './stock-view';
+
+describe('stock view helpers', () => {
+  it('reads only the known statuses from the address, and shows everything otherwise', () => {
+    expect(statusFromParam('out')).toBe('out');
+    expect(statusFromParam('low')).toBe('low');
+    expect(statusFromParam('all')).toBe('all');
+    expect(statusFromParam('sold')).toBe('all');
+    expect(statusFromParam(null)).toBe('all');
+  });
+
+  it('names each status in words, not only colour', () => {
+    expect(statusText('out')).toBe('Out of stock');
+    expect(statusText('low')).toBe('Low stock');
+    expect(statusText('ok')).toBe('In stock');
+  });
+
+  it('explains why a row is flagged, and says nothing for a healthy row', () => {
+    expect(statusReason('out', 0, 20)).toBe('Nothing here. Reorder at 20.');
+    expect(statusReason('out', 0, 0)).toBe('Nothing here.');
+    expect(statusReason('low', 12, 20)).toBe('12 left. Reorder at 20.');
+    expect(statusReason('ok', 50, 20)).toBe('');
+  });
+
+  it('refuses a blank, non-numeric or negative count, and accepts zero', () => {
+    expect(countError('')).toBe('Enter the counted quantity.');
+    expect(countError(null)).toBe('Enter the counted quantity.');
+    expect(countError('abc')).toBe('Enter a number.');
+    expect(countError(-1)).toBe('Cannot be negative.');
+    expect(countError(0)).toBeNull();
+    expect(countError('2.5')).toBeNull();
+  });
+
+  it('refuses a blank or negative reorder level, and accepts zero for not tracked', () => {
+    expect(levelError('')).toBe('Enter a reorder level. Use 0 if you do not track it here.');
+    expect(levelError(-3)).toBe('Cannot be negative.');
+    expect(levelError(0)).toBeNull();
+    expect(levelError(20)).toBeNull();
+  });
+});
