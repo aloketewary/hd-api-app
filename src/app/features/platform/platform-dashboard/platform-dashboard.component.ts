@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UI } from '../../../core/ui';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { DonutComponent } from '../charts/donut.component';
 import { SparklineComponent } from '../charts/sparkline.component';
 import { CreateWorkspaceDialogComponent } from '../create-workspace-dialog/create-workspace-dialog.component';
@@ -26,7 +27,7 @@ import { PlatformAdmin, PlatformService, PlatformSubscription, PlatformTenant } 
   selector: 'app-platform-dashboard',
   templateUrl: './platform-dashboard.component.html',
   styleUrls: ['./platform-dashboard.component.scss'],
-  imports: [EmptyStateComponent, RouterLink, DatePipe, PlatformPageHeaderComponent, CreateWorkspaceDialogComponent, DonutComponent, SparklineComponent, ...UI]
+  imports: [SkeletonComponent, EmptyStateComponent, RouterLink, DatePipe, PlatformPageHeaderComponent, CreateWorkspaceDialogComponent, DonutComponent, SparklineComponent, ...UI]
 })
 export class PlatformDashboardComponent implements OnInit {
   private readonly platform = inject(PlatformService);
