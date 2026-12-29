@@ -1,6 +1,6 @@
 <div class="shell" [class.is-compact]="compact()">
   <a class="skip-link" href="#tenant-main" (click)="focusMain($event)">Skip to content</a>
-  <header class="bar" role="banner">
+  <header class="bar tenant-bar" role="banner">
     @if (compact()) {
       <button type="button" class="icon-button" aria-label="Open navigation" (click)="drawerOpen = true">
         <svg pIcon="bars" aria-hidden="true"></svg>
@@ -46,7 +46,7 @@
     }
   </header>
   @if (!compact()) {
-    <aside class="side" [class.is-collapsed]="!expanded()" aria-label="Workspace sections">
+    <aside class="side tenant-sidebar" [class.is-collapsed]="!expanded()" aria-label="Workspace sections">
       <nav class="side-nav">
         @for (group of groups(); track group.id) {
           @if (group.label) {
@@ -72,7 +72,7 @@
       </button>
     </aside>
   }
-  <main id="tenant-main" class="content" tabindex="-1">
+  <main id="tenant-main" class="content tenant-content" tabindex="-1">
     <div class="pf-page" [class.pf-page--wide]="wide()">
       <div class="pf-card" [class.pf-card--bare]="wide()">
         <router-outlet />
@@ -80,7 +80,7 @@
     </div>
   </main>
 </div>
-<p-drawer [(visible)]="drawerOpen" position="left" [header]="name">
+<p-drawer [(visible)]="drawerOpen" position="left" [header]="name" styleClass="tenant-navigation-drawer">
   <nav class="drawer-nav" aria-label="Workspace sections">
     @for (group of groups(); track group.id) {
       @if (group.label) {

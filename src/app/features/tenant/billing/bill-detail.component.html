@@ -125,7 +125,7 @@
     </article>
   }
 </div>
-<p-dialog header="Void this bill" [modal]="true" [draggable]="false" [(visible)]="voidOpen"
+<p-dialog styleClass="tenant-dialog" header="Void this bill" [modal]="true" [draggable]="false" [(visible)]="voidOpen"
   [style]="{ width: '26rem', maxWidth: '95vw' }" [closable]="!voiding" [closeOnEscape]="!voiding">
   @if (voidError) {
     <div class="bd-banner" role="alert">{{ voidError }}</div>

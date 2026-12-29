@@ -5,6 +5,7 @@
 }
 .locations-scroll {
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
 }
 .locations-name {
   font-weight: 500;

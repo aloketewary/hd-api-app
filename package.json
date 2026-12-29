@@ -1,6 +1,7 @@
 {
   "name": "hardware-dash",
   "version": "0.0.0",
+  "packageManager": "yarn@1.22.22",
   "scripts": {
     "ng": "ng",
     "start": "node server.js",

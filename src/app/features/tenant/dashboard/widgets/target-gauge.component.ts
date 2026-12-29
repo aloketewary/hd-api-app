@@ -57,7 +57,7 @@ const CENTRE = 100;
       margin: 0;
     }
     svg {
-      inline-size: min(100%, 17rem);
+      inline-size: min(100%, 18rem);
       block-size: auto;
       overflow: visible;
     }
@@ -87,11 +87,11 @@ const CENTRE = 100;
     figcaption {
       display: grid;
       justify-items: center;
-      margin-block-start: -2.75rem;
+      margin-block-start: -3rem;
     }
     .percent {
-      font-family: Raleway, Roboto, sans-serif;
-      font-size: 1.75rem;
+      font-family: inherit;
+      font-size: 1.875rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       line-height: 1.1;
@@ -124,15 +124,17 @@ const CENTRE = 100;
     }
     .pace {
       margin: 0;
-      padding: 0.5rem 0.75rem;
-      border-radius: 12px;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid var(--platform-border);
+      border-radius: 10px;
       background: var(--platform-hover);
       font-size: 0.875rem;
       &.is-good {
         color: var(--platform-tone-good);
       }
       &.is-warn {
-        background: color-mix(in srgb, var(--platform-tone-warn) 12%, var(--platform-card));
+        background: color-mix(in srgb, var(--platform-tone-warn) 10%, var(--platform-card));
+        border-color: color-mix(in srgb, var(--platform-tone-warn) 20%, var(--platform-border));
         color: var(--platform-tone-warn);
       }
     }

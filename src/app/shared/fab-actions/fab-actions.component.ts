@@ -27,62 +27,75 @@ import { PIcon } from '@primeicons/angular/p-icon';
   styles: `
     .fab-stack {
       position: fixed;
-      inset-inline-end: max(1.25rem, env(safe-area-inset-right));
-      inset-block-end: max(1.25rem, env(safe-area-inset-bottom));
+      inset-inline-end: calc(1rem + env(safe-area-inset-right));
+      inset-block-end: calc(1rem + env(safe-area-inset-bottom));
       z-index: 40;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 0.625rem;
+      max-inline-size: calc(100vw - 2rem);
     }
     .fab {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      border: 0;
+      gap: 0.625rem;
+      max-inline-size: 100%;
+      border: 1px solid transparent;
       border-radius: 999px;
       font: inherit;
-      font-weight: 600;
+      font-size: 0.9375rem;
+      font-weight: 650;
       white-space: nowrap;
       cursor: pointer;
-      transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
-    }
-    .fab svg {
-      flex: none;
-      inline-size: 1.125rem;
-      block-size: 1.125rem;
+      transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      svg {
+        flex: none;
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+      }
+      &:hover {
+        transform: translateY(-1px);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--p-primary-color);
+        outline-offset: 3px;
+      }
+      &:active {
+        transform: translateY(0) scale(0.98);
+      }
     }
     .fab-primary {
       min-block-size: 3.5rem;
-      padding: 0 1.5rem;
+      padding-inline: 1.375rem;
       background: var(--p-primary-color);
       color: var(--p-primary-contrast-color, #1c1500);
-      box-shadow: var(--platform-shadow-float);
+      box-shadow: var(--platform-shadow-float, 0 12px 28px color-mix(in srgb, var(--p-primary-color) 24%, transparent));
+      &:hover {
+        background: var(--p-primary-600, var(--p-primary-color));
+      }
     }
     .fab-secondary {
-      min-block-size: 2.75rem;
-      padding: 0 1.125rem;
-      border: 1px solid var(--platform-border);
+      min-block-size: 2.875rem;
+      padding-inline: 1.125rem;
+      border-color: var(--platform-border);
       background: var(--platform-card);
       color: var(--p-text-color);
-      box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.4);
-    }
-    .fab:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.04);
-    }
-    .fab:focus-visible {
-      outline: 2px solid var(--p-primary-color);
-      outline-offset: 3px;
-    }
-    .fab:active {
-      transform: translateY(0);
+      box-shadow: 0 8px 20px -12px rgb(15 23 42 / 40%);
+      &:hover {
+        background: var(--platform-hover);
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       .fab {
         transition: none;
       }
-      .fab:hover {
+      .fab:hover,
+      .fab:active {
         transform: none;
       }
     }

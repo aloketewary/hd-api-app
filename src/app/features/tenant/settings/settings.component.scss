@@ -1,75 +1,116 @@
 .settings {
   display: grid;
-  gap: 0.75rem;
-  max-width: 32rem;
+  gap: 1rem;
+  max-width: 48rem;
 }
+
 .settings-form {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--tenant-line);
+  border-radius: var(--tenant-radius);
+  background: var(--tenant-surface);
+  box-shadow: 0 1px 2px light-dark(rgb(24 33 43 / 4%), rgb(0 0 0 / 20%));
 }
+
 .settings-field {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.625rem;
   margin: 0;
   padding: 0;
   border: 0;
   min-width: 0;
+
+  > label,
+  > span,
+  legend {
+    color: var(--tenant-ink);
+    font-size: 0.875rem;
+    font-weight: 620;
+  }
+
   input[pInputText] {
     width: 100%;
+    min-height: 2.75rem;
   }
 }
+
 .settings-color legend {
   padding: 0;
   margin-bottom: 0.5rem;
 }
+
 .settings-check {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
+  color: var(--tenant-ink);
   cursor: pointer;
 }
+
+.settings-check input {
+  accent-color: var(--p-primary-color);
+}
+
 .settings-color-row {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+
   input[type='color'] {
-    width: 3rem;
-    height: 2.25rem;
-    padding: 0;
-    border: 1px solid var(--platform-border);
-    border-radius: var(--platform-radius-sm);
-    background: none;
+    width: 3.25rem;
+    height: 2.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--tenant-line);
+    border-radius: 10px;
+    background: var(--tenant-surface-raised);
     cursor: pointer;
   }
+
   input[type='color']:disabled {
     cursor: default;
     opacity: 0.5;
   }
+
+  code {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--tenant-line);
+    border-radius: 8px;
+    background: var(--tenant-hover);
+    color: var(--tenant-ink);
+    font-size: 0.8125rem;
+  }
 }
+
 .settings-logo {
   display: flex;
   align-items: center;
-  min-height: 4rem;
-  padding: 0.5rem;
-  border: 1.5px dashed var(--platform-border);
-  border-radius: var(--platform-radius-md);
-  background: var(--platform-hover);
+  min-height: 5.5rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--tenant-line);
+  border-radius: 12px;
+  background: var(--tenant-hover);
 }
+
 .settings-logo-image {
-  max-height: 3.5rem;
-  max-width: 12rem;
+  max-height: 3.75rem;
+  max-width: min(100%, 16rem);
   object-fit: contain;
 }
+
 .settings-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.625rem;
   align-items: center;
   flex-wrap: wrap;
 }
+
 .settings-file {
   position: relative;
   display: inline-flex;
 }
+
 .settings-file-input {
   position: absolute;
   inset: 0;
@@ -78,15 +119,43 @@
   opacity: 0;
   cursor: pointer;
 }
+
 .settings-file-button {
   display: inline-flex;
   align-items: center;
+  min-height: 2.5rem;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--platform-border);
-  border-radius: var(--platform-radius-sm);
-  font-weight: 500;
+  border: 1px solid var(--tenant-line);
+  border-radius: 9px;
+  color: var(--tenant-ink);
+  font-weight: 550;
+  transition: border-color 140ms ease, background-color 140ms ease;
+
+  &:hover {
+    border-color: var(--p-primary-color);
+    background: var(--tenant-hover);
+  }
 }
+
 .settings-file:focus-within .settings-file-button {
   outline: 2px solid var(--p-primary-color);
   outline-offset: 2px;
+}
+
+.settings-form > .settings-actions:last-child {
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--tenant-line);
+}
+
+@media (max-width: 767.98px) {
+  .settings-form {
+    gap: 1.25rem;
+    padding: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-file-button {
+    transition: none;
+  }
 }
