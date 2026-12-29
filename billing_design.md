@@ -144,3 +144,14 @@ Migration `20270108000000_quotes.sql`, checks in `supabase/tests/quotes_checks.s
   no longer be approved or billed.
 - **Refactor:** `create_bill` now calls an internal `_make_bill` (no client access), which `bill_from_quote` also uses.
 - **Not built:** hidden referral fees, reminders before expiry, returns of a billed quotation.
+
+## Khata (built after quotations)
+Migration `20270109000000_khata.sql`, checks in `supabase/tests/khata_checks.sql`.
+- **What is owed:** a customer's open bill balances plus a per-customer opening balance (credit from before the app).
+- **Collecting:** `collect_payment` is applied oldest first (opening balance, then bills by date), or to one chosen bill.
+  It cannot exceed what is owed. Bills' `paid_total` and `balance` are updated, so every other screen stays right.
+- **Voiding:** `void_collection` reverses a collection. A bill with standing collections cannot be voided.
+- **Visibility:** `get_party_credit` is `security definer` with explicit tenant, permission and location filters, so a
+  collection made at another location still counts against a bill the caller can see.
+- **Permissions:** `khata.view` to read, `khata.collect` to collect.
+- **Not built:** advance balances, age buckets, reminders, opening balances from Contacts or Excel import.

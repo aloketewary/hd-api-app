@@ -469,8 +469,9 @@ export class TenantDashboardComponent implements OnInit {
         return { ...base, value: sales ? formatMoneyCompact(sales.salesToday) : '–', icon: 'receipt', link: this.tenants.link('/home/bills'),
           hint: sales ? `${sales.billsToday} ${sales.billsToday === 1 ? 'bill' : 'bills'} · yesterday ${formatMoneyCompact(sales.salesYesterday)}` : '' };
       case 'credit':
-        return { ...base, value: sales ? formatMoneyCompact(sales.creditOutstanding) : '–', icon: 'credit-card', link: this.tenants.link('/home/bills'),
-          tone: (sales?.creditOutstanding ?? 0) > 0 ? 'warn' : undefined, hint: 'Owed by customers on bills' };
+        return { ...base, value: sales ? formatMoneyCompact(sales.creditOutstanding) : '–', icon: 'credit-card',
+          link: this.tenants.link(this.auth.can('khata.view') || this.auth.can('khata.collect') ? '/home/credit' : '/home/bills'),
+          tone: (sales?.creditOutstanding ?? 0) > 0 ? 'warn' : undefined, hint: 'Owed by customers' };
       case 'quotesPending': {
         const waiting = this.quotesSummary().data;
         return { ...base, value: waiting ? String(waiting.pendingCount) : '–', icon: 'clock', link: this.tenants.link('/home/quotes'), query: { status: 'pending' },

@@ -15,7 +15,7 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Forgot password.** The sign-in page has no reset link.
 
 ## Billing
-- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270106000000_sales_metrics.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
+- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270109000000_khata.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
 - [x] **Discount limit per role in the UI.** Done on the Roles page (shown for roles that can apply discounts). Seeded limits: Billing 5, Sales 5, Store Manager 20 (the Store Manager role also holds `discounts.override`, so its limit does not bind).
 - [x] **Tax rate on a product.** Done: a Tax (%) field on the Products form. Still open: the Excel import does not read a tax column, so imported products start at 0 percent.
 - [x] **Workspace billing settings in the UI.** Done: Workspace > Billing (GST number, financial year start, time zone).
@@ -26,6 +26,8 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Check printing on a real printer.** A4 and 80 mm output was checked only with the browser's print emulation.
 - [x] **Quotations.** Done: make, approve, reject, cancel, expire and bill them (Sales > New quotation, Quotations). Migration `20270108000000_quotes.sql`, checks in `quotes_checks.sql`.
 - [ ] **Quotation follow-ups.** (1) Voiding a bill made from a quotation leaves the quotation billed, so a new quotation is needed. (2) No hidden referral fee yet: the design says it may only enter through an approved quotation. (3) A person who holds `quotes.approve` can approve their own quotation. (4) No reminder before a quotation expires. (5) The printed quotation has no terms text. (6) A quotation can only be for a customer, not a contractor-only contact.
+- [x] **Khata (customer credit).** Done: Sales > Credit lists who owes what, a customer page has the statement, opening balance and Collect payment (oldest first, or one bill). Migration `20270109000000_khata.sql`, checks in `khata_checks.sql`.
+- [ ] **Khata follow-ups.** (1) Opening balances are set only on the customer's credit page, not from Contacts or the Excel import. (2) No age buckets or reminders for old credit. (3) A collection cannot exceed what is owed, so there is no advance or overpayment balance. (4) A bill with standing collections cannot be voided until those collections are voided.
 - [ ] **Returns and credit notes.** Only whole-bill voids exist.
 
 ## Dashboard
@@ -33,7 +35,7 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Sales target gauge.** The mockup's "71.3% of goal" needs a sales target setting per workspace. Not built.
 - [ ] **Pending orders on the dashboard.** The mockup shows "Pending orders". There are no orders yet, only finished bills. This needs quotations or order status.
 - [ ] **Finance placeholder.** `soon-finance` (referrals and margins) still shows text only. Search `TODO(referrals)` in `dashboard-layout.ts`.
-- [ ] **Credit collected today.** The credit figure counts unpaid balances on bills. Payments collected later against old credit are not recorded until Khata exists.
+- [ ] **Credit collected today.** Collections now exist (`party_collections`), but the dashboard has no "collected today" figure yet.
 - [ ] **Currency.** Dashboard amounts show no currency symbol because a workspace has no currency setting. Add one, then format with it in `widgets/format.ts`.
 - [ ] **Month-on-month change.** KPI cards show "added in the last 30 days" only for products. Stock value and low-stock trends need a daily snapshot table.
 - [ ] **Per-role dashboard layouts.** Layouts are fixed in code. Add a `dashboard_layouts` table (tenant, role, ordered widget ids), edited by an admin from a Roles-style page. Without a row, the defaults in `dashboard-layout.ts` apply.

@@ -138,6 +138,14 @@ describe('TenantDashboardComponent', () => {
     expect(host.textContent).toContain('Quotations could not be loaded.');
   });
 
+  it('sends the credit card to the credit page for people who may see credit, and to the bills otherwise', async () => {
+    const withCredit = await render(['bills.create', 'bills.view', 'khata.view']);
+    const hrefOf = (host: HTMLElement) => Array.from(host.querySelectorAll<HTMLAnchorElement>('a.metric')).find(link => link.textContent?.includes('On credit'))?.getAttribute('href');
+    expect(hrefOf(withCredit)).toBe('/acme/home/credit');
+    TestBed.resetTestingModule();
+    expect(hrefOf(await render(['bills.create', 'bills.view']))).toBe('/acme/home/bills');
+  });
+
   it('never asks for sales from someone who cannot read bills', async () => {
     const host = await render(['stock.view', 'stock.manage', 'products.view']);
     expect(data.salesSummary).not.toHaveBeenCalled();

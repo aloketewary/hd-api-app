@@ -106,6 +106,8 @@ export interface BillDetail {
   balance: number;
   items: BillItem[];
   payments: { mode: PaymentMode; amount: number; reference: string }[];
+  /** Money collected against this bill after it was made. */
+  collections: { collectionId: string; at: string; mode: PaymentMode; amount: number; reference: string }[];
 }
 
 /**
@@ -262,6 +264,13 @@ export class BillsService {
         mode: payment.mode,
         amount: Number(payment.amount),
         reference: payment.reference ?? ''
+      })),
+      collections: ((bill.collections ?? []) as any[]).map(row => ({
+        collectionId: row.collectionId,
+        at: row.at,
+        mode: row.mode,
+        amount: Number(row.amount),
+        reference: row.reference ?? ''
       }))
     };
   }

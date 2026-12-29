@@ -36,6 +36,10 @@ describe('tenant navigation', () => {
     expect(ids(visibleNav(holding('quotes.create')))).toEqual(['dashboard', 'new-quote', 'quotes']);
     expect(ids(visibleNav(holding('quotes.approve')))).toEqual(['dashboard', 'quotes']);
   });
+  it('shows credit to the people who may see or collect it', () => {
+    expect(ids(visibleNav(holding('khata.view')))).toEqual(['dashboard', 'credit']);
+    expect(ids(visibleNav(holding('khata.collect')))).toEqual(['dashboard', 'credit']);
+  });
   it('groups items under headings and leaves empty groups out', () => {
     const groups = groupNav(visibleNav(holding('stock.view')));
     expect(groups.map(group => group.label)).toEqual([null, 'Inventory']);

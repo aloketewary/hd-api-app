@@ -39,7 +39,16 @@ export class BillDetailComponent implements OnInit {
   voidError: string | null = null;
 
   get canVoid(): boolean {
-    return this.auth.can('bills.void') && this.bill?.status === 'final';
+    return this.auth.can('bills.void') && this.bill?.status === 'final' && !this.hasCollections;
+  }
+
+  /** Money was collected against this bill after it was made, so it cannot be voided until those payments are. */
+  get hasCollections(): boolean {
+    return (this.bill?.collections.length ?? 0) > 0;
+  }
+
+  shortDate(iso: string): string {
+    return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(iso));
   }
 
   modeLabel(mode: PaymentMode): string {

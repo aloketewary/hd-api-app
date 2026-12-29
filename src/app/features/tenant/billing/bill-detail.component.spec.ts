@@ -15,7 +15,8 @@ describe('BillDetailComponent', () => {
     party: { id: 'p1', name: 'Ramesh', phone: '98200', gstin: '27AAPFU0939F1ZV', address: '', city: 'Pune' },
     subtotal: 120, discountTotal: 0, taxTotal: 21.6, grandTotal: 141.6, paidTotal: 100, balance: 41.6,
     items: [{ lineNo: 1, productName: 'Bolt', variantName: '8 mm', unitSymbol: 'pc', quantity: 2, unitPrice: 60, lineGross: 120, lineDiscount: 0, taxRatePct: 18, lineTax: 21.6, lineTotal: 141.6 }],
-    payments: [{ mode: 'upi', amount: 100, reference: 'UTR1' }]
+    payments: [{ mode: 'upi', amount: 100, reference: 'UTR1' }],
+    collections: [{ collectionId: 'c1', at: '2027-01-05T09:00:00Z', mode: 'cash', amount: 25, reference: '' }]
   };
 
   function create(permissions: string[], id = 'b1') {
@@ -57,10 +58,13 @@ describe('BillDetailComponent', () => {
     expect(text).toContain('Bolt 8 mm');
     expect(text).toContain('UPI (UTR1)');
     expect(text).toContain('Balance on credit');
+    expect(text).toMatch(/Collected .* \(Cash\)/);
+    expect(text).toContain('25.00');
     expect(text).toContain('141.60');
   });
 
   it('offers Void only to people who may void a final bill', async () => {
+    bills.get.and.resolveTo({ ...bill, collections: [] });
     expect((await render([])).nativeElement.textContent).not.toContain('Void bill');
     TestBed.resetTestingModule();
     expect((await render(['bills.void'])).nativeElement.textContent).toContain('Void bill');
@@ -70,6 +74,15 @@ describe('BillDetailComponent', () => {
     expect(text).not.toContain('Void bill');
     expect(text).toContain('Void.');
     expect(text).toContain('Mistake');
+  });
+
+  it('does not offer Void while money collected against the bill stands, and says why', async () => {
+    const text = (await render(['bills.void'])).nativeElement.textContent as string;
+    expect(text).not.toContain('Void bill');
+    expect(text).toContain('Void those payments on the customer');
+    TestBed.resetTestingModule();
+    bills.get.and.resolveTo({ ...bill, collections: [] });
+    expect((await render(['bills.void'])).nativeElement.textContent).toContain('Void bill');
   });
 
   it('says so when the bill is not there', async () => {
@@ -87,6 +100,7 @@ describe('BillDetailComponent', () => {
   });
 
   it('needs a reason to void, then voids and reloads', async () => {
+    bills.get.and.resolveTo({ ...bill, collections: [] });
     const fixture = await render(['bills.void']);
     const component = fixture.componentInstance;
     component.openVoid();
@@ -103,6 +117,7 @@ describe('BillDetailComponent', () => {
 
   it('shows the database sentence when voiding fails and keeps the dialog open', async () => {
     spyOn(console, 'error');
+    bills.get.and.resolveTo({ ...bill, collections: [] });
     bills.void.and.rejectWith({ code: 'P0001', message: 'That bill is already void.' });
     const fixture = await render(['bills.void']);
     const component = fixture.componentInstance;

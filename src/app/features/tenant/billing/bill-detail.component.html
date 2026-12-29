@@ -20,6 +20,9 @@
         <p-button type="button" label="Void bill" severity="danger" (onClick)="openVoid()" />
       }
     </div>
+    @if (hasCollections && bill.status === 'final' && auth.can('bills.void')) {
+      <p class="bd-hint bd-noprint">Money was collected against this bill. Void those payments on the customer's credit page before voiding the bill.</p>
+    }
     @if (bill.status === 'voided') {
       <div class="bd-void" role="status">
         <strong>Void.</strong> {{ bill.voidReason }}
@@ -87,6 +90,9 @@
         <div class="bs-grand"><dt>Total</dt><dd>{{ money(bill.grandTotal) }}</dd></div>
         @for (payment of bill.payments; track $index) {
           <div><dt>{{ modeLabel(payment.mode) }}{{ payment.reference ? ' (' + payment.reference + ')' : '' }}</dt><dd>{{ money(payment.amount) }}</dd></div>
+        }
+        @for (row of bill.collections; track row.collectionId) {
+          <div><dt>Collected {{ shortDate(row.at) }} ({{ modeLabel(row.mode) }}{{ row.reference ? ', ' + row.reference : '' }})</dt><dd>{{ money(row.amount) }}</dd></div>
         }
         @if (bill.balance > 0) {
           <div class="bs-due"><dt>Balance on credit</dt><dd>{{ money(bill.balance) }}</dd></div>

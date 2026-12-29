@@ -54,6 +54,8 @@ export const TENANT_NAV: readonly NavItem[] = [
     permissions: ['quotes.create'], description: 'Promise a customer a price.' },
   { id: 'quotes', label: 'Quotations', path: '/home/quotes', icon: 'file', group: 'sales',
     permissions: ['quotes.create', 'quotes.approve', 'bills.create'], description: 'Approve quotations and bill the approved ones.' },
+  { id: 'credit', label: 'Credit', path: '/home/credit', icon: 'wallet', group: 'sales',
+    permissions: ['khata.view', 'khata.collect'], description: 'Who owes you money, and collecting it.' },
   { id: 'parties', label: 'Contacts', path: '/home/parties', icon: 'address-book', group: 'sales',
     permissions: ['parties.manage'], description: 'Customers, contractors and suppliers.' },
   { id: 'users', label: 'People', path: '/home/users', icon: 'users', group: 'people',

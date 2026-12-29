@@ -105,6 +105,16 @@ export const routes: Routes = [
             loadComponent: () => import('./features/tenant/quotes/quote-detail.component').then(m => m.QuoteDetailComponent)
           },
           {
+            path: 'credit',
+            canActivate: [permissionGuard('khata.view', 'khata.collect')],
+            loadComponent: () => import('./features/tenant/khata/credit.component').then(m => m.CreditComponent)
+          },
+          {
+            path: 'credit/:id',
+            canActivate: [permissionGuard('khata.view', 'khata.collect')],
+            loadComponent: () => import('./features/tenant/khata/party-credit.component').then(m => m.PartyCreditComponent)
+          },
+          {
             path: 'parties',
             canActivate: [permissionGuard('parties.manage')],
             loadComponent: () => import('./features/tenant/parties/parties.component').then(m => m.PartiesComponent)
