@@ -3,7 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DialogModule } from '@openng/optimus-ui/dialog';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
+import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { AddPlatformAdminDialogComponent } from '../add-platform-admin-dialog/add-platform-admin-dialog.component';
@@ -20,11 +21,12 @@ import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
   selector: 'app-platform-admins',
   templateUrl: './platform-admins.component.html',
   styleUrls: ['./platform-admins.component.scss'],
-  imports: [EmptyStateComponent, SkeletonComponent, FormsModule, DatePipe, DialogModule, PlatformPageHeaderComponent, AddPlatformAdminDialogComponent, ...UI]
+  imports: [FabActionsComponent, EmptyStateComponent, SkeletonComponent, FormsModule, DatePipe, PlatformPageHeaderComponent, AddPlatformAdminDialogComponent, ...UI]
 })
 export class PlatformAdminsComponent implements OnInit {
   private readonly platform = inject(PlatformService);
   private readonly notifier = inject(Notifier);
+  private readonly confirm = inject(ConfirmService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -42,9 +44,7 @@ export class PlatformAdminsComponent implements OnInit {
   readonly supers = computed(() => this.admins().filter(admin => admin.isSuper).length);
   readonly invited = computed(() => this.admins().filter(admin => !admin.lastSignInAt).length);
   readonly changing = signal<ReadonlySet<string>>(new Set());
-  readonly removing = signal<PlatformAdmin | null>(null);
   addOpen = false;
-  removeOpen = false;
   private addRequested = false;
 
   constructor() {
@@ -81,6 +81,14 @@ export class PlatformAdminsComponent implements OnInit {
       return;
     }
     const next = !admin.isSuper;
+    const confirmed = await this.confirm.ask(
+      next
+        ? { title: `Make ${admin.email} a super admin?`, message: 'They can invite, promote, demote and remove other platform admins.', confirmLabel: 'Make super admin' }
+        : { title: `Make ${admin.email} a regular admin?`, message: 'They keep access to the dashboard but can no longer change who has access.', confirmLabel: 'Make admin' }
+    );
+    if (!confirmed) {
+      return;
+    }
     this.mark(admin.userId, true);
     try {
       await this.platform.setAdminSuper(admin.userId, next);
@@ -95,14 +103,17 @@ export class PlatformAdminsComponent implements OnInit {
     }
   }
 
-  askRemove(admin: PlatformAdmin): void {
-    this.removing.set(admin);
-    this.removeOpen = true;
-  }
-
-  async confirmRemove(): Promise<void> {
-    const admin = this.removing();
-    if (!admin || this.changing().has(admin.userId)) {
+  async askRemove(admin: PlatformAdmin): Promise<void> {
+    if (this.changing().has(admin.userId)) {
+      return;
+    }
+    const confirmed = await this.confirm.ask({
+      title: `Remove ${admin.email}?`,
+      message: 'They will no longer be able to use the platform dashboard. Their sign-in account is not deleted.',
+      confirmLabel: 'Remove access',
+      danger: true
+    });
+    if (!confirmed) {
       return;
     }
     this.mark(admin.userId, true);
@@ -110,11 +121,9 @@ export class PlatformAdminsComponent implements OnInit {
       await this.platform.removeAdmin(admin.userId);
       this.admins.update(list => list.filter(row => row.userId !== admin.userId));
       this.notifier.info(`${admin.email} no longer has platform access.`);
-      this.removeOpen = false;
     } catch (error) {
       console.error('Removing the platform admin failed.', error);
       this.notifier.error(adminErrorMessage(error, `Could not remove ${admin.email}. Try again.`));
-      this.removeOpen = false;
       void this.load();
     } finally {
       this.mark(admin.userId, false);
