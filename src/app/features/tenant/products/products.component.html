@@ -1,20 +1,20 @@
 <app-platform-page-header eyebrow="Catalog" heading="Products" intro="Items, variants, prices and Excel import." />
-<section class="products-card" aria-label="Products">
-  <div class="pf-toolbar products-toolbar">
+<section class="pf-listcard products-card" aria-label="Products">
+  <div class="pf-toolbar">
     <input pInputText class="pf-search" type="search" placeholder="Search name, variant or code"
       aria-label="Search products" [value]="search" (input)="onSearch($any($event.target).value)" />
     @if (!loading) { <span class="pf-count">{{ total }} {{ total === 1 ? 'variant' : 'variants' }}</span> }
   </div>
   @if (loadError) {
-    <div class="pf-banner products-banner" role="alert">{{ loadError }}</div>
+    <div class="pf-banner pf-listcard-note" role="alert">{{ loadError }}</div>
   }
   @if (loading && rows.length === 0) {
-    <p class="pf-hint is-tight products-note" role="status">Loading products.</p>
+    <p class="pf-hint is-tight pf-listcard-note" role="status">Loading products.</p>
   } @else if (rows.length === 0 && !loadError) {
-    <p class="pf-hint is-tight products-note">{{ search ? 'Nothing matches that search.' : 'No products yet.' }}</p>
+    <p class="pf-hint is-tight pf-listcard-note">{{ search ? 'Nothing matches that search.' : 'No products yet.' }}</p>
   } @else if (rows.length > 0) {
-    <div class="products-scroll">
-      <p-table [value]="rows" dataKey="id" styleClass="products-table">
+    <div class="pf-scroll">
+      <p-table [value]="rows" dataKey="id" styleClass="pf-table products-table">
         <ng-template pTemplate="header">
           <tr>
             <th>Product</th>
@@ -44,7 +44,7 @@
             <td class="num products-num" data-label="Sale">{{ row.onSale ? (row.salePrice | number: '1.2-2') : '' }}</td>
             <td class="products-status"><span class="pf-chip" [class.is-good]="row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span></td>
             @if (canManage) {
-              <td class="products-row-actions">
+              <td class="pf-row-actions products-row-actions">
                 <p-button type="button" severity="secondary" [text]="true" size="small" label="Edit" [attr.aria-label]="'Edit ' + row.productName + ' ' + row.variantName"
                   (onClick)="edit(row)" />
                 <p-button type="button" severity="secondary" [text]="true" size="small" [label]="row.isActive ? 'Deactivate' : 'Activate'"
@@ -59,7 +59,7 @@
         </ng-template>
       </p-table>
     </div>
-    <div class="products-pager">
+    <div class="pf-pager">
       <span class="pf-hint is-tight pager-info" role="status">Showing {{ from }} to {{ to }} of {{ total }}</span>
       <p-button type="button" label="Previous" size="small" severity="secondary" [outlined]="true" [disabled]="loading || offset === 0" (onClick)="page(-1)" />
       <p-button type="button" label="Next" size="small" severity="secondary" [outlined]="true" [disabled]="loading || to >= total" (onClick)="page(1)" />

@@ -301,6 +301,46 @@ app-tenant-shell .shell {
     font-weight: 500;
   }
 
+  // List card: the search/toolbar, the table and the pager of a list page in one bordered card (Products, Units, Roles).
+  .pf-listcard {
+    min-inline-size: 0;
+    overflow: hidden;
+    border: 1px solid var(--tenant-line);
+    border-radius: var(--platform-radius-md);
+    background: var(--tenant-surface);
+    box-shadow: var(--platform-shadow-card);
+
+    > .pf-toolbar {
+      margin: 0;
+      padding: 0.625rem 0.75rem;
+      border-block-end: 1px solid var(--tenant-line);
+    }
+
+    .pf-listcard-note {
+      margin: 0.75rem;
+    }
+  }
+
+  .pf-scroll {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  .pf-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-block-start: 1px solid var(--tenant-line);
+
+    .pager-info {
+      margin-right: auto;
+      font-size: 0.8125rem;
+    }
+  }
+
   // Compact data table (p-table with styleClass="pf-table").
   .pf-table {
     font-size: 0.8125rem;
@@ -321,6 +361,14 @@ app-tenant-shell .shell {
 
     .p-datatable-tbody > tr:last-child > td {
       border-block-end: 0;
+    }
+
+    .pf-ident-name {
+      font-weight: 500;
+    }
+
+    .pf-ident-sub {
+      font-size: 0.75rem;
     }
   }
 

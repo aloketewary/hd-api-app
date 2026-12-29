@@ -42,52 +42,6 @@
   margin: 0;
   font-weight: 500;
 }
-/* One bordered card holds the search, the table and the pager. */
-.products-card {
-  min-inline-size: 0;
-  overflow: hidden;
-  border: 1px solid var(--platform-border);
-  border-radius: var(--platform-radius-md);
-  background: var(--platform-card);
-  box-shadow: var(--platform-shadow-card);
-}
-.products-toolbar {
-  margin: 0;
-  padding: 0.625rem 0.75rem;
-  border-block-end: 1px solid var(--platform-border);
-}
-.products-note,
-.products-banner {
-  margin: 0.75rem;
-}
-.products-scroll {
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-}
-:host ::ng-deep .products-card .products-table {
-  font-size: 0.8125rem;
-  .p-datatable-thead > tr > th {
-    padding: 0.5rem 0.75rem;
-    background: var(--platform-hover);
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--platform-muted);
-    white-space: nowrap;
-  }
-  .p-datatable-tbody > tr > td {
-    padding: 0.4375rem 0.75rem;
-    border-color: var(--platform-border);
-  }
-  .p-datatable-tbody > tr:last-child > td {
-    border-block-end: 0;
-  }
-  .pf-ident-name {
-    font-weight: 500;
-  }
-  .pf-ident-sub {
-    font-size: 0.75rem;
-  }
-}
 @media (min-width: 640px) and (max-width: 1099.98px) {
   :host ::ng-deep .products-table {
     min-inline-size: 60rem;
@@ -104,34 +58,6 @@ td.is-zero {
 }
 tr.is-inactive td {
   opacity: 0.6;
-}
-.products-row-actions {
-  text-align: right;
-  white-space: nowrap;
-}
-/* Row actions are quiet text buttons; Delete keeps a readable red in both themes. */
-:host ::ng-deep .products-row-actions {
-  .p-button {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.8125rem;
-    color: var(--p-text-color);
-  }
-  .p-button.p-button-danger {
-    color: var(--platform-tone-bad);
-  }
-}
-.products-pager {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  padding: 0.625rem 0.75rem;
-  border-block-start: 1px solid var(--platform-border);
-  .pager-info {
-    margin-right: auto;
-    font-size: 0.8125rem;
-  }
 }
 /* On a phone each variant becomes a small card, so the actions are never hidden behind a sideways scroll. */
 @media (max-width: 639.98px) {
