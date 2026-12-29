@@ -16,11 +16,22 @@
     <div class="bd-actions bd-noprint">
       <p-button type="button" label="Print A4" severity="secondary" (onClick)="print('a4')" />
       <p-button type="button" label="Print receipt" severity="secondary" (onClick)="print('receipt')" />
+      @if (canReturn) {
+        <p-button type="button" label="Return items" severity="secondary" (onClick)="openReturn()" />
+      }
       @if (canVoid) {
         <p-button type="button" label="Void bill" severity="danger" (onClick)="openVoid()" />
       }
     </div>
-    @if (hasCollections && bill.status === 'final' && auth.can('bills.void')) {
+    @if (hasReturns) {
+      <p class="bd-hint bd-noprint">
+        Items were returned from this bill, so it cannot be voided. Credit notes:
+        @for (note of bill.returns; track note.id; let last = $last) {
+          <a class="bd-note" [routerLink]="tenants.link('/home/returns/' + note.id)">{{ note.number }}</a>{{ last ? '.' : ', ' }}
+        }
+      </p>
+    }
+    @if (hasCollections && !hasReturns && bill.status === 'final' && auth.can('bills.void')) {
       <p class="bd-hint bd-noprint">Money was collected against this bill. Void those payments on the customer's credit page before voiding the bill.</p>
     }
     @if (bill.status === 'voided') {
@@ -99,6 +110,12 @@
         }
         @for (row of bill.collections; track row.collectionId) {
           <div><dt>Collected {{ shortDate(row.at) }} ({{ modeLabel(row.mode) }}{{ row.reference ? ', ' + row.reference : '' }})</dt><dd>{{ money(row.amount) }}</dd></div>
+        }
+        @if (bill.returnedTotal > 0) {
+          <div><dt>Returned</dt><dd>-{{ money(bill.returnedTotal) }}</dd></div>
+        }
+        @if (bill.refundedTotal > 0) {
+          <div><dt>Paid back</dt><dd>{{ money(bill.refundedTotal) }}</dd></div>
         }
         @if (bill.balance > 0) {
           <div class="bs-due"><dt>Balance on credit</dt><dd>{{ money(bill.balance) }}</dd></div>

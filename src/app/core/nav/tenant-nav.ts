@@ -50,6 +50,8 @@ export const TENANT_NAV: readonly NavItem[] = [
     permissions: ['bills.create'], description: 'Sell at the counter.' },
   { id: 'bills', label: 'Bills', path: '/home/bills', icon: 'receipt', group: 'sales',
     permissions: ['bills.view', 'bills.create', 'bills.void'], description: 'Past bills, payments and voids.' },
+  { id: 'returns', label: 'Returns', path: '/home/returns', icon: 'undo', group: 'sales',
+    permissions: ['bills.view', 'bills.create', 'bills.void'], description: 'Items taken back, with credit notes and refunds.' },
   { id: 'new-quote', label: 'New quotation', path: '/home/new-quote', icon: 'file-edit', group: 'sales',
     permissions: ['quotes.create'], description: 'Promise a customer a price.' },
   { id: 'quotes', label: 'Quotations', path: '/home/quotes', icon: 'file', group: 'sales',

@@ -45,7 +45,7 @@
               <td class="parties-name">
                 {{ row.name }}
                 @if (row.gstin) {
-                  <span class="pf-ident-sub">GSTIN {{ row.gstin }}</span>
+                  <div class="pf-ident-sub">GSTIN {{ row.gstin }}</div>
                 }
               </td>
               <td>
@@ -58,7 +58,7 @@
               <td data-label="Contact">
                 {{ row.phone || '-' }}
                 @if (row.email) {
-                  <span class="pf-ident-sub">{{ row.email }}</span>
+                  <div class="pf-ident-sub">{{ row.email }}</div>
                 }
               </td>
               <td data-label="City">{{ row.city || '-' }}</td>

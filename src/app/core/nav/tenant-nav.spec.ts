@@ -28,9 +28,9 @@ describe('tenant navigation', () => {
     expect(groups.map(group => group.label)).toEqual([null, 'Inventory', 'Sales']);
   });
   it('shows the counter and bills to the people who make or read bills', () => {
-    expect(ids(visibleNav(holding('bills.create')))).toEqual(['dashboard', 'new-bill', 'bills', 'quotes']);
-    expect(ids(visibleNav(holding('bills.view')))).toEqual(['dashboard', 'bills']);
-    expect(ids(visibleNav(holding('bills.void')))).toEqual(['dashboard', 'bills']);
+    expect(ids(visibleNav(holding('bills.create')))).toEqual(['dashboard', 'new-bill', 'bills', 'returns', 'quotes']);
+    expect(ids(visibleNav(holding('bills.view')))).toEqual(['dashboard', 'bills', 'returns']);
+    expect(ids(visibleNav(holding('bills.void')))).toEqual(['dashboard', 'bills', 'returns']);
   });
   it('shows quotations to the people who make, approve or bill them', () => {
     expect(ids(visibleNav(holding('quotes.create')))).toEqual(['dashboard', 'new-quote', 'quotes']);

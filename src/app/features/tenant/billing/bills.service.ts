@@ -87,6 +87,10 @@ export interface BillItem {
   taxRatePct: number;
   lineTax: number;
   lineTotal: number;
+  /** What earlier returns already took back from this line. */
+  returnedQuantity: number;
+  returnedNet: number;
+  returnedTax: number;
 }
 
 export interface BillDetail {
@@ -105,6 +109,10 @@ export interface BillDetail {
   grandTotal: number;
   paidTotal: number;
   balance: number;
+  /** Value of the items taken back, and the part of it paid back as money. */
+  returnedTotal: number;
+  refundedTotal: number;
+  returns: { id: string; number: string; createdAt: string; grandTotal: number; refund: number }[];
   items: BillItem[];
   payments: { mode: PaymentMode; amount: number; reference: string }[];
   /** Money collected against this bill after it was made. */
@@ -249,6 +257,15 @@ export class BillsService {
       grandTotal: Number(bill.grandTotal),
       paidTotal: Number(bill.paidTotal),
       balance: Number(bill.balance),
+      returnedTotal: Number(bill.returnedTotal ?? 0),
+      refundedTotal: Number(bill.refundedTotal ?? 0),
+      returns: ((bill.returns ?? []) as any[]).map(row => ({
+        id: row.id,
+        number: row.number,
+        createdAt: row.createdAt,
+        grandTotal: Number(row.grandTotal),
+        refund: Number(row.refund)
+      })),
       items: ((bill.items ?? []) as any[]).map(item => ({
         lineNo: Number(item.lineNo),
         productName: item.productName,
@@ -260,7 +277,10 @@ export class BillsService {
         lineDiscount: Number(item.lineDiscount),
         taxRatePct: Number(item.taxRatePct),
         lineTax: Number(item.lineTax),
-        lineTotal: Number(item.lineTotal)
+        lineTotal: Number(item.lineTotal),
+        returnedQuantity: Number(item.returnedQuantity ?? 0),
+        returnedNet: Number(item.returnedNet ?? 0),
+        returnedTax: Number(item.returnedTax ?? 0)
       })),
       payments: ((bill.payments ?? []) as any[]).map(payment => ({
         mode: payment.mode,

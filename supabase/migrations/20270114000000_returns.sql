@@ -514,7 +514,9 @@ as $$
         'lineNo', i.line_no, 'variantId', i.variant_id, 'productName', i.product_name, 'variantName', i.variant_name,
         'unitSymbol', i.unit_symbol, 'quantity', i.quantity, 'unitPrice', i.unit_price, 'lineGross', i.line_gross,
         'lineDiscount', i.line_discount, 'taxRatePct', i.tax_rate_pct, 'lineTax', i.line_tax, 'lineTotal', i.line_total,
-        'returnedQuantity', coalesce((select sum(ci.quantity) from public.credit_note_items as ci where ci.bill_item_id = i.id), 0)
+        'returnedQuantity', coalesce((select sum(ci.quantity) from public.credit_note_items as ci where ci.bill_item_id = i.id), 0),
+        'returnedNet', coalesce((select sum(ci.line_net) from public.credit_note_items as ci where ci.bill_item_id = i.id), 0),
+        'returnedTax', coalesce((select sum(ci.line_tax) from public.credit_note_items as ci where ci.bill_item_id = i.id), 0)
       ) order by i.line_no)
       from public.bill_items as i where i.bill_id = b.id), '[]'::jsonb),
     'collections', coalesce((

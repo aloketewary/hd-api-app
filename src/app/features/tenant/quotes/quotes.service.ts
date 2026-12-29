@@ -41,6 +41,8 @@ export interface CreateQuoteRequest {
   note: string;
 }
 
+/** A quotation line is a bill line before anything was sold, so nothing has been returned. */
+export type QuoteItem = Omit<BillItem, 'returnedQuantity' | 'returnedNet' | 'returnedTax'>;
 export interface QuoteDetail {
   id: string;
   number: string;
@@ -63,7 +65,7 @@ export interface QuoteDetail {
   discountTotal: number;
   taxTotal: number;
   grandTotal: number;
-  items: BillItem[];
+  items: QuoteItem[];
 }
 
 /** Quotations waiting for approval, and approved ones not yet billed. Expired ones are left out. */

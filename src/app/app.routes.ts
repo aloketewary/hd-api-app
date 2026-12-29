@@ -89,6 +89,21 @@ export const routes: Routes = [
             loadComponent: () => import('./features/tenant/billing/bill-detail.component').then(m => m.BillDetailComponent)
           },
           {
+            path: 'bills/:id/return',
+            canActivate: [permissionGuard('bills.void')],
+            loadComponent: () => import('./features/tenant/returns/return.component').then(m => m.ReturnComponent)
+          },
+          {
+            path: 'returns',
+            canActivate: [permissionGuard('bills.view', 'bills.create', 'bills.void')],
+            loadComponent: () => import('./features/tenant/returns/returns.component').then(m => m.ReturnsComponent)
+          },
+          {
+            path: 'returns/:id',
+            canActivate: [permissionGuard('bills.view', 'bills.create', 'bills.void')],
+            loadComponent: () => import('./features/tenant/returns/credit-note.component').then(m => m.CreditNoteComponent)
+          },
+          {
             path: 'new-quote',
             canActivate: [permissionGuard('quotes.create')],
             data: { mode: 'quote' },

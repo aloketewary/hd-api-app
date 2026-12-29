@@ -22,6 +22,10 @@ function describe(item: ActivityItem): Pick<Row, 'title' | 'icon' | 'tone'> {
       return { title: 'Stock received', icon: 'download', tone: 'in' };
     case 'sale':
       return { title: 'Stock sold', icon: 'shopping-cart', tone: 'out' };
+    case 'sale_void':
+      return { title: 'Sale undone', icon: 'undo', tone: 'in' };
+    case 'sale_return':
+      return { title: 'Returned to stock', icon: 'undo', tone: 'in' };
     case 'transfer_in':
       return { title: 'Moved in', icon: 'arrow-right-arrow-left', tone: 'neutral' };
     case 'transfer_out':

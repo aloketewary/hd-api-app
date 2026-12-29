@@ -20,7 +20,7 @@ export interface MovementPoint {
   stockOut: number;
 }
 
-export type ActivityReason = 'opening' | 'count' | 'transfer_in' | 'transfer_out' | 'sale' | 'purchase';
+export type ActivityReason = 'opening' | 'count' | 'transfer_in' | 'transfer_out' | 'sale' | 'sale_void' | 'sale_return' | 'purchase';
 
 export interface ActivityItem {
   id: string;

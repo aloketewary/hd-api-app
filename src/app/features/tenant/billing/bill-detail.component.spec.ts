@@ -15,7 +15,8 @@ describe('BillDetailComponent', () => {
     location: { id: 'l1', name: 'Main store', address: 'Shop 4', city: 'Pune' },
     party: { id: 'p1', name: 'Ramesh', phone: '98200', gstin: '27AAPFU0939F1ZV', address: '', city: 'Pune' },
     subtotal: 120, discountTotal: 0, taxTotal: 21.6, grandTotal: 141.6, paidTotal: 100, balance: 41.6,
-    items: [{ lineNo: 1, productName: 'Bolt', variantName: '8 mm', unitSymbol: 'pc', quantity: 2, unitPrice: 60, lineGross: 120, lineDiscount: 0, taxRatePct: 18, lineTax: 21.6, lineTotal: 141.6 }],
+    returnedTotal: 0, refundedTotal: 0, returns: [],
+    items: [{ lineNo: 1, productName: 'Bolt', variantName: '8 mm', unitSymbol: 'pc', quantity: 2, unitPrice: 60, lineGross: 120, lineDiscount: 0, taxRatePct: 18, lineTax: 21.6, lineTotal: 141.6, returnedQuantity: 0, returnedNet: 0, returnedTax: 0 }],
     payments: [{ mode: 'upi', amount: 100, reference: 'UTR1' }],
     collections: [{ collectionId: 'c1', at: '2027-01-05T09:00:00Z', mode: 'cash', amount: 25, reference: '' }]
   };
@@ -144,5 +145,29 @@ describe('BillDetailComponent', () => {
     expect(document.body.classList).not.toContain('print-bill');
     expect(document.body.classList).not.toContain('print-receipt');
     expect(Array.from(document.head.querySelectorAll('style')).some(style => style.textContent?.includes('80mm auto'))).toBeFalse();
+  });
+  it('offers Return items to people who may void, while something is left to return', async () => {
+    bills.get.and.resolveTo({ ...bill, collections: [] });
+    expect((await render(['bills.void'])).nativeElement.textContent).toContain('Return items');
+    TestBed.resetTestingModule();
+    expect((await render(['bills.view'])).nativeElement.textContent).not.toContain('Return items');
+    TestBed.resetTestingModule();
+    bills.get.and.resolveTo({ ...bill, collections: [], items: [{ ...bill.items[0], returnedQuantity: 2 }] });
+    expect((await render(['bills.void'])).nativeElement.textContent).not.toContain('Return items');
+  });
+  it('shows what was returned and paid back, links the credit notes, and does not offer Void after a return', async () => {
+    bills.get.and.resolveTo({
+      ...bill, collections: [], returnedTotal: 70.8, refundedTotal: 30,
+      returns: [{ id: 'n1', number: 'CMS/2026-27/00001', createdAt: '2027-01-03T09:00:00Z', grandTotal: 70.8, refund: 30 }],
+      items: [{ ...bill.items[0], returnedQuantity: 1 }]
+    });
+    const fixture = await render(['bills.void']);
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Returned');
+    expect(text).toContain('-70.80');
+    expect(text).toContain('Paid back');
+    expect(text).not.toContain('Void bill');
+    expect(text).toContain('Items were returned from this bill, so it cannot be voided.');
+    expect(fixture.nativeElement.querySelector('a.bd-note')?.getAttribute('href')).toBe('/acme/home/returns/n1');
   });
 });

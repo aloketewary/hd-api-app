@@ -15,7 +15,7 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Forgot password.** The sign-in page has no reset link.
 
 ## Billing
-- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270113000000_sales_target.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
+- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270114000000_returns.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
 - [x] **Discount limit per role in the UI.** Done on the Roles page (shown for roles that can apply discounts). Seeded limits: Billing 5, Sales 5, Store Manager 20 (the Store Manager role also holds `discounts.override`, so its limit does not bind).
 - [x] **Tax rate on a product.** Done: a Tax (%) field on the Products form. The Excel import reads a "Tax %" column too (migration `20270112000000_import_tax_rate.sql`); a blank cell means 0.
 - [x] **Workspace billing settings in the UI.** Done: Workspace > Billing (GST number, financial year start, time zone).
@@ -28,7 +28,8 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Quotation follow-ups.** (1) Voiding a bill made from a quotation leaves the quotation billed, so a new quotation is needed. (2) No hidden referral fee yet: the design says it may only enter through an approved quotation. (3) A person who holds `quotes.approve` can approve their own quotation. (4) No reminder before a quotation expires. (5) The printed quotation has no terms text. (6) A quotation can only be for a customer, not a contractor-only contact.
 - [x] **Khata (customer credit).** Done: Sales > Credit lists who owes what, a customer page has the statement, opening balance and Collect payment (oldest first, or one bill). Migration `20270109000000_khata.sql`, checks in `khata_checks.sql`.
 - [ ] **Khata follow-ups.** (1) Opening balances are set only on the customer's credit page, not from Contacts or the Excel import. (2) No age buckets or reminders for old credit. (3) A collection cannot exceed what is owed, so there is no advance or overpayment balance. (4) A bill with standing collections cannot be voided until those collections are voided.
-- [ ] **Returns and credit notes.** Only whole-bill voids exist.
+- [x] **Returns and credit notes.** Done: Bill > Return items (needs `bills.void`), Sales > Returns lists credit notes. A return first cancels what the customer still owes on the bill, then refunds the rest. Items go back on the shelf unless unticked. Sales figures are net of returns on the day of the return. Migration `20270114000000_returns.sql`, checks in `returns_checks.sql`.
+- [ ] **Returns follow-ups.** (1) A return cannot be undone, and a bill with a return cannot be voided: fix a wrong return by selling again. (2) No store credit or advance balance: a return bigger than the credit owed is always refunded. (3) Returns have no separate permission (they use `bills.void`). (4) No reason list or report of returns by reason. (5) The bill's own number series is not shown on the credit note PDF beyond the printed sheet. (6) Margin reports must subtract the cost of restocked returns when they are built.
 
 ## Dashboard
 - [x] **Sales widgets.** Done: sales today, credit, a daily sales chart and top products on the Overview, Counter and Finance dashboards.

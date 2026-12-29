@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
@@ -23,6 +23,7 @@ const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', up
 export class BillDetailComponent implements OnInit {
   private readonly bills = inject(BillsService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly notifier = inject(Notifier);
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
@@ -39,7 +40,21 @@ export class BillDetailComponent implements OnInit {
   voidError: string | null = null;
 
   get canVoid(): boolean {
-    return this.auth.can('bills.void') && this.bill?.status === 'final' && !this.hasCollections;
+    return this.auth.can('bills.void') && this.bill?.status === 'final' && !this.hasCollections && !this.hasReturns;
+  }
+  /** Items were taken back from this bill, so it can no longer be voided. */
+  get hasReturns(): boolean {
+    return (this.bill?.returns.length ?? 0) > 0;
+  }
+  /** People who may void bills may take items back, while the bill is final and has something left to return. */
+  get canReturn(): boolean {
+    const bill = this.bill;
+    return this.auth.can('bills.void') && bill?.status === 'final' && bill.items.some(item => item.returnedQuantity < item.quantity);
+  }
+  openReturn(): void {
+    if (this.bill) {
+      void this.router.navigateByUrl(this.tenants.link(`/home/bills/${this.bill.id}/return`));
+    }
   }
 
   /** Money was collected against this bill after it was made, so it cannot be voided until those payments are. */

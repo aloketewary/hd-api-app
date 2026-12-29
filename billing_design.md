@@ -155,3 +155,14 @@ Migration `20270109000000_khata.sql`, checks in `supabase/tests/khata_checks.sql
   collection made at another location still counts against a bill the caller can see.
 - **Permissions:** `khata.view` to read, `khata.collect` to collect.
 - **Not built:** advance balances, age buckets, reminders, opening balances from Contacts or Excel import.
+
+## Returns and credit notes (built after Khata)
+Migration `20270114000000_returns.sql`, checks in `supabase/tests/returns_checks.sql`.
+- **Who:** people who may void bills (`bills.void`). Reading follows `bills.view`, `bills.create` and `bills.void`, limited to the person's locations.
+- **What a return is:** items taken back against one bill, in whole or part. Each item is worth its share of the line (price after discount, plus tax). The last part of a line takes what is left, so all returns on a bill add up to the bill exactly.
+- **Money:** the value first cancels what the customer still owes on that bill (`applied_amount`). Anything beyond that is refunded (`refund_amount`) by cash, UPI, card or bank. Bills keep `paid + balance + returned - refunded = total`.
+- **Stock:** items go back to the bill's location as `sale_return` movements, unless a line is marked as not restocked (damaged goods).
+- **Numbers:** own series, prefixed C (`CMS/2026-27/00001`).
+- **Sales figures:** sales today, the sales chart, top products and the monthly target subtract returns on the day the return was made.
+- **Final:** a credit note cannot be changed or undone, and a bill with one cannot be voided.
+- **Not built:** store credit, an advance balance, returns without a bill, a returns report by reason.
