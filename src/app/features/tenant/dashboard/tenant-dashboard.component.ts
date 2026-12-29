@@ -1,72 +1,89 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ActivityItem, DashboardKpis, DashboardService, MovementPoint } from '../../../core/dashboard/dashboard.service';
+import { DashboardSource, KpiMetric, WidgetDef, resolveDashboard, sourcesOf } from '../../../core/dashboard/dashboard-layout';
 import { availableNav } from '../../../core/nav/tenant-nav';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
-import { InventoryService, StockSummary } from '../inventory/inventory.service';
+import { ActivityListComponent } from './widgets/activity-list.component';
+import { AttentionPanelComponent } from './widgets/attention-panel.component';
+import { formatAmount } from './widgets/format';
+import { KpiCard, KpiCardComponent } from './widgets/kpi-card.component';
+import { MovementChartComponent } from './widgets/movement-chart.component';
+
+/** What one data source is doing. A failed source only affects the widgets that read it. */
+interface Loadable<T> {
+  status: 'loading' | 'ready' | 'error';
+  data: T | null;
+}
+const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
 
 /**
- * First page after sign-in: a greeting and a shortcut to every page the person may open.
+ * First page after sign-in: a greeting, the widgets that fit the person's permissions (see dashboard-layout.ts) and a
+ * shortcut to every page they may open.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tenant-dashboard',
-  imports: [RouterLink, PlatformPageHeaderComponent, ...UI],
+  imports: [
+    RouterLink, PlatformPageHeaderComponent, KpiCardComponent, MovementChartComponent, ActivityListComponent,
+    AttentionPanelComponent, ...UI
+  ],
   template: `
-    <app-platform-page-header
-      [eyebrow]="workspace"
-      [heading]="greeting()"
-      [intro]="roleIntro()" />
-    @if (canSeeStock) {
-      <section class="inventory" aria-labelledby="inventory-title">
-        <h2 id="inventory-title" class="pf-label">Inventory overview</h2>
-        @if (stockError()) {
-          <p class="pf-hint" role="status">Stock counts could not be loaded. Open Stock to see the list.</p>
-        } @else if (stock(); as counts) {
-          <ul class="metrics">
-            <li>
-              <a class="metric" [class.is-bad]="counts.outVariants > 0" [routerLink]="tenants.link('/home/stock')" [queryParams]="{ status: 'out' }">
-                <dl>
-                  <dt>Out of stock</dt>
-                  <dd>{{ counts.outVariants }}</dd>
-                </dl>
-                <span class="metric-hint">Nothing left in at least one location.</span>
-              </a>
-            </li>
-            <li>
-              <a class="metric" [class.is-warn]="counts.lowVariants > 0" [routerLink]="tenants.link('/home/stock')" [queryParams]="{ status: 'low' }">
-                <dl>
-                  <dt>Low stock</dt>
-                  <dd>{{ counts.lowVariants }}</dd>
-                </dl>
-                <span class="metric-hint">At or under the reorder level.</span>
-              </a>
-            </li>
-            <li>
-              <div class="metric">
-                <dl>
-                  <dt>Active variants</dt>
-                  <dd>{{ counts.variants }}</dd>
-                </dl>
-                <span class="metric-hint">Variants included in inventory.</span>
-              </div>
-            </li>
-            <li>
-              <div class="metric">
-                <dl>
-                  <dt>Active locations</dt>
-                  <dd>{{ counts.locations }}</dd>
-                </dl>
-                <span class="metric-hint">Stores and warehouses included in inventory.</span>
-              </div>
-            </li>
-          </ul>
-        } @else {
-          <p class="pf-hint" role="status">Loading stock counts.</p>
+    <app-platform-page-header [eyebrow]="workspace" [heading]="greeting()" [intro]="roleIntro()" />
+    @if (dashboard().widgets.length > 0) {
+      <div class="grid">
+        @for (widget of dashboard().widgets; track widget.id) {
+          <div [class]="'cell span-' + widget.span">
+            @switch (widget.type) {
+              @case ('kpi') {
+                @if (cards()[widget.id]; as card) {
+                  <app-kpi-card [card]="card" />
+                }
+              }
+              @case ('movements') {
+                <section class="panel" [attr.aria-labelledby]="widget.id">
+                  <h2 class="panel-title" [id]="widget.id">{{ widget.title }}</h2>
+                  <p class="panel-sub">Last 12 months, valued at selling price.</p>
+                  @if (movements().data; as points) {
+                    <app-movement-chart [points]="points" />
+                  } @else {
+                    <p class="pf-hint" role="status">{{ movements().status === 'error' ? 'The chart could not be loaded.' : 'Loading the chart.' }}</p>
+                  }
+                </section>
+              }
+              @case ('activity') {
+                <section class="panel" [attr.aria-labelledby]="widget.id">
+                  <h2 class="panel-title" [id]="widget.id">{{ widget.title }}</h2>
+                  @if (activity().data; as items) {
+                    <app-activity-list [items]="items" />
+                  } @else {
+                    <p class="pf-hint" role="status">{{ activity().status === 'error' ? 'Recent activity could not be loaded.' : 'Loading recent activity.' }}</p>
+                  }
+                </section>
+              }
+              @case ('attention') {
+                <section class="panel" [attr.aria-labelledby]="widget.id">
+                  <h2 class="panel-title" [id]="widget.id">{{ widget.title }}</h2>
+                  @if (kpis().data; as counts) {
+                    <app-attention-panel [out]="counts.outVariants ?? 0" [low]="counts.lowVariants ?? 0" [stockLink]="tenants.link('/home/stock')" />
+                  } @else {
+                    <p class="pf-hint" role="status">{{ kpis().status === 'error' ? 'Stock counts could not be loaded. Open Stock to see the list.' : 'Loading stock counts.' }}</p>
+                  }
+                </section>
+              }
+              @case ('soon') {
+                <section class="panel" [attr.aria-labelledby]="widget.id">
+                  <h2 class="panel-title" [id]="widget.id">{{ widget.title }}</h2>
+                  <p class="pf-hint">{{ widget.message }}</p>
+                </section>
+              }
+            }
+          </div>
         }
-      </section>
+      </div>
     }
     @if (shortcuts().length > 0) {
       <h2 class="pf-label">Go to</h2>
@@ -88,6 +105,54 @@ import { InventoryService, StockSummary } from '../inventory/inventory.service';
     }
   `,
   styles: `
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.875rem;
+      margin-block-end: 1.5rem;
+      @media (max-width: 1023.98px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      @media (max-width: 479.98px) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .cell {
+      min-inline-size: 0;
+    }
+    .span-2 {
+      grid-column: span 2;
+    }
+    .span-4 {
+      grid-column: 1 / -1;
+    }
+    @media (max-width: 479.98px) {
+      .span-2 {
+        grid-column: auto;
+      }
+    }
+    .panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 0.75rem;
+      block-size: 100%;
+      padding: 1rem;
+      border: 1px solid var(--platform-border);
+      border-radius: 16px;
+      background: var(--platform-card);
+    }
+    .panel-title {
+      margin: 0;
+      font-family: Raleway, Roboto, sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .panel-sub {
+      margin: -0.5rem 0 0;
+      font-size: 0.8125rem;
+      color: var(--platform-muted);
+    }
     .tiles {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
@@ -141,81 +206,27 @@ import { InventoryService, StockSummary } from '../inventory/inventory.service';
       font-size: 0.8125rem;
       color: var(--p-text-muted-color);
     }
-    .inventory {
-      display: grid;
-      gap: 0.5rem;
-      margin-block-end: 1.5rem;
-    }
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.875rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      @media (max-width: 1023.98px) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      @media (max-width: 479.98px) {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-    .metric {
-      display: grid;
-      align-content: start;
-      gap: 0.5rem;
-      block-size: 100%;
-      padding: 1rem;
-      border: 1px solid var(--platform-border);
-      border-radius: 16px;
-      background: var(--platform-card);
-      color: inherit;
-      text-decoration: none;
-      dl {
-        display: grid;
-        gap: 0.25rem;
-        margin: 0;
-      }
-      dt {
-        font-size: 0.8125rem;
-        font-weight: 500;
-        color: var(--p-text-muted-color);
-      }
-      dd {
-        margin: 0;
-        font-family: Raleway, Roboto, sans-serif;
-        font-size: 1.75rem;
-        font-weight: 700;
-        line-height: 1.15;
-        font-variant-numeric: tabular-nums;
-      }
-      &:hover {
-        background: var(--platform-hover);
-      }
-      &:focus-visible {
-        outline: 2px solid var(--p-primary-color);
-        outline-offset: 2px;
-      }
-    }
-    .metric.is-bad dd {
-      color: var(--platform-tone-bad);
-    }
-    .metric.is-warn dd {
-      color: var(--platform-tone-warn);
-    }
-    .metric-hint {
-      font-size: 0.8125rem;
-      color: var(--platform-muted);
-    }
   `
 })
 export class TenantDashboardComponent implements OnInit {
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
-  private readonly inventory = inject(InventoryService);
+  private readonly dashboardData = inject(DashboardService);
   readonly shortcuts = computed(() => availableNav(permission => this.auth.can(permission)).filter(item => item.id !== 'dashboard'));
-  readonly stock = signal<StockSummary | null>(null);
-  readonly stockError = signal(false);
+  readonly dashboard = computed(() => resolveDashboard(permission => this.auth.can(permission)));
+  readonly kpis = signal<Loadable<DashboardKpis>>(loading());
+  readonly costValue = signal<Loadable<number | null>>(loading());
+  readonly movements = signal<Loadable<MovementPoint[]>>(loading());
+  readonly activity = signal<Loadable<ActivityItem[]>>(loading());
+  readonly cards = computed(() => {
+    const cards: Record<string, KpiCard> = {};
+    for (const widget of this.dashboard().widgets) {
+      if (widget.type === 'kpi' && widget.metric) {
+        cards[widget.id] = this.cardFor(widget, widget.metric);
+      }
+    }
+    return cards;
+  });
   readonly greeting = computed(() => {
     const name = this.auth.profile()?.fullName?.trim();
     return name ? `Welcome, ${name}` : 'Welcome';
@@ -225,27 +236,66 @@ export class TenantDashboardComponent implements OnInit {
     return role ? `Your role is ${role}.` : '';
   });
 
-  get canSeeStock(): boolean {
-    return this.auth.can('stock.view') || this.auth.can('stock.manage');
-  }
-
   get workspace(): string {
     const tenant = this.tenants.current();
     return tenant?.theme.appName || tenant?.name || 'HardwareDash';
   }
 
   ngOnInit(): void {
-    if (this.canSeeStock) {
-      void this.loadStock();
+    for (const source of sourcesOf(this.dashboard().widgets)) {
+      void this.load(source);
     }
   }
 
-  private async loadStock(): Promise<void> {
+  private async load(source: DashboardSource): Promise<void> {
+    switch (source) {
+      case 'kpis':
+        return this.run(this.kpis, () => this.dashboardData.kpis());
+      case 'costValue':
+        return this.run(this.costValue, () => this.dashboardData.stockCostValue());
+      case 'movements':
+        return this.run(this.movements, () => this.dashboardData.movementSeries(12));
+      case 'activity':
+        return this.run(this.activity, () => this.dashboardData.recentActivity(8));
+    }
+  }
+
+  private async run<T>(target: { set(value: Loadable<T>): void }, read: () => Promise<T>): Promise<void> {
     try {
-      this.stock.set(await this.inventory.summary());
+      target.set({ status: 'ready', data: await read() });
     } catch (error) {
-      console.error('Could not load stock counts.', error);
-      this.stockError.set(true);
+      console.error('Could not load a dashboard widget.', error);
+      target.set({ status: 'error', data: null });
+    }
+  }
+
+  private cardFor(widget: WidgetDef, metric: KpiMetric): KpiCard {
+    const stock = this.tenants.link('/home/stock');
+    const counts = this.kpis().data;
+    const state = metric === 'costValue' ? this.costValue().status : this.kpis().status;
+    const count = (value: number | null | undefined): string => (value === null || value === undefined ? '–' : formatAmount(value));
+    const base = { label: widget.title, state };
+    switch (metric) {
+      case 'products': {
+        const added = counts?.productsAdded30d ?? 0;
+        return { ...base, value: count(counts?.products), icon: 'box', link: this.tenants.link('/home/products'),
+          hint: added > 0 ? `${count(added)} added in the last 30 days` : 'Active products' };
+      }
+      case 'stockValue':
+        return { ...base, value: count(counts?.stockValue), icon: 'wallet', link: stock, hint: 'On hand, at selling price' };
+      case 'costValue':
+        return { ...base, value: count(this.costValue().data), icon: 'dollar', link: stock, hint: 'On hand, at buy price' };
+      case 'lowStock':
+        return { ...base, value: count(counts?.lowVariants), icon: 'exclamation-triangle', link: stock, query: { status: 'low' },
+          tone: (counts?.lowVariants ?? 0) > 0 ? 'warn' : undefined, hint: 'At or under the reorder level' };
+      case 'outStock':
+        return { ...base, value: count(counts?.outVariants), icon: 'ban', link: stock, query: { status: 'out' },
+          tone: (counts?.outVariants ?? 0) > 0 ? 'bad' : undefined, hint: 'Nothing left in at least one location' };
+      case 'variants':
+        return { ...base, value: count(counts?.variants), icon: 'tags', link: stock, hint: 'Variants included in inventory' };
+      case 'locations':
+        return { ...base, value: count(counts?.locations), icon: 'map-marker', link: this.tenants.link('/home/locations'),
+          hint: 'Stores and warehouses in use' };
     }
   }
 }

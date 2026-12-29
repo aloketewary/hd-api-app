@@ -50,7 +50,8 @@ export const routes: Routes = [
         loadComponent: () => import('./features/tenant/shell/tenant-shell.component').then(m => m.TenantShellComponent),
         children: [
           { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-          { path: 'dashboard', loadComponent: () => import('./features/tenant/dashboard/tenant-dashboard.component').then(m => m.TenantDashboardComponent) },
+          // wide: the shell lets this page use the full width, with its cards straight on the canvas.
+          { path: 'dashboard', data: { wide: true }, loadComponent: () => import('./features/tenant/dashboard/tenant-dashboard.component').then(m => m.TenantDashboardComponent) },
           { path: 'profile', loadComponent: () => import('./features/tenant/profile/profile.component').then(m => m.ProfileComponent) },
           {
             path: 'products',

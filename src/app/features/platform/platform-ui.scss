@@ -18,6 +18,19 @@
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -18px rgba(15, 23, 42, 0.18);
 }
 
+.pf-page--wide {
+  max-inline-size: none;
+}
+// A page that lays out its own cards (the tenant dashboard) sits straight on the canvas. Muted text is darkened
+// because it now sits on the grey canvas, not on a white card.
+.pf-card--bare {
+  --p-text-muted-color: var(--platform-muted);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .pf-kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));

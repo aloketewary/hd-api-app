@@ -14,6 +14,18 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [x] **Self-service profile.** Done: /home/profile (name via `update_my_profile`, password after checking the current one). Email and role stay admin-managed.
 - [ ] **Forgot password.** The sign-in page has no reset link.
 
+## Dashboard
+- [ ] **Sales widgets.** Billing, Sales and Finance dashboards show a placeholder card (`soon-*` widgets in `src/app/core/dashboard/dashboard-layout.ts`, search `TODO(billing)`). Real sales gauge, top products, pending orders and credit need the billing module.
+- [ ] **Currency.** Dashboard amounts show no currency symbol because a workspace has no currency setting. Add one, then format with it in `widgets/format.ts`.
+- [ ] **Month-on-month change.** KPI cards show "added in the last 30 days" only for products. Stock value and low-stock trends need a daily snapshot table.
+- [ ] **Per-role dashboard layouts.** Layouts are fixed in code. Add a `dashboard_layouts` table (tenant, role, ordered widget ids), edited by an admin from a Roles-style page. Without a row, the defaults in `dashboard-layout.ts` apply.
+- [ ] **Widget builder.** After per-role layouts: let an admin build a widget by picking a metric, a grouping and a chart type from a whitelist of server-side metrics. Each metric is an RPC that checks permissions and location scope. No free-form SQL.
+- [ ] **Run the dashboard migration on the real project.** `20270102000000_dashboard_metrics.sql` and `supabase/tests/dashboard_checks.sql` ran only on a local Postgres with stubs.
+- [ ] **Look at the dashboard with real data in a browser.** It was checked with a faked session and stubbed answers (Admin at desktop, tablet and mobile in light and dark; Billing at desktop only). Check Warehouse, Sales and Finance layouts, a very wide screen, and a workspace with no stock.
+- [ ] **Opening-stock spike on the chart.** Opening stock backfilled when locations were added shows as one large "stock in" bar in that month. Decide whether to leave `opening` rows out of the chart.
+- [ ] **Compact number suffix.** Large amounts use the browser's compact format (`1.2m`, `880.1k`), which is lowercase in some locales and ambiguous. Consider a fixed K/M/L format per workspace.
+- [ ] **Expiring soon alert.** The mockup has it, but products have no expiry date yet.
+
 ## Platform
 - [ ] **Delete or archive a workspace.** Suspending exists. Deleting removes all of a tenant's data, so it should be a deliberate procedure, not a button.
 - [ ] **Per-tenant export.** Supabase backups cover the whole project, so restoring one workspace is manual work.

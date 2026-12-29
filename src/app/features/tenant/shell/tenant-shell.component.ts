@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { AuthService } from '../../../core/auth/auth.service';
 import { groupNav, availableNav } from '../../../core/nav/tenant-nav';
@@ -11,6 +11,14 @@ import { avatarHue, initials } from '../../platform/platform-stats';
 
 const SIDEBAR_KEY = 'hd.tenant-sidebar';
 const COMPACT_QUERY = '(max-width: 959.98px)';
+/** True when the deepest active route asks for the full width (route data `wide`). */
+function isWide(root: ActivatedRouteSnapshot): boolean {
+  let route = root;
+  while (route.firstChild) {
+    route = route.firstChild;
+  }
+  return route.data['wide'] === true;
+}
 
 /**
  * Frame of a signed-in workspace. Same layout as the platform shell: header, collapsible grouped sidebar
@@ -34,11 +42,19 @@ export class TenantShellComponent {
   readonly profileName = computed(() => this.auth.profile()?.fullName ?? '');
   readonly expanded = signal(localStorage.getItem(SIDEBAR_KEY) !== 'collapsed');
   readonly compact = signal(false);
+  /** The current page uses the full width and has no outer card. */
+  readonly wide = signal(false);
   drawerOpen = false;
   readonly initials = initials;
   readonly hue = avatarHue;
 
   constructor() {
+    this.wide.set(isWide(this.router.routerState.snapshot.root));
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.wide.set(isWide(this.router.routerState.snapshot.root));
+      }
+    });
     if (typeof matchMedia === 'function') {
       const query = matchMedia(COMPACT_QUERY);
       this.compact.set(query.matches);
