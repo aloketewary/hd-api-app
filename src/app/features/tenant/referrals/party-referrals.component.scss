@@ -6,7 +6,12 @@
 }
 .rp-back {
   justify-self: start;
-  color: inherit;
+  color: var(--platform-muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  &:hover {
+    color: var(--p-text-color);
+  }
   &:focus-visible {
     outline: 2px solid var(--p-primary-color);
     outline-offset: 2px;
@@ -24,7 +29,7 @@
 .rp-void {
   padding: 0.75rem 1rem;
   border: 1px solid var(--platform-tone-bad);
-  border-radius: 10px;
+  border-radius: var(--platform-radius-md);
   color: var(--platform-tone-bad);
   .rp-hint {
     color: inherit;
@@ -56,7 +61,7 @@
   gap: 1rem;
   padding: 1.25rem;
   border: 1px solid var(--platform-border);
-  border-radius: 12px;
+  border-radius: var(--platform-radius-md);
   background: var(--platform-card);
 }
 .bs-head {
@@ -142,7 +147,7 @@
 .rp-info {
   padding: 0.75rem 1rem;
   border: 1px solid var(--platform-border);
-  border-radius: 10px;
+  border-radius: var(--platform-radius-md);
   background: var(--platform-hover);
 }
 .rp-paylist {
@@ -193,29 +198,14 @@
   color: var(--platform-tone-bad);
 }
 
-.rp-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.rp-title {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-}
-.rp-lead {
-  margin: 0.25rem 0 0;
-  color: var(--p-text-muted-color);
-}
 .rp-owes {
   display: grid;
   margin: 0;
   text-align: end;
   strong {
-    font-family: Raleway, Roboto, sans-serif;
-    font-size: 1.75rem;
+    font-size: 1.375rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     color: var(--platform-tone-warn);
   }
@@ -231,12 +221,18 @@
 }
 .rp-section {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.625rem;
+  padding: 1rem;
+  border: 1px solid var(--platform-border);
+  border-radius: var(--platform-radius-md);
+  background: var(--platform-card);
+  box-shadow: var(--platform-shadow-card);
 }
 .rp-section-title {
-  margin: 0.5rem 0 0;
-  font-size: 1rem;
-  font-weight: 600;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 .rp-scroll {
   overflow-x: auto;
@@ -251,9 +247,10 @@
     text-align: start;
   }
   th {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--p-text-muted-color);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--platform-muted);
+    background: var(--platform-hover);
   }
   a {
     color: inherit;
@@ -291,7 +288,7 @@
   gap: 0.75rem;
   padding: 0.75rem;
   border: 1px solid var(--platform-border);
-  border-radius: 12px;
+  border-radius: var(--platform-radius-md);
   background: var(--platform-card);
   &.is-void {
     color: var(--p-text-muted-color);

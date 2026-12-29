@@ -1,5 +1,5 @@
 <div class="rp">
-  <a class="rp-back" [routerLink]="tenants.link('/home/referrals')">All referrals</a>
+  <a class="rp-back" [routerLink]="tenants.link('/home/referrals')">&larr; All referrals</a>
   @if (loading) {
     <app-skeleton kind="lines" [rows]="3" label="Loading." />
   } @else if (loadError) {
@@ -13,21 +13,17 @@
       <p class="rp-hint">They may belong to another workspace, or you may not be allowed to see referral fees.</p>
     </div>
   } @else {
-    <header class="rp-head">
-      <div>
-        <h1 class="rp-title">{{ data.party.name }}</h1>
-        <p class="rp-lead">{{ [data.party.phone, data.party.city].filter(has).join(' · ') }}</p>
-      </div>
+    <app-platform-page-header eyebrow="Referrals" [heading]="data.party.name" [intro]="[data.party.phone, data.party.city].filter(has).join(' · ')">
       <p class="rp-owes" role="status">
         <span class="rp-owes-label">{{ data.owed > 0 ? 'Owed' : 'Nothing owed' }}</span>
         @if (data.owed > 0) {
           <strong>{{ money(data.owed) }}</strong>
         }
       </p>
-    </header>
+    </app-platform-page-header>
     @if (canPay) {
       <div class="rp-actions">
-        <p-button type="button" label="Pay out" [disabled]="data.owed <= 0" (onClick)="openPay()" />
+        <p-button type="button" label="Pay out" size="small" [disabled]="data.owed <= 0" (onClick)="openPay()" />
       </div>
     }
     <p class="rp-hint">Paid so far {{ money(data.paid) }}.{{ data.overpaid > 0 ? ' Returns later took back ' + money(data.overpaid) + ' of what was already paid.' : '' }}</p>
@@ -128,7 +124,7 @@
     }
   }
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="payOpen = false" />
+    <p-button type="button" label="Back" severity="secondary" [outlined]="true" [disabled]="working" (onClick)="payOpen = false" />
     <p-button type="button" [label]="working ? 'Saving...' : 'Save payout'" [disabled]="working || payProblems.length > 0" (onClick)="confirmPay()" />
   </ng-template>
 </p-dialog>
