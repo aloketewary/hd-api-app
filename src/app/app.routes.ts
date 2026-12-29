@@ -74,6 +74,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/tenant/locations/locations.component').then(m => m.LocationsComponent)
           },
           {
+            path: 'parties',
+            canActivate: [permissionGuard('parties.manage')],
+            loadComponent: () => import('./features/tenant/parties/parties.component').then(m => m.PartiesComponent)
+          },
+          {
             path: 'users',
             canActivate: [permissionGuard('users.manage')],
             loadComponent: () => import('./features/tenant/users/users.component').then(m => m.UsersComponent)

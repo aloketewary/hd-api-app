@@ -3,7 +3,7 @@
  * shortcuts are all generated from it, so a new page needs one entry here and a route.
  * A person sees an item when they hold ANY of its permissions. Admin holds every permission, so an admin sees every
  * item. An item with no permissions is shown to everyone.
- * TODO(billing): add the Sales group (Bills, Sales) when the billing module exists.
+ * TODO(billing): add Bills to the Sales group when the billing module exists.
  */
 export interface NavItem {
   id: string;
@@ -18,7 +18,7 @@ export interface NavItem {
   description: string;
 }
 
-export type NavGroupId = 'overview' | 'catalog' | 'inventory' | 'people' | 'workspace';
+export type NavGroupId = 'overview' | 'catalog' | 'inventory' | 'sales' | 'people' | 'workspace';
 
 export interface NavGroup {
   id: NavGroupId;
@@ -31,6 +31,7 @@ const GROUP_LABELS: Record<NavGroupId, string | null> = {
   overview: null,
   catalog: 'Catalog',
   inventory: 'Inventory',
+  sales: 'Sales',
   people: 'People',
   workspace: 'Workspace'
 };
@@ -46,6 +47,8 @@ export const TENANT_NAV: readonly NavItem[] = [
     permissions: ['stock.view', 'stock.manage'], description: 'Count, move and restock across every location.' },
   { id: 'locations', label: 'Locations', path: '/home/locations', icon: 'map-marker', group: 'inventory',
     permissions: ['locations.manage', 'stock.view', 'stock.manage'], description: 'Your stores and warehouses.' },
+  { id: 'parties', label: 'Contacts', path: '/home/parties', icon: 'address-book', group: 'sales',
+    permissions: ['parties.manage'], description: 'Customers, contractors and suppliers.' },
   { id: 'users', label: 'People', path: '/home/users', icon: 'users', group: 'people',
     permissions: ['users.manage'], description: 'Invite your team and manage who can sign in.' },
   { id: 'roles', label: 'Roles', path: '/home/roles', icon: 'key', group: 'people',

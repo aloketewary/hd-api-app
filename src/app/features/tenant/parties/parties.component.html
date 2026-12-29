@@ -1,0 +1,185 @@
+<div class="pt">
+  <header class="pt-head">
+    <div>
+      <h1 class="pt-title">Contacts</h1>
+      <p class="pt-lead">Customers, contractors and suppliers. A contact can be more than one of these.</p>
+    </div>
+    <p-button type="button" label="Add contact" (onClick)="openNew()" />
+  </header>
+  <div class="pt-filters">
+    <div class="pt-field pt-search">
+      <label for="ptSearch">Search</label>
+      <input pInputText id="ptSearch" type="search" autocomplete="off" placeholder="Name, phone, city or GSTIN"
+        [value]="search" (input)="onSearch($any($event.target).value)" />
+    </div>
+    <div class="pt-field">
+      <label for="ptKind">Show</label>
+      <p-select inputId="ptKind" [options]="kinds" optionLabel="label" optionValue="value" [(ngModel)]="kind"
+        (onChange)="applyFilters()" appendTo="body" styleClass="pt-select" />
+    </div>
+    <label class="pt-check" for="ptInactive">
+      <input type="checkbox" id="ptInactive" [(ngModel)]="includeInactive" (change)="applyFilters()" />
+      <span>Include inactive</span>
+    </label>
+  </div>
+  @if (loadError) {
+    <div class="pt-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  }
+  <section class="pt-panel" aria-label="Contacts">
+    @if (loading && rows.length === 0) {
+      <p class="pt-hint" role="status">Loading contacts.</p>
+    } @else if (rows.length > 0) {
+      <div class="pt-scroll" [attr.aria-busy]="loading">
+        <p-table [value]="rows" dataKey="id" styleClass="pt-table">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Contact</th>
+              <th>City</th>
+              <th>Status</th>
+              <th><span class="pt-visually-hidden">Actions</span></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr [class.is-inactive]="!row.isActive">
+              <td class="pt-name">
+                {{ row.name }}
+                @if (row.gstin) {
+                  <span class="pt-sub">GSTIN {{ row.gstin }}</span>
+                }
+              </td>
+              <td>
+                <span class="pt-kinds">
+                  @for (label of kindsOf(row); track label) {
+                    <span class="pt-chip">{{ label }}</span>
+                  }
+                </span>
+              </td>
+              <td data-label="Contact">
+                {{ row.phone || '-' }}
+                @if (row.email) {
+                  <span class="pt-sub">{{ row.email }}</span>
+                }
+              </td>
+              <td data-label="City">{{ row.city || '-' }}</td>
+              <td data-label="Status"><span class="pt-status" [class.is-off]="!row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span></td>
+              <td class="pt-actions">
+                <p-button type="button" severity="secondary" label="Edit" [attr.aria-label]="'Edit ' + row.name" (onClick)="openEdit(row)" />
+                <p-button type="button" severity="secondary" [label]="row.isActive ? 'Deactivate' : 'Activate'"
+                  [attr.aria-label]="(row.isActive ? 'Deactivate ' : 'Activate ') + row.name"
+                  [disabled]="changing.has(row.id)" (onClick)="setActive(row, !row.isActive)" />
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="pt-foot">
+        <span>Showing {{ from }} to {{ to }} of {{ total }}</span>
+        <span class="pt-pager">
+          <p-button type="button" severity="secondary" label="Previous" [disabled]="offset === 0 || loading" (onClick)="page(-1)" />
+          <p-button type="button" severity="secondary" label="Next" [disabled]="to >= total || loading" (onClick)="page(1)" />
+        </span>
+      </div>
+    } @else if (!loadError && !loading) {
+      <div class="pt-empty">
+        @if (filtered) {
+          <p class="pt-empty-title">No contacts match</p>
+          <p class="pt-hint">Clear the search or choose "All contacts".</p>
+          <p-button type="button" label="Clear filters" severity="secondary" (onClick)="clearFilters()" />
+        } @else {
+          <p class="pt-empty-title">No contacts yet</p>
+          <p class="pt-hint">Add the customers you bill often, and the contractors and suppliers you deal with.</p>
+          <p-button type="button" label="Add contact" (onClick)="openNew()" />
+        }
+      </div>
+    }
+  </section>
+</div>
+<p-dialog [header]="editing ? 'Edit ' + editing.name : 'Add a contact'" [modal]="true" [draggable]="false"
+  [(visible)]="dialogOpen" [style]="{ width: '32rem', maxWidth: '95vw' }" [closable]="!saving" [closeOnEscape]="!saving">
+  @if (saveError) {
+    <div class="pt-banner" role="alert">{{ saveError }}</div>
+  }
+  <form id="party-form" class="pt-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="pt-field">
+      <label for="ptName">Name</label>
+      <input pInputText id="ptName" formControlName="name" autocomplete="off" required
+        [attr.aria-invalid]="fieldError('name') ? 'true' : null" [attr.aria-describedby]="fieldError('name') ? 'ptName-error' : null" />
+      @if (fieldError('name'); as error) {
+        <small id="ptName-error" class="pt-error">{{ error }}</small>
+      }
+    </div>
+    <fieldset class="pt-kind-set" [attr.aria-describedby]="submitted && noKind ? 'ptKind-error' : null">
+      <legend>This contact is a</legend>
+      <label class="pt-check"><input type="checkbox" formControlName="isCustomer" /><span>Customer</span></label>
+      <label class="pt-check"><input type="checkbox" formControlName="isContractor" /><span>Contractor</span></label>
+      <label class="pt-check"><input type="checkbox" formControlName="isSupplier" /><span>Supplier</span></label>
+    </fieldset>
+    @if (submitted && noKind) {
+      <small id="ptKind-error" class="pt-error">Choose at least one.</small>
+    }
+    <div class="pt-row">
+      <div class="pt-field">
+        <label for="ptPhone">Phone (optional)</label>
+        <input pInputText id="ptPhone" type="tel" formControlName="phone" autocomplete="off"
+          [attr.aria-invalid]="fieldError('phone') ? 'true' : null" [attr.aria-describedby]="fieldError('phone') ? 'ptPhone-error' : null" />
+        @if (fieldError('phone'); as error) {
+          <small id="ptPhone-error" class="pt-error">{{ error }}</small>
+        }
+      </div>
+      <div class="pt-field">
+        <label for="ptCity">City (optional)</label>
+        <input pInputText id="ptCity" formControlName="city" autocomplete="off"
+          [attr.aria-invalid]="fieldError('city') ? 'true' : null" [attr.aria-describedby]="fieldError('city') ? 'ptCity-error' : null" />
+        @if (fieldError('city'); as error) {
+          <small id="ptCity-error" class="pt-error">{{ error }}</small>
+        }
+      </div>
+    </div>
+    <div class="pt-field">
+      <label for="ptEmail">Email (optional)</label>
+      <input pInputText id="ptEmail" type="email" formControlName="email" autocomplete="off"
+        [attr.aria-invalid]="fieldError('email') ? 'true' : null" [attr.aria-describedby]="fieldError('email') ? 'ptEmail-error' : null" />
+      @if (fieldError('email'); as error) {
+        <small id="ptEmail-error" class="pt-error">{{ error }}</small>
+      }
+    </div>
+    <div class="pt-field">
+      <label for="ptGstin">GSTIN (optional)</label>
+      <input pInputText id="ptGstin" formControlName="gstin" autocomplete="off" autocapitalize="characters"
+        [attr.aria-invalid]="fieldError('gstin') ? 'true' : null" [attr.aria-describedby]="fieldError('gstin') ? 'ptGstin-error' : null" />
+      @if (fieldError('gstin'); as error) {
+        <small id="ptGstin-error" class="pt-error">{{ error }}</small>
+      }
+    </div>
+    <div class="pt-field">
+      <label for="ptAddress">Address (optional)</label>
+      <input pInputText id="ptAddress" formControlName="address" autocomplete="off"
+        [attr.aria-invalid]="fieldError('address') ? 'true' : null" [attr.aria-describedby]="fieldError('address') ? 'ptAddress-error' : null" />
+      @if (fieldError('address'); as error) {
+        <small id="ptAddress-error" class="pt-error">{{ error }}</small>
+      }
+    </div>
+    <div class="pt-field">
+      <label for="ptNotes">Notes (optional)</label>
+      <textarea pInputText id="ptNotes" rows="2" formControlName="notes"
+        [attr.aria-invalid]="fieldError('notes') ? 'true' : null" [attr.aria-describedby]="fieldError('notes') ? 'ptNotes-error' : null"></textarea>
+      @if (fieldError('notes'); as error) {
+        <small id="ptNotes-error" class="pt-error">{{ error }}</small>
+      }
+    </div>
+    <label class="pt-check" for="ptActive">
+      <input type="checkbox" id="ptActive" formControlName="isActive" />
+      <span>Active. Inactive contacts are hidden from the list and cannot be picked on a bill.</span>
+    </label>
+    <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+  </form>
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Cancel" severity="secondary" [disabled]="saving" (onClick)="dialogOpen = false" />
+    <p-button type="button" [label]="saving ? 'Saving...' : 'Save'" [disabled]="saving" (onClick)="save()" />
+  </ng-template>
+</p-dialog>

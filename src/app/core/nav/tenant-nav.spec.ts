@@ -22,6 +22,11 @@ describe('tenant navigation', () => {
     expect(ids(visibleNav(holding('users.manage', 'settings.manage')))).toEqual(['dashboard', 'users', 'settings']);
   });
 
+  it('shows contacts to people who manage them, under Sales', () => {
+    expect(ids(visibleNav(holding('parties.manage')))).toEqual(['dashboard', 'parties']);
+    const groups = groupNav(visibleNav(holding('parties.manage', 'stock.view')));
+    expect(groups.map(group => group.label)).toEqual([null, 'Inventory', 'Sales']);
+  });
   it('groups items under headings and leaves empty groups out', () => {
     const groups = groupNav(visibleNav(holding('stock.view')));
     expect(groups.map(group => group.label)).toEqual([null, 'Inventory']);
