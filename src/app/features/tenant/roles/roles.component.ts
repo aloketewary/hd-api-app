@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
@@ -24,6 +25,7 @@ interface PermissionGroup {
 export class RolesComponent implements OnInit {
   private readonly roles = inject(RolesService);
   private readonly notifier = inject(Notifier);
+  private readonly confirmDialog = inject(ConfirmService);
   private readonly auth = inject(AuthService);
 
   rows: RoleRow[] = [];
@@ -172,7 +174,13 @@ export class RolesComponent implements OnInit {
     if (this.deleting.has(role.id) || role.isSystem) {
       return;
     }
-    if (!confirm(`Delete the role "${role.name}"? This cannot be undone.`)) {
+    const confirmed = await this.confirmDialog.ask({
+      title: 'Delete this role?',
+      message: `${role.name} will be deleted. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      danger: true
+    });
+    if (!confirmed) {
       return;
     }
     this.deleting.add(role.id);

@@ -1,7 +1,7 @@
 .roles {
   display: grid;
-  grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
-  gap: clamp(1.25rem, 2vw, 2rem);
+  grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr);
+  gap: 1rem;
   align-items: start;
   min-inline-size: 0;
 }
@@ -51,13 +51,6 @@
   color: var(--platform-muted);
 }
 
-.roles-row-actions {
-  text-align: right;
-  white-space: nowrap;
-  p-button + p-button {
-    margin-inline-start: 0.375rem;
-  }
-}
 
 @media (max-width: 767px) {
   .roles {
