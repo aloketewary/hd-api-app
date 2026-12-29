@@ -135,6 +135,35 @@ describe('ProductsComponent', () => {
     await component.save();
     expect(productsSpy.save.calls.mostRecent().args[0].taxRatePct).toBe(0);
   });
+  it('refuses a sale price above the selling price only while on sale', async () => {
+    component.form.patchValue({ productName: 'Nail', unitId: 'u-kg', sellingPrice: 3, onSale: true, salePrice: 4 });
+    await component.save();
+    expect(productsSpy.save).not.toHaveBeenCalled();
+    expect(component.fieldError('salePrice')).toBe('The sale price cannot be above the selling price.');
+    component.form.patchValue({ onSale: false });
+    await component.save();
+    expect(productsSpy.save).toHaveBeenCalled();
+  });
+  it('refuses a price above the column limit or with too many decimals', () => {
+    component.form.patchValue({ productName: 'Nail', unitId: 'u-kg', sellingPrice: 1e11, buyPrice: 1.005, stock: 1.2345 });
+    component.form.markAllAsTouched();
+    expect(component.fieldError('sellingPrice')).toContain('Too large.');
+    expect(component.fieldError('buyPrice')).toBe('Use at most 2 decimal places.');
+    expect(component.fieldError('stock')).toBe('Use at most 3 decimal places.');
+  });
+  it('warns, without blocking, when the selling or sale price is below the buy price', async () => {
+    component.form.patchValue({ productName: 'Nail', unitId: 'u-kg', buyPrice: 10, sellingPrice: 8, onSale: true, salePrice: 6 });
+    expect(component.priceWarnings.length).toBe(2);
+    await component.save();
+    expect(productsSpy.save).toHaveBeenCalled();
+    component.form.patchValue({ sellingPrice: 12, onSale: false });
+    expect(component.priceWarnings).toEqual([]);
+  });
+  it('gives no price warning to a user who cannot see cost', () => {
+    permissions = ['products.view', 'products.manage'];
+    component.form.patchValue({ buyPrice: 10, sellingPrice: 8 });
+    expect(component.priceWarnings).toEqual([]);
+  });
   it('refuses a tax rate above 100', async () => {
     component.edit(bolt);
     component.form.patchValue({ taxRatePct: 101 });

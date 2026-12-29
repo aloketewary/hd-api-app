@@ -25,6 +25,10 @@ export const routes: Routes = [
       },
     ]
   },
+  { path: 'about', loadComponent: () => import('./features/public/about/about.component').then(m => m.AboutComponent) },
+  { path: 'contact', loadComponent: () => import('./features/public/contact/contact.component').then(m => m.ContactComponent) },
+  { path: 'privacy', loadComponent: () => import('./features/public/privacy/privacy.component').then(m => m.PrivacyComponent) },
+  { path: 'terms', loadComponent: () => import('./features/public/terms/terms.component').then(m => m.TermsComponent) },
   { path: 'status-error', loadComponent: () => import('./features/status-error/status-error.component').then(m => m.StatusErrorComponent) },
   {
     path: ':tenant',

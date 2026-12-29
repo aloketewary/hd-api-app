@@ -1,6 +1,7 @@
 @use 'app/features/platform/platform-ui';
 @use 'app/features/tenant/tenant-ui';
 @use 'app/features/auth-ui';
+@use 'app/features/public/public-ui';
 html,
 body {
   height: 100%;

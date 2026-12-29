@@ -1,134 +1,12 @@
-// Public home page. It follows the app's compact product language: Roboto, one gold accent, 8px and 12px radii,
-// hairline borders, and the blueprint grid with a brand glow that the dashboards use.
+// Home page content. The nav, footer and color tokens (--pub-*) come from <app-public-shell>.
 :host {
-  --landing-bg: light-dark(#f5f6f8, #0b0d10);
-  --landing-surface: light-dark(#ffffff, #121519);
-  --landing-surface-2: light-dark(#eff1f4, #1b2027);
-  --landing-text: light-dark(#16191d, #e8ecf0);
-  --landing-muted: light-dark(#4f5864, #9aa5b1);
-  --landing-line: light-dark(#e3e6ea, #252b33);
-  --landing-field-line: light-dark(#8b8b94, #8b8b94);
-  --landing-accent: var(--p-primary-color, #f5b800);
-  --landing-accent-text: light-dark(var(--p-primary-800, #7f5700), var(--p-primary-400, #fbc530));
-  --landing-on-accent: var(--p-primary-contrast-color, #1c1500);
-  --landing-focus: light-dark(var(--p-primary-800, #7f5700), var(--p-primary-400, #fbc530));
-  --landing-error: light-dark(#b42318, #f97066);
-  --landing-grid: light-dark(rgb(16 24 40 / 6%), rgb(255 255 255 / 5%));
-  --landing-radius: 8px;
-  --landing-radius-lg: 12px;
-  // The dashboard widgets in the preview read these tokens.
-  --platform-card: var(--landing-surface);
-  --platform-border: var(--landing-line);
-  --platform-hover: var(--landing-surface-2);
-  --platform-muted: var(--landing-muted);
-  --platform-accent: var(--landing-accent-text);
-  --platform-radius-md: 8px;
-  --platform-radius-lg: 12px;
-  --platform-shadow-card: 0 1px 0 light-dark(rgb(16 24 40 / 4%), rgb(0 0 0 / 40%));
-  --p-text-color: var(--landing-text);
-  --p-text-muted-color: var(--landing-muted);
-  position: relative;
   display: block;
-  min-height: 100dvh;
-  overflow-x: clip;
-  background: var(--landing-bg);
-  color: var(--landing-text);
-  font-family: Roboto, 'Helvetica Neue', sans-serif;
-}
-.landing {
-  position: relative;
-  max-width: 76rem;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-// Blueprint grid and brand glow behind the hero, across the full width. Decoration only.
-:host::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  block-size: 38rem;
-  pointer-events: none;
-  background:
-    radial-gradient(46rem 20rem at 8% 0, color-mix(in srgb, var(--landing-accent) 16%, transparent), transparent 70%),
-    linear-gradient(var(--landing-grid) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(90deg, var(--landing-grid) 1px, transparent 1px) 0 0 / 32px 32px;
-  mask-image: linear-gradient(180deg, #000 30%, transparent);
 }
 a:focus-visible,
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--landing-focus);
+  outline: 2px solid var(--pub-focus);
   outline-offset: 2px;
-}
-/* Navigation */
-.landing-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  block-size: 3.5rem;
-  border-block-end: 1px solid var(--landing-line);
-}
-.landing-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  color: inherit;
-  font-size: 1.0625rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  text-decoration: none;
-}
-.landing-mark {
-  display: grid;
-  place-items: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  border-radius: 7px;
-  background: var(--landing-accent);
-  color: var(--landing-on-accent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--landing-accent) 40%, transparent),
-    0 4px 14px -4px color-mix(in srgb, var(--landing-accent) 55%, transparent);
-  svg {
-    inline-size: 1rem;
-    block-size: 1rem;
-  }
-}
-.landing-nav-end {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.landing-icon-button {
-  display: grid;
-  place-items: center;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  border: 1px solid var(--landing-line);
-  border-radius: var(--landing-radius);
-  background: var(--landing-surface);
-  color: inherit;
-  cursor: pointer;
-  &:hover {
-    background: var(--landing-surface-2);
-  }
-  svg {
-    inline-size: 1rem;
-    block-size: 1rem;
-  }
-}
-.landing-platform {
-  padding: 0.4375rem 0.875rem;
-  border: 1px solid var(--landing-line);
-  border-radius: var(--landing-radius);
-  background: var(--landing-surface);
-  color: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color 120ms ease;
-  &:hover {
-    background: var(--landing-surface-2);
-  }
 }
 /* Hero */
 .landing-hero {
@@ -150,7 +28,7 @@ h1 {
 .landing-lead {
   margin: 1.25rem 0 0;
   max-inline-size: 32rem;
-  color: var(--landing-muted);
+  color: var(--pub-muted);
   font-size: 1.0625rem;
   line-height: 1.6;
 }
@@ -173,14 +51,14 @@ h1 {
     min-inline-size: 0;
     min-block-size: 2.75rem;
     padding: 0.5rem 0.875rem;
-    border: 1px solid var(--landing-field-line);
-    border-radius: var(--landing-radius);
-    background: var(--landing-surface);
-    color: var(--landing-text);
+    border: 1px solid var(--pub-field-line);
+    border-radius: var(--pub-radius);
+    background: var(--pub-surface);
+    color: var(--pub-text);
     font: inherit;
   }
   input::placeholder {
-    color: var(--landing-muted);
+    color: var(--pub-muted);
   }
 }
 .landing-address-prefix {
@@ -191,28 +69,28 @@ h1 {
   min-block-size: 2.75rem;
   padding: 0.5rem 1.25rem;
   border: 0;
-  border-radius: var(--landing-radius);
-  background: var(--landing-accent);
-  color: var(--landing-on-accent);
+  border-radius: var(--pub-radius);
+  background: var(--pub-accent);
+  color: var(--pub-on-accent);
   font: inherit;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--landing-accent) 55%, transparent),
-    0 8px 20px -8px color-mix(in srgb, var(--landing-accent) 70%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pub-accent) 55%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--pub-accent) 70%, transparent);
   transition: background-color 120ms ease, transform 120ms ease;
   &:hover {
-    background: var(--p-primary-600, var(--landing-accent));
+    background: var(--p-primary-600, var(--pub-accent));
   }
   &:active {
     transform: translateY(1px) scale(0.99);
   }
 }
 .landing-hint {
-  color: var(--landing-muted);
+  color: var(--pub-muted);
 }
 .landing-error {
-  color: var(--landing-error);
+  color: var(--pub-error);
 }
 /* Preview: real dashboard widgets with sample numbers */
 .landing-preview {
@@ -223,9 +101,9 @@ h1 {
   display: grid;
   gap: 0.75rem;
   padding: 0.875rem;
-  border: 1px solid var(--landing-line);
-  border-radius: var(--landing-radius-lg);
-  background: color-mix(in srgb, var(--landing-surface) 92%, transparent);
+  border: 1px solid var(--pub-line);
+  border-radius: var(--pub-radius-lg);
+  background: color-mix(in srgb, var(--pub-surface) 92%, transparent);
   box-shadow: 0 1px 0 light-dark(rgb(16 24 40 / 4%), rgb(0 0 0 / 40%)),
     0 40px 80px -40px light-dark(rgb(16 24 40 / 35%), rgb(0 0 0 / 80%));
   // A hairline of brand light along the top edge.
@@ -234,7 +112,7 @@ h1 {
     position: absolute;
     inset: 0 0 auto;
     block-size: 1px;
-    background: linear-gradient(90deg, var(--landing-accent), transparent 70%);
+    background: linear-gradient(90deg, var(--pub-accent), transparent 70%);
     opacity: 0.8;
   }
 }
@@ -251,9 +129,9 @@ h1 {
 }
 .preview-tag {
   padding: 0.125rem 0.5rem;
-  border: 1px solid var(--landing-line);
+  border: 1px solid var(--pub-line);
   border-radius: 999px;
-  color: var(--landing-muted);
+  color: var(--pub-muted);
   font-size: 0.75rem;
 }
 .preview-kpis {
@@ -269,9 +147,9 @@ h1 {
 .preview-panel,
 .preview-gauge {
   padding: 0.875rem 1rem;
-  border: 1px solid var(--landing-line);
-  border-radius: var(--landing-radius);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--landing-accent) 5%, var(--landing-surface)), var(--landing-surface) 5rem);
+  border: 1px solid var(--pub-line);
+  border-radius: var(--pub-radius);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pub-accent) 5%, var(--pub-surface)), var(--pub-surface) 5rem);
 }
 .preview-panel-title {
   margin: 0 0 0.5rem;
@@ -280,6 +158,7 @@ h1 {
 }
 /* Features: five cells, no empty tile */
 .landing-features {
+  scroll-margin-block-start: 1.5rem;
   padding-block: 1rem 5rem;
 }
 .landing-h2 {
@@ -303,12 +182,12 @@ h1 {
   gap: 0.5rem;
   padding: 1.25rem;
   overflow: hidden;
-  border: 1px solid var(--landing-line);
-  border-radius: var(--landing-radius-lg);
-  background: var(--landing-surface);
+  border: 1px solid var(--pub-line);
+  border-radius: var(--pub-radius-lg);
+  background: var(--pub-surface);
   transition: border-color 120ms ease;
   &:hover {
-    border-color: color-mix(in srgb, var(--landing-accent) 45%, var(--landing-line));
+    border-color: color-mix(in srgb, var(--pub-accent) 45%, var(--pub-line));
   }
   h3 {
     margin: 0.5rem 0 0;
@@ -319,14 +198,14 @@ h1 {
   p {
     margin: 0;
     max-inline-size: 38ch;
-    color: var(--landing-muted);
+    color: var(--pub-muted);
     line-height: 1.55;
   }
 }
 .cell-icon {
   inline-size: 1.25rem;
   block-size: 1.25rem;
-  color: var(--landing-accent-text);
+  color: var(--pub-accent-text);
 }
 .cell-billing {
   grid-column: 1 / span 4;
@@ -334,8 +213,8 @@ h1 {
   align-content: end;
   min-block-size: 18rem;
   background:
-    radial-gradient(28rem 16rem at 100% 0, color-mix(in srgb, var(--landing-accent) 20%, transparent), transparent 70%),
-    var(--landing-surface);
+    radial-gradient(28rem 16rem at 100% 0, color-mix(in srgb, var(--pub-accent) 20%, transparent), transparent 70%),
+    var(--pub-surface);
   h3 {
     font-size: 1.375rem;
   }
@@ -348,7 +227,7 @@ h1 {
   inset: 1.5rem 1.5rem auto auto;
   width: 13rem;
   height: 13rem;
-  color: color-mix(in srgb, var(--landing-accent) 22%, transparent);
+  color: color-mix(in srgb, var(--pub-accent) 22%, transparent);
   transform: rotate(8deg);
   pointer-events: none;
 }
@@ -361,9 +240,9 @@ h1 {
   list-style: none;
   li {
     padding: 0.1875rem 0.625rem;
-    border: 1px solid var(--landing-line);
+    border: 1px solid var(--pub-line);
     border-radius: 999px;
-    background: var(--landing-surface);
+    background: var(--pub-surface);
     font-size: 0.8125rem;
     font-weight: 500;
   }
@@ -371,9 +250,9 @@ h1 {
 .cell-stock {
   grid-column: 5 / span 2;
   background:
-    linear-gradient(var(--landing-grid) 1px, transparent 1px) 0 0 / 20px 20px,
-    linear-gradient(90deg, var(--landing-grid) 1px, transparent 1px) 0 0 / 20px 20px,
-    var(--landing-surface);
+    linear-gradient(var(--pub-grid) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--pub-grid) 1px, transparent 1px) 0 0 / 20px 20px,
+    var(--pub-surface);
 }
 .cell-credit {
   grid-column: 5 / span 2;
@@ -383,20 +262,21 @@ h1 {
 }
 .cell-import {
   grid-column: 4 / span 3;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--landing-accent) 7%, var(--landing-surface)), var(--landing-surface) 60%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pub-accent) 7%, var(--pub-surface)), var(--pub-surface) 60%);
 }
 /* Own address */
 .landing-own {
+  scroll-margin-block-start: 1.5rem;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 3rem;
   align-items: center;
   padding-block: 3rem 5rem;
-  border-block-start: 1px solid var(--landing-line);
+  border-block-start: 1px solid var(--pub-line);
   p {
     margin: 0;
     max-inline-size: 36ch;
-    color: var(--landing-muted);
+    color: var(--pub-muted);
     line-height: 1.6;
   }
 }
@@ -407,17 +287,17 @@ h1 {
 .own-address {
   padding: 1rem 1.25rem;
   overflow-wrap: anywhere;
-  border: 1px solid var(--landing-line);
-  border-radius: var(--landing-radius-lg);
-  background: var(--landing-surface);
+  border: 1px solid var(--pub-line);
+  border-radius: var(--pub-radius-lg);
+  background: var(--pub-surface);
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: clamp(1rem, 2vw, 1.375rem);
 }
 .own-host {
-  color: var(--landing-muted);
+  color: var(--pub-muted);
 }
 .own-slug {
-  color: var(--landing-accent-text);
+  color: var(--pub-accent-text);
   font-weight: 600;
 }
 .own-list {
@@ -431,21 +311,15 @@ h1 {
     gap: 0.75rem;
     padding-block: 0.75rem;
     &:not(:last-child) {
-      border-block-end: 1px solid var(--landing-line);
+      border-block-end: 1px solid var(--pub-line);
     }
   }
   svg {
     flex: none;
     inline-size: 1rem;
     block-size: 1rem;
-    color: var(--landing-accent-text);
+    color: var(--pub-accent-text);
   }
-}
-.landing-footer {
-  padding-block: 1.5rem 2rem;
-  border-block-start: 1px solid var(--landing-line);
-  color: var(--landing-muted);
-  font-size: 0.875rem;
 }
 /* Motion: the hero rises in once, and each feature cell fades up as it enters the viewport. */
 @media (prefers-reduced-motion: no-preference) {
@@ -510,9 +384,6 @@ h1 {
   }
 }
 @media (max-width: 479.98px) {
-  .landing {
-    padding-inline: 1rem;
-  }
   .preview-kpis,
   .preview-row {
     grid-template-columns: minmax(0, 1fr);

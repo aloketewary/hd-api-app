@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { SupabaseService } from '../../../core/supabase.service';
+import { databaseErrorMessage } from '../../../core/database-error';
 
 export type PaymentMode = 'cash' | 'card' | 'upi' | 'bank';
 export type BillStatus = 'final' | 'voided';
@@ -316,5 +317,5 @@ export function billErrorMessage(error: unknown, fallback = 'The bill could not 
   if (code === '42501' || /row-level security|permission denied/i.test(message)) {
     return 'You are not allowed to do that.';
   }
-  return fallback;
+  return databaseErrorMessage(error) ?? fallback;
 }

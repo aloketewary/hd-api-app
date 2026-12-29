@@ -3,12 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { skip } from 'rxjs';
 import { DialogModule } from '@openng/optimus-ui/dialog';
-import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { AbstractControl, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Busy } from '../../../core/busy/busy.service';
 import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
+import { money, quantity, validationMessage } from '../../../core/validators';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { InfoTipComponent } from '../../../shared/info-tip/info-tip.component';
@@ -19,6 +20,13 @@ import { ProductsService, VariantRow, productErrorMessage } from './products.ser
 import { formatPlainMoney, formatQty, round2 } from '../billing/money';
 
 const PAGE_SIZE = 25;
+
+/** A sale price above the normal selling price is a typing mistake, so the form refuses it. Only checked while On sale is ticked. */
+export function saleWithinSelling(group: AbstractControl): ValidationErrors | null {
+  const sale = Number(group.get('salePrice')?.value);
+  const selling = Number(group.get('sellingPrice')?.value);
+  return group.get('onSale')?.value && sale > 0 && selling >= 0 && sale > selling ? { saleAboveSelling: true } : null;
+}
 
 /**
  * Products page: search the catalog, add and edit variants, switch them off, delete them, and import a sheet.
@@ -63,17 +71,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
     code: ['', [Validators.maxLength(60)]],
     variantName: ['', [Validators.maxLength(200)]],
     unitId: ['', [Validators.required]],
-    stock: [0, [Validators.required, Validators.min(0)]],
+    stock: [0, [Validators.required, Validators.min(0), quantity]],
     /** Not stored. What was paid for the opening stock as a whole, so the buy price per unit does not have to be worked out by hand. */
-    totalPaid: [null, [Validators.min(0)]],
-    buyPrice: [0, [Validators.required, Validators.min(0)]],
-    wholesalePrice: [0, [Validators.required, Validators.min(0)]],
-    sellingPrice: [0, [Validators.required, Validators.min(0)]],
+    totalPaid: [null, [Validators.min(0), money]],
+    buyPrice: [0, [Validators.required, Validators.min(0), money]],
+    wholesalePrice: [0, [Validators.required, Validators.min(0), money]],
+    sellingPrice: [0, [Validators.required, Validators.min(0), money]],
     onSale: [false],
-    salePrice: [0, [Validators.required, Validators.min(0)]],
+    salePrice: [0, [Validators.required, Validators.min(0), money]],
     taxRatePct: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
     isActive: [true]
-  });
+  }, { validators: saleWithinSelling });
   saving = false;
   submitted = false;
   saveError: string | null = null;
@@ -151,10 +159,31 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (control.hasError('max')) {
       return 'Enter a percentage from 0 to 100.';
     }
-    if (control.hasError('maxlength')) {
-      return `Use ${control.getError('maxlength').requiredLength} characters at most.`;
+    if (name === 'salePrice' && this.form.hasError('saleAboveSelling')) {
+      return 'The sale price cannot be above the selling price.';
     }
-    return null;
+    return validationMessage(control);
+  }
+
+  /**
+   * Prices that are allowed but probably a slip: selling or sale price under the buy price. Shown as a note,
+   * never blocks saving, because a shop may clear old stock at a loss. Hidden for people who cannot see cost.
+   */
+  get priceWarnings(): string[] {
+    if (!this.canSeeCost) {
+      return [];
+    }
+    const buy = Number(this.form.controls['buyPrice'].value);
+    const selling = Number(this.form.controls['sellingPrice'].value);
+    const sale = Number(this.form.controls['salePrice'].value);
+    const warnings: string[] = [];
+    if (buy > 0 && selling > 0 && selling < buy) {
+      warnings.push('The selling price is below the buy price. Each sale will lose money.');
+    }
+    if (buy > 0 && this.form.controls['onSale'].value && sale > 0 && sale < buy) {
+      warnings.push('The sale price is below the buy price. Each sale will lose money.');
+    }
+    return warnings;
   }
 
   onSearch(value: string): void {

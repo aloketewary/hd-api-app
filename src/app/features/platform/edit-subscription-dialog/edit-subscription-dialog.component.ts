@@ -1,16 +1,22 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, model, output } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { Busy } from '../../../core/busy/busy.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
-import { STATUS_LABELS, fromDateInput, toDateInput } from '../platform-subscription';
+import { STATUS_LABELS, SubscriptionDateProblems, SubscriptionDates, fromDateInput, subscriptionDateProblems, toDateInput } from '../platform-subscription';
 import { PlatformPlan, PlatformService, PlatformSubscription, SUBSCRIPTION_STATUSES } from '../platform.service';
 
 const ERROR_TEXT: Record<string, string> = {
   'plan is retired': 'That plan is retired. Pick another plan.',
   'unknown plan': 'That plan does not exist. Refresh and try again.',
-  'workspace not found': 'This workspace no longer exists. Refresh the list.'
+  'workspace not found': 'This workspace no longer exists. Refresh the list.',
+  // The database repeats the date rules of the form, in the same words.
+  'Choose a date between 2020 and 2100.': 'Choose a date between 2020 and 2100.',
+  'Set the date the trial ends.': 'Set the date the trial ends.',
+  'The trial end cannot be in the past.': 'The trial end cannot be in the past.',
+  'An active workspace cannot be paid until a date in the past.': 'An active workspace cannot be paid until a date in the past.',
+  'Paid until cannot be before the trial end.': 'Paid until cannot be before the trial end.'
 };
 
 /** Dialog that changes a workspace's plan, status, dates and note. Emits `saved` after the change is stored. */
@@ -39,9 +45,12 @@ export class EditSubscriptionDialogComponent {
     trialEndsAt: [''],
     currentPeriodEnd: [''],
     notes: ['', Validators.maxLength(500)]
-  });
+  }, { validators: (group: AbstractControl): ValidationErrors | null => this.checkDates(group) });
 
   saving = false;
+  submitted = false;
+  /** What the dialog opened with, so an untouched old date is not held against today. */
+  private initial: SubscriptionDates | null = null;
   error: string | null = null;
 
   constructor() {
@@ -56,9 +65,29 @@ export class EditSubscriptionDialogComponent {
           currentPeriodEnd: toDateInput(sub.currentPeriodEnd),
           notes: sub.notes ?? ''
         });
+        this.initial = { status: sub.status, trialEndsAt: toDateInput(sub.trialEndsAt), currentPeriodEnd: toDateInput(sub.currentPeriodEnd) };
+        this.submitted = false;
         this.error = null;
+        this.form.updateValueAndValidity();
       }
     });
+  }
+
+  private checkDates(group: AbstractControl): ValidationErrors | null {
+    const problems = subscriptionDateProblems(
+      { status: group.get('status')?.value, trialEndsAt: group.get('trialEndsAt')?.value ?? '', currentPeriodEnd: group.get('currentPeriodEnd')?.value ?? '' },
+      this.initial
+    );
+    return Object.keys(problems).length > 0 ? { dates: problems } : null;
+  }
+
+  /** The problem with one date field, shown once the field was touched or Save was pressed. */
+  dateError(field: keyof SubscriptionDateProblems): string | null {
+    const control = this.form.controls[field];
+    if (!control.touched && !this.submitted) {
+      return null;
+    }
+    return (this.form.getError('dates') as SubscriptionDateProblems | null)?.[field] ?? null;
   }
 
   /** Active plans, plus the plan the workspace is on even when that plan is retired. */
@@ -78,6 +107,7 @@ export class EditSubscriptionDialogComponent {
       return;
     }
     this.error = null;
+    this.submitted = true;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

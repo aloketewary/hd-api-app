@@ -1,21 +1,13 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { AbstractControl, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { SupabaseService } from '../../../core/supabase.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
-import { trimmedEmail } from '../../../core/validators';
+import { PASSWORD_MIN_LENGTH, matchingPasswords, trimmedEmail } from '../../../core/validators';
 import { AuthFeature, AuthLayoutComponent } from '../../../shared/auth-layout/auth-layout.component';
 
-export function passwordsMatch(group: AbstractControl): ValidationErrors | null {
-  const confirm = group.get('confirmPassword')?.value;
-  // An empty confirmation is reported by the required validator instead.
-  if (!confirm) {
-    return null;
-  }
-  return group.get('password')?.value === confirm ? null : { mismatch: true };
-}
 
 /** The steps of the emailed link: confirm the email, choose a password. A dead link offers a new one. */
 export type SetPasswordState = 'checking' | 'verified' | 'form' | 'expired' | 'sent';
@@ -57,9 +49,9 @@ export class SetPasswordComponent implements OnInit {
     private router: Router
   ) {
     this.form = this.formBuilder.group({
-      password: ['', [Validators.required, Validators.minLength(8)]],
+      password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)]],
       confirmPassword: ['', [Validators.required]]
-    }, { validators: passwordsMatch });
+    }, { validators: matchingPasswords('password', 'confirmPassword') });
     this.resendForm = this.formBuilder.group({ email: ['', [Validators.required, trimmedEmail]] });
   }
 

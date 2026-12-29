@@ -12,6 +12,9 @@ describe('tenant-slug', () => {
     expect(isValidTenantSlug('bs-hardware-2')).toBeTrue();
   });
 
+  it('rejects the words the public pages use', () => {
+    ['about', 'contact', 'privacy', 'terms', 'platform'].forEach(word => expect(isValidTenantSlug(word)).withContext(word).toBeFalse());
+  });
   it('rejects bad shapes', () => {
     expect(isValidTenantSlug('ab')).toBeFalse();
     expect(isValidTenantSlug('a'.repeat(41))).toBeFalse();

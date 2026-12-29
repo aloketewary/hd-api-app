@@ -2,6 +2,7 @@ import {
   filterSubscriptions,
   fromDateInput,
   subscriptionBadge,
+  subscriptionDateProblems,
   subscriptionUsage,
   summarizeSubscriptions,
   toDateInput
@@ -78,5 +79,54 @@ describe('subscription helpers', () => {
     expect(fromDateInput('')).toBeNull();
     expect(fromDateInput('15/06/2026')).toBeNull();
     expect(fromDateInput('2026-13-45')).toBeNull();
+  });
+});
+
+describe('subscriptionDateProblems', () => {
+  const today = '2027-06-15';
+  const dates = (status: 'trialing' | 'active' | 'past_due' | 'canceled', trialEndsAt = '', currentPeriodEnd = '') => ({ status, trialEndsAt, currentPeriodEnd });
+
+  it('accepts a trial that ends in the future', () => {
+    expect(subscriptionDateProblems(dates('trialing', '2027-07-01'), null, today)).toEqual({});
+    expect(subscriptionDateProblems(dates('trialing', today), null, today)).toEqual({});
+  });
+  it('needs an end date for a trial', () => {
+    expect(subscriptionDateProblems(dates('trialing'), null, today)).toEqual({ trialEndsAt: 'Set the date the trial ends.' });
+  });
+  it('refuses a new trial end in the past', () => {
+    expect(subscriptionDateProblems(dates('trialing', '2027-06-01'), null, today)).toEqual({ trialEndsAt: 'The trial end cannot be in the past.' });
+  });
+  it('lets an old expired trial be saved when its date is left alone', () => {
+    const old = dates('trialing', '2027-06-01');
+    expect(subscriptionDateProblems(old, old, today)).toEqual({});
+  });
+  it('checks the trial date again when the status changes to trialing or the date is edited', () => {
+    expect(subscriptionDateProblems(dates('trialing', '2027-06-01'), dates('past_due', '2027-06-01'), today).trialEndsAt).toBe('The trial end cannot be in the past.');
+    expect(subscriptionDateProblems(dates('trialing', '2027-06-02'), dates('trialing', '2027-06-01'), today).trialEndsAt).toBe('The trial end cannot be in the past.');
+  });
+  it('does not need a trial date for other statuses', () => {
+    expect(subscriptionDateProblems(dates('active'), null, today)).toEqual({});
+    expect(subscriptionDateProblems(dates('past_due'), null, today)).toEqual({});
+    expect(subscriptionDateProblems(dates('canceled', '2020-02-01'), null, today)).toEqual({});
+  });
+  it('refuses an active workspace paid until a past date, but allows it when past due', () => {
+    expect(subscriptionDateProblems(dates('active', '', '2027-06-01'), null, today)).toEqual({
+      currentPeriodEnd: 'An active workspace cannot be paid until a date in the past.'
+    });
+    expect(subscriptionDateProblems(dates('past_due', '', '2027-06-01'), null, today)).toEqual({});
+  });
+  it('leaves an unchanged past paid-until date alone on an active workspace', () => {
+    const same = dates('active', '', '2027-06-01');
+    expect(subscriptionDateProblems(same, same, today)).toEqual({});
+  });
+  it('refuses paid-until before the trial end, except when canceled', () => {
+    expect(subscriptionDateProblems(dates('active', '2027-08-01', '2027-07-01'), null, today).currentPeriodEnd).toBe('Paid until cannot be before the trial end.');
+    expect(subscriptionDateProblems(dates('canceled', '2027-08-01', '2027-07-01'), null, today)).toEqual({});
+  });
+  it('refuses dates outside 2020 to 2100', () => {
+    expect(subscriptionDateProblems(dates('canceled', '1999-01-01', '2101-01-01'), null, today)).toEqual({
+      trialEndsAt: 'Choose a date between 2020 and 2100.',
+      currentPeriodEnd: 'Choose a date between 2020 and 2100.'
+    });
   });
 });

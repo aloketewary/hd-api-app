@@ -1,0 +1,224 @@
+// Tokens for every public page. They follow the app's neutrals and the default gold primary, and switch with dark mode.
+:host {
+  --pub-bg: light-dark(#f5f6f8, #0b0d10);
+  --pub-surface: light-dark(#ffffff, #121519);
+  --pub-surface-2: light-dark(#eff1f4, #1b2027);
+  --pub-text: light-dark(#16191d, #e8ecf0);
+  --pub-muted: light-dark(#4f5864, #9aa5b1);
+  --pub-line: light-dark(#e3e6ea, #252b33);
+  --pub-field-line: #8b8b94;
+  --pub-accent: var(--p-primary-color, #f5b800);
+  --pub-accent-text: light-dark(var(--p-primary-800, #7f5700), var(--p-primary-400, #fbc530));
+  --pub-on-accent: var(--p-primary-contrast-color, #1c1500);
+  --pub-focus: light-dark(var(--p-primary-800, #7f5700), var(--p-primary-400, #fbc530));
+  --pub-error: light-dark(#b42318, #f97066);
+  --pub-grid: light-dark(rgb(16 24 40 / 6%), rgb(255 255 255 / 5%));
+  --pub-radius: 8px;
+  --pub-radius-lg: 12px;
+  // The dashboard widgets used on the home page read these tokens.
+  --platform-card: var(--pub-surface);
+  --platform-border: var(--pub-line);
+  --platform-hover: var(--pub-surface-2);
+  --platform-muted: var(--pub-muted);
+  --platform-accent: var(--pub-accent-text);
+  --platform-radius-md: 8px;
+  --platform-radius-lg: 12px;
+  --platform-shadow-card: 0 1px 0 light-dark(rgb(16 24 40 / 4%), rgb(0 0 0 / 40%));
+  --p-text-color: var(--pub-text);
+  --p-text-muted-color: var(--pub-muted);
+  position: relative;
+  display: block;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--pub-bg);
+  color: var(--pub-text);
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  // Blueprint grid and brand glow across the top, fading out. Decoration only.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 38rem;
+    pointer-events: none;
+    background:
+      radial-gradient(46rem 20rem at 8% 0, color-mix(in srgb, var(--pub-accent) 16%, transparent), transparent 70%),
+      linear-gradient(var(--pub-grid) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--pub-grid) 1px, transparent 1px) 0 0 / 32px 32px;
+    mask-image: linear-gradient(180deg, #000 30%, transparent);
+  }
+}
+.pub-wrap {
+  position: relative;
+  max-inline-size: 76rem;
+  margin: 0 auto;
+  padding-inline: 1.5rem;
+  @media (max-width: 479.98px) {
+    padding-inline: 1rem;
+  }
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--pub-focus);
+  outline-offset: 2px;
+}
+main:focus {
+  outline: none;
+}
+.pub-skip {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--pub-radius);
+  background: var(--pub-accent);
+  color: var(--pub-on-accent);
+  text-decoration: none;
+  transform: translateY(-200%);
+  &:focus {
+    transform: none;
+  }
+}
+/* Navigation */
+.pub-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  block-size: 3.5rem;
+  border-block-end: 1px solid var(--pub-line);
+}
+.pub-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: inherit;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.pub-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 7px;
+  background: var(--pub-accent);
+  color: var(--pub-on-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pub-accent) 40%, transparent),
+    0 4px 14px -4px color-mix(in srgb, var(--pub-accent) 55%, transparent);
+  svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+}
+.pub-links {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+  a {
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--pub-radius);
+    color: var(--pub-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 120ms ease, background-color 120ms ease;
+    &:hover {
+      background: var(--pub-surface-2);
+      color: var(--pub-text);
+    }
+    &.is-active {
+      color: var(--pub-text);
+    }
+  }
+  @media (max-width: 639.98px) {
+    display: none;
+  }
+}
+.pub-nav-end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  @media (max-width: 639.98px) {
+    margin-inline-start: auto;
+  }
+}
+.pub-icon-button {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: 1px solid var(--pub-line);
+  border-radius: var(--pub-radius);
+  background: var(--pub-surface);
+  color: inherit;
+  cursor: pointer;
+  &:hover {
+    background: var(--pub-surface-2);
+  }
+  svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+}
+.pub-platform {
+  padding: 0.4375rem 0.875rem;
+  border: 1px solid var(--pub-line);
+  border-radius: var(--pub-radius);
+  background: var(--pub-surface);
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+  &:hover {
+    background: var(--pub-surface-2);
+  }
+}
+/* Footer */
+.pub-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  padding-block: 2.5rem 1.5rem;
+  border-block-start: 1px solid var(--pub-line);
+  @media (max-width: 759.98px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (max-width: 479.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pub-footer-brand p {
+  margin: 0.75rem 0 0;
+  max-inline-size: 24ch;
+  color: var(--pub-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.pub-footer-col {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 650;
+  }
+  a {
+    color: var(--pub-muted);
+    font-size: 0.875rem;
+    text-decoration: none;
+    &:hover {
+      color: var(--pub-text);
+      text-decoration: underline;
+    }
+  }
+}
+.pub-copy {
+  grid-column: 1 / -1;
+  margin: 0.5rem 0 0;
+  color: var(--pub-muted);
+  font-size: 0.8125rem;
+}

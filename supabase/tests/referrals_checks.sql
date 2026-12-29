@@ -80,8 +80,8 @@ begin
   perform set_config('fx.main', v_main::text, true);
   perform set_config('fx.bolt', public.save_variant(null, 'Bolt', null, 'BT-1', '8 mm', v_pc, 100, 40, 50, 60, false, 0)::text, true);
   perform set_config('fx.nut', public.save_variant(null, 'Nut', null, 'NT-1', 'M8', v_pc, 100, 2, 4, 5, false, 0)::text, true);
-  perform set_config('fx.priya', public.save_party(null, 'Priya', '98200', null, null, null, 'Pune', null, true, false, false)::text, true);
-  perform set_config('fx.raju', public.save_party(null, 'Raju', '98300', null, null, null, 'Pune', null, false, true, false)::text, true);
+  perform set_config('fx.priya', public.save_party(null, 'Priya', '98200 11111', null, null, null, 'Pune', null, true, false, false)::text, true);
+  perform set_config('fx.raju', public.save_party(null, 'Raju', '98300 22222', null, null, null, 'Pune', null, false, true, false)::text, true);
   perform set_config('fx.meena', public.save_party(null, 'Meena', null, null, null, null, null, null, true, false, false)::text, true);
   perform set_config('fx.oldraju', public.save_party(null, 'Old Raju', null, null, null, null, null, null, false, true, false, false)::text, true);
   reset role;

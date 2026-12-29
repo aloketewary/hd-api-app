@@ -1,19 +1,4 @@
-<div class="landing">
-  <header class="landing-nav">
-    <a class="landing-brand" routerLink="/" aria-label="HardwareDash home">
-      <span class="landing-mark" aria-hidden="true"><svg pIcon="wrench"></svg></span>
-      <span>HardwareDash</span>
-    </a>
-    <div class="landing-nav-end">
-      <button type="button" class="landing-icon-button"
-        [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
-        [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
-        <svg [pIcon]="theme.dark() ? 'sun' : 'moon'" aria-hidden="true"></svg>
-      </button>
-      <a class="landing-platform" routerLink="/platform/login">Platform</a>
-    </div>
-  </header>
-  <main>
+<app-public-shell>
     <section class="landing-hero" aria-labelledby="landing-title">
       <div class="landing-hero-copy">
         <h1 id="landing-title">Run your hardware shop from one screen.</h1>
@@ -61,7 +46,7 @@
       </figure>
     </section>
 
-    <section class="landing-features" aria-labelledby="features-title">
+    <section class="landing-features" id="features" aria-labelledby="features-title">
       <h2 id="features-title" class="landing-h2">Everything the counter and the back room need</h2>
       <div class="bento">
         <article class="bento-cell cell-billing">
@@ -96,7 +81,7 @@
       </div>
     </section>
 
-    <section class="landing-own" aria-labelledby="own-title">
+    <section class="landing-own" id="address" aria-labelledby="own-title">
       <div class="own-copy">
         <h2 id="own-title" class="landing-h2">Your shop, your address</h2>
         <p>Each shop gets its own web address, logo and colors. Its data stays separate from every other shop.</p>
@@ -110,6 +95,4 @@
         </ul>
       </div>
     </section>
-  </main>
-  <footer class="landing-footer">HardwareDash</footer>
-</div>
+</app-public-shell>

@@ -6,7 +6,7 @@ import { Busy } from '../../../core/busy/busy.service';
 import { Notifier } from '../../../core/notifier.service';
 import { isValidTenantSlug, normalizeTenantSlug, suggestTenantSlug } from '../../../core/tenant/tenant-slug';
 import { UI } from '../../../core/ui';
-import { trimmedEmail } from '../../../core/validators';
+import { trimmedEmail, validationMessage } from '../../../core/validators';
 import { PlatformService } from '../platform.service';
 
 export function validWorkspaceAddress(control: AbstractControl): ValidationErrors | null {
@@ -44,7 +44,7 @@ export class CreateWorkspaceDialogComponent {
     name: ['', [Validators.required, Validators.maxLength(200)]],
     slug: ['', [Validators.required, validWorkspaceAddress]],
     adminFullName: ['', [Validators.required, Validators.maxLength(200)]],
-    adminEmail: ['', [Validators.required, trimmedEmail]]
+    adminEmail: ['', [Validators.required, trimmedEmail, Validators.maxLength(254)]]
   });
 
   creating = false;
@@ -91,10 +91,7 @@ export class CreateWorkspaceDialogComponent {
     if (control.hasError('slugTaken')) {
       return 'This address is already used. Choose another.';
     }
-    if (control.hasError('maxlength')) {
-      return 'Use 200 characters at most.';
-    }
-    return null;
+    return validationMessage(control);
   }
 
   async submit(): Promise<void> {

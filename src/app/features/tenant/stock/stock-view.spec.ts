@@ -1,4 +1,4 @@
-import { averageCost, countError, levelError, receiveCostError, receiveQuantityError, statusFromParam, statusReason, statusText, unitCostFrom } from './stock-view';
+import { averageCost, countError, levelError, quantityLimit, receiveCostError, receiveQuantityError, statusFromParam, statusReason, statusText, unitCostFrom } from './stock-view';
 
 describe('stock view helpers', () => {
   it('reads only the known statuses from the address, and shows everything otherwise', () => {
@@ -62,5 +62,17 @@ describe('stock view helpers', () => {
     expect(receiveCostError(null)).toBeNull();
     expect(receiveCostError('-1')).toBe('Cannot be negative.');
     expect(receiveCostError('2000')).toBeNull();
+  });
+  it('refuses a quantity above the column limit or with more than 3 decimals', () => {
+    expect(quantityLimit(12.125)).toBeNull();
+    expect(quantityLimit(1.2345)).toBe('Use at most 3 decimal places.');
+    expect(quantityLimit(1e12)).toContain('Too large.');
+    expect(countError(1e12)).toContain('Too large.');
+    expect(levelError(0.0005)).toBe('Use at most 3 decimal places.');
+    expect(receiveQuantityError(1.2345)).toBe('Use at most 3 decimal places.');
+  });
+  it('refuses a cost above the column limit or with more than 2 decimals', () => {
+    expect(receiveCostError('10.555')).toBe('Use at most 2 decimal places.');
+    expect(receiveCostError(1e11)).toContain('Too large.');
   });
 });

@@ -51,6 +51,14 @@ describe('BillingSettingsComponent (the Business tab)', () => {
     expect(notifier.info).toHaveBeenCalledWith('The business settings were saved.');
   });
 
+  it('shows an error for a phone number that is not Indian, and for a target that is too large', () => {
+    component.form.patchValue({ phone: 'call me', monthlySalesTarget: 1e15 });
+    component.form.markAllAsTouched();
+    expect(component.fieldError('phone')).toBe('Enter a 10-digit phone number. A +91 in front is fine.');
+    expect(component.fieldError('monthlySalesTarget')).toContain('Too large.');
+    component.form.patchValue({ phone: '98200 11111', monthlySalesTarget: 500000 });
+    expect(component.form.valid).toBeTrue();
+  });
   it('saves the phone, email and address as preferences, and an empty one clears it', async () => {
     component.form.patchValue({ phone: ' 98200 22222 ', email: '', address: 'Shop 4' });
     await component.save();

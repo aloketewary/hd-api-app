@@ -22,6 +22,7 @@
 // allow-list entry as create-tenant.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { isUuid, isValidEmail, isValidName } from '../_shared/validation.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -36,8 +37,6 @@ function reply(status: number, body: Record<string, unknown>): Response {
   });
 }
 
-const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
@@ -75,13 +74,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const email = String(input.email ?? '').trim().toLowerCase();
   const fullName = String(input.fullName ?? '').trim();
   const roleId = String(input.roleId ?? '').trim();
-  if (!EMAIL_PATTERN.test(email) || email.length > 254) {
+  if (!isValidEmail(email)) {
     return reply(400, { error: 'Email is not valid.' });
   }
-  if (!fullName || fullName.length > 200) {
+  if (!isValidName(fullName)) {
     return reply(400, { error: 'Full name is required (200 characters at most).' });
   }
-  if (!UUID_PATTERN.test(roleId)) {
+  if (!isUuid(roleId)) {
     return reply(400, { error: 'Choose a valid role.' });
   }
   // Locations are optional. The database checks that they belong to the workspace and that the caller may grant them.
@@ -93,7 +92,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     allLocations = input.allLocations;
     const ids = Array.isArray(input.locationIds) ? input.locationIds.map(String) : [];
-    if (ids.length > 200 || ids.some((id) => !UUID_PATTERN.test(id))) {
+    if (ids.length > 200 || ids.some((id) => !isUuid(id))) {
       return reply(400, { error: 'Choose valid locations.' });
     }
     locationIds = allLocations ? null : ids;
