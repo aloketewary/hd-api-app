@@ -269,6 +269,78 @@ app-tenant-shell .shell {
     gap: 0.75rem;
   }
 
+  // Panel: a bordered surface for a form or a table. Pages put one or two of these side by side.
+  .pf-panel {
+    min-inline-size: 0;
+    padding: 1rem;
+    border: 1px solid var(--tenant-line);
+    border-radius: var(--platform-radius-md);
+    background: var(--tenant-surface);
+    box-shadow: var(--platform-shadow-card);
+  }
+
+  .pf-panel .p-inputtext {
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .pf-panel .p-select {
+    min-block-size: 2.25rem;
+    font-size: 0.875rem;
+  }
+
+  .pf-panel .p-button {
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .pf-field label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  // Compact data table (p-table with styleClass="pf-table").
+  .pf-table {
+    font-size: 0.8125rem;
+
+    .p-datatable-thead > tr > th {
+      padding: 0.5rem 0.75rem;
+      background: var(--tenant-hover);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--tenant-muted);
+      white-space: nowrap;
+    }
+
+    .p-datatable-tbody > tr > td {
+      padding: 0.4375rem 0.75rem;
+      border-color: var(--tenant-line);
+    }
+
+    .p-datatable-tbody > tr:last-child > td {
+      border-block-end: 0;
+    }
+  }
+
+  // Quiet text buttons at the end of a table row. Delete keeps a readable red in both themes.
+  .pf-row-actions {
+    text-align: right;
+    white-space: nowrap;
+
+    .p-button {
+      min-block-size: 0;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--tenant-ink);
+    }
+
+    .p-button.p-button-danger {
+      color: var(--platform-tone-bad);
+    }
+  }
+
   .pf-label {
     font-family: inherit;
     font-size: 0.6875rem;
@@ -411,6 +483,11 @@ app-tenant-shell .shell {
         flex-basis: 100%;
         max-inline-size: none;
       }
+    }
+
+    .pf-row-actions .p-button {
+      min-block-size: 2.5rem;
+      padding-inline: 0.75rem;
     }
   }
 
