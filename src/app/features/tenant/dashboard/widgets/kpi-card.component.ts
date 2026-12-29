@@ -51,22 +51,40 @@ export interface KpiCard {
       block-size: 100%;
     }
     .metric {
+      --edge: var(--p-primary-color);
       position: relative;
       display: grid;
       align-content: start;
-      gap: 0.625rem;
+      gap: 0.375rem;
       block-size: 100%;
-      padding: 1.125rem;
+      padding: 0.875rem 1rem;
+      overflow: hidden;
       border: 1px solid var(--platform-border);
-      border-radius: 14px;
+      border-radius: var(--platform-radius-md);
       background: var(--platform-card);
       color: inherit;
       text-decoration: none;
-      box-shadow: 0 1px 2px light-dark(rgb(24 33 43 / 4%), rgb(0 0 0 / 20%));
+      box-shadow: var(--platform-shadow-card);
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+      /* Hairline of light along the top edge, in the brand color or the tone of the card. */
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        block-size: 1px;
+        background: linear-gradient(90deg, var(--edge), transparent 70%);
+        opacity: 0.7;
+      }
+    }
+    .metric.is-bad {
+      --edge: var(--platform-tone-bad);
+    }
+    .metric.is-warn {
+      --edge: var(--platform-tone-warn);
     }
     a.metric:hover {
-      border-color: color-mix(in srgb, var(--p-primary-color) 30%, var(--platform-border));
-      background: var(--platform-hover);
+      border-color: color-mix(in srgb, var(--edge) 45%, var(--platform-border));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--edge) 16%, transparent), 0 10px 28px -14px color-mix(in srgb, var(--edge) 60%, transparent);
     }
     a.metric:focus-visible {
       outline: 2px solid var(--p-primary-color);
@@ -74,21 +92,22 @@ export interface KpiCard {
     }
     dl {
       display: grid;
-      gap: 0.25rem;
+      gap: 0.125rem;
       margin: 0;
-      padding-inline-end: 2.75rem;
+      padding-inline-end: 2rem;
     }
     dt {
-      font-size: 0.8125rem;
+      font-size: 0.75rem;
       font-weight: 500;
-      color: var(--p-text-muted-color);
+      color: var(--platform-muted);
     }
     dd {
       margin: 0;
       font-family: inherit;
-      font-size: 1.75rem;
-      font-weight: 680;
-      line-height: 1.15;
+      font-size: 1.5rem;
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
     }
     .metric.is-bad dd {
@@ -99,33 +118,34 @@ export interface KpiCard {
     }
     .icon {
       position: absolute;
-      inset-block-start: 0.875rem;
-      inset-inline-end: 0.875rem;
+      inset-block-start: 0.75rem;
+      inset-inline-end: 0.75rem;
       display: grid;
       place-items: center;
-      inline-size: 2.25rem;
-      block-size: 2.25rem;
-      border-radius: 10px;
-      background: var(--platform-hover);
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      border-radius: var(--platform-radius-sm);
+      background: color-mix(in srgb, var(--p-primary-color) 12%, var(--platform-card));
       color: var(--platform-accent);
       svg {
-        inline-size: 1.125rem;
-        block-size: 1.125rem;
+        inline-size: 0.9375rem;
+        block-size: 0.9375rem;
       }
     }
     .hint {
-      font-size: 0.8125rem;
+      font-size: 0.75rem;
+      line-height: 1.4;
       color: var(--platform-muted);
     }
     .muted {
-      font-size: 1rem;
+      font-size: 0.875rem;
       font-weight: 500;
       color: var(--p-text-muted-color);
     }
     .skeleton {
       display: block;
-      inline-size: 4.5rem;
-      block-size: 1.5rem;
+      inline-size: 4rem;
+      block-size: 1.25rem;
       border-radius: 6px;
       background: var(--platform-hover);
       @media (prefers-reduced-motion: no-preference) {
@@ -135,6 +155,11 @@ export interface KpiCard {
     @keyframes pulse {
       50% {
         opacity: 0.45;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .metric {
+        transition: none;
       }
     }
     .sr-only {

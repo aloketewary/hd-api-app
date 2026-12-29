@@ -54,7 +54,7 @@ import { formatMoneyCompact } from './format';
       background: color-mix(in srgb, var(--p-primary-color) 9%, var(--platform-card));
       font-size: 0.8125rem;
       font-weight: 700;
-      color: var(--p-primary-color);
+      color: var(--platform-accent);
     }
     .text {
       display: grid;
