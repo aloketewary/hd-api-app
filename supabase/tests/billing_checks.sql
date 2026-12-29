@@ -623,4 +623,67 @@ begin
   perform pg_temp.expect_fail('B14.12', $q$select * from public.list_variants()$q$, 'permission denied%');
   reset role;
 end $$;
+-- B15 the bill number prefix of a location (migration 20270111000000_bill_prefix.sql).
+do $$
+declare
+  v_tenant uuid;
+  j jsonb;
+  v_depot uuid;
+  v_park uuid;
+  v_fy text := public.financial_year_label((now() at time zone 'Asia/Kolkata')::date, 4);
+begin
+  select l.tenant_id into v_tenant from public.locations as l where l.id = pg_temp.fx('main');
+  -- Existing series were copied onto the locations.
+  if (select bill_prefix from public.locations where id = pg_temp.fx('main')) <> 'MS'
+     or (select bill_prefix from public.locations where id = pg_temp.fx('market')) <> 'MS1' then
+    raise exception 'FAIL B15.1: prefixes on the locations are % / %', (select bill_prefix from public.locations where id = pg_temp.fx('main')), (select bill_prefix from public.locations where id = pg_temp.fx('market'));
+  end if;
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  -- Numbers were issued this year, so the new prefix waits for the next financial year.
+  j := public.set_location_bill_prefix(pg_temp.fx('main'), ' main ');
+  if j ->> 'prefix' <> 'MAIN' or (j ->> 'startsNextYear')::boolean is not true then raise exception 'FAIL B15.2: result is %', j; end if;
+  reset role;
+  if (select prefix from public.invoice_series where location_id = pg_temp.fx('main') and financial_year = v_fy and doc_type = 'invoice') <> 'MS' then
+    raise exception 'FAIL B15.3: this year''s series changed prefix after numbers were issued';
+  end if;
+  set local role authenticated;
+  perform pg_temp.expect_fail('B15.4', format($q$select public.set_location_bill_prefix(%L, 'MAIN')$q$, pg_temp.fx('market')), 'Another location already uses the prefix MAIN.');
+  -- The old series prefix of another location is taken too, even after it moved on.
+  perform pg_temp.expect_fail('B15.5', format($q$select public.set_location_bill_prefix(%L, 'ms')$q$, pg_temp.fx('market')), 'Another location already uses the prefix MS.');
+  perform pg_temp.expect_fail('B15.6', format($q$select public.set_location_bill_prefix(%L, 'TOOLONG')$q$, pg_temp.fx('market')), 'A prefix is 1 to 6 letters or digits%');
+  perform pg_temp.expect_fail('B15.7', format($q$select public.set_location_bill_prefix(%L, 'A-B')$q$, pg_temp.fx('market')), 'A prefix is 1 to 6 letters or digits%');
+  perform pg_temp.expect_fail('B15.8', format($q$select public.set_location_bill_prefix(%L, '  ')$q$, pg_temp.fx('market')), 'A prefix is 1 to 6 letters or digits%');
+  perform pg_temp.expect_fail('B15.9', format($q$select public.set_location_bill_prefix(%L, 'XX')$q$, gen_random_uuid()), 'That location was not found.');
+  -- The table cannot be written directly, but the other fields still can.
+  perform pg_temp.expect_fail('B15.10', format($q$update public.locations set bill_prefix = 'ZZ' where id = %L$q$, pg_temp.fx('main')), 'The bill prefix is changed from the Locations page.');
+  perform pg_temp.expect_fail('B15.11', $q$insert into public.locations (name, kind, bill_prefix) values ('Sneaky', 'store', 'SN')$q$, 'The bill prefix is changed from the Locations page.');
+  update public.locations set city = 'Pune' where id = pg_temp.fx('main');
+  -- Who may change it.
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a002');
+  perform pg_temp.expect_fail('B15.12', format($q$select public.set_location_bill_prefix(%L, 'ZZ')$q$, pg_temp.fx('main')), 'permission denied%');
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000b001');
+  perform pg_temp.expect_fail('B15.13', format($q$select public.set_location_bill_prefix(%L, 'ZZ')$q$, pg_temp.fx('main')), 'That location was not found.');
+  reset role;
+  -- A series that has issued nothing switches at once. A new location with no prefix gets one from its name, avoiding taken ones.
+  insert into public.locations (tenant_id, name, kind, bill_prefix, created_at) values (v_tenant, 'Depot', 'warehouse', 'DEP', now() + interval '5 minutes') returning id into v_depot;
+  insert into public.invoice_series (tenant_id, location_id, financial_year, doc_type, prefix) values (v_tenant, v_depot, '2099-00', 'invoice', 'DEP');
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  j := public.set_location_bill_prefix(v_depot, 'dp');
+  reset role;
+  if (j ->> 'startsNextYear')::boolean is not false or (select prefix from public.invoice_series where location_id = v_depot) <> 'DP' then
+    raise exception 'FAIL B15.14: an unused series did not switch: %', j;
+  end if;
+  insert into public.locations (tenant_id, name, kind, created_at) values (v_tenant, 'Delhi Park', 'store', now() + interval '6 minutes') returning id into v_park;
+  if public.take_document_number(v_tenant, v_park, '2099-00', 'invoice') <> 'DP1/2099-00/00001'
+     or public.take_document_number(v_tenant, v_park, '2099-00', 'quote') <> 'QDP1/2099-00/00001'
+     or (select bill_prefix from public.locations where id = v_park) <> 'DP1' then
+    raise exception 'FAIL B15.15: derived prefix is %', (select bill_prefix from public.locations where id = v_park);
+  end if;
+  -- The explicit prefix is used for the next financial year's series.
+  if public.take_document_number(v_tenant, pg_temp.fx('main'), '2098-99', 'invoice') <> 'MAIN/2098-99/00001' then
+    raise exception 'FAIL B15.16: next year''s series did not use the new prefix';
+  end if;
+end $$;
 rollback;

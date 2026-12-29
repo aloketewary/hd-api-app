@@ -11,6 +11,8 @@ export interface LocationRow {
   address: string;
   city: string;
   isActive: boolean;
+  /** The prefix of bill numbers made here, for example MS. Null until the first bill, or until one is set. */
+  billPrefix: string | null;
 }
 
 export interface SaveLocationRequest {
@@ -68,7 +70,7 @@ export class InventoryService {
   async listLocations(): Promise<LocationRow[]> {
     const { data, error } = await this.supabase
       .from('locations')
-      .select('id, name, kind, address, city, is_active')
+      .select('id, name, kind, address, city, is_active, bill_prefix')
       .order('is_active', { ascending: false })
       .order('name', { ascending: true });
     if (error) {
@@ -80,7 +82,8 @@ export class InventoryService {
       kind: row.kind === 'warehouse' ? 'warehouse' : 'store',
       address: row.address ?? '',
       city: row.city ?? '',
-      isActive: row.is_active === true
+      isActive: row.is_active === true,
+      billPrefix: row.bill_prefix ?? null
     }));
   }
 
@@ -89,6 +92,16 @@ export class InventoryService {
     if (error) {
       throw error;
     }
+  }
+
+  /** Sets the prefix of bill numbers made at a location. `startsNextYear` is true when this year's series keeps the old one. */
+  async setBillPrefix(locationId: string, prefix: string): Promise<{ prefix: string; startsNextYear: boolean }> {
+    const { data, error } = await this.supabase.rpc('set_location_bill_prefix', { p_location_id: locationId, p_prefix: prefix });
+    if (error) {
+      throw error;
+    }
+    const result = (data ?? {}) as { prefix?: string; startsNextYear?: boolean };
+    return { prefix: result.prefix ?? prefix.trim().toUpperCase(), startsNextYear: result.startsNextYear === true };
   }
 
   async updateLocation(id: string, request: SaveLocationRequest): Promise<void> {

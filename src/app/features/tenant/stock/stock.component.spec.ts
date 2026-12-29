@@ -9,8 +9,8 @@ describe('StockComponent', () => {
   let inventorySpy: jasmine.SpyObj<InventoryService>;
   let notifierSpy: jasmine.SpyObj<Notifier>;
 
-  const store: LocationRow = { id: 'l-store', name: 'Main store', kind: 'store', address: '', city: '', isActive: true };
-  const warehouse: LocationRow = { id: 'l-wh', name: 'Warehouse', kind: 'warehouse', address: '', city: '', isActive: true };
+  const store: LocationRow = { id: 'l-store', name: 'Main store', kind: 'store', address: '', city: '', isActive: true, billPrefix: null };
+  const warehouse: LocationRow = { id: 'l-wh', name: 'Warehouse', kind: 'warehouse', address: '', city: '', isActive: true, billPrefix: null };
   const bolt: StockRow = {
     variantId: 'v1', productName: 'Hex bolt', localName: null, variantName: 'M8', code: 'HB-8', unitSymbol: 'pc',
     locationId: 'l-store', locationName: 'Main store', locationKind: 'store', quantity: 4, reorderLevel: 10, status: 'low'

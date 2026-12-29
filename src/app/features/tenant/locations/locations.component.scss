@@ -118,3 +118,10 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+.loc-prefix {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+#locPrefix {
+  text-transform: uppercase;
+}

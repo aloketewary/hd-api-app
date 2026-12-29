@@ -31,7 +31,7 @@ begin
     'get_billing_settings', 'save_billing_settings', 'set_variant_tax_rate', 'create_quote', 'approve_quote', 'reject_quote',
     'cancel_quote', 'bill_from_quote', 'list_quotes', 'get_quote', 'quotes_summary', 'quote_shown_status', 'person_name',
     'set_party_opening_balance', 'collect_payment', 'void_collection', 'list_credit_parties', 'get_party_credit',
-    'workspace_header'] loop
+    'workspace_header', 'set_location_bill_prefix'] loop
     if not exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
                     where n.nspname = 'public' and p.proname = v_name) then
       v_problems := v_problems || ('function ' || v_name || ' is missing');

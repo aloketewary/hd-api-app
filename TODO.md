@@ -15,13 +15,13 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Forgot password.** The sign-in page has no reset link.
 
 ## Billing
-- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270109000000_khata.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
+- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270111000000_bill_prefix.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
 - [x] **Discount limit per role in the UI.** Done on the Roles page (shown for roles that can apply discounts). Seeded limits: Billing 5, Sales 5, Store Manager 20 (the Store Manager role also holds `discounts.override`, so its limit does not bind).
 - [x] **Tax rate on a product.** Done: a Tax (%) field on the Products form. Still open: the Excel import does not read a tax column, so imported products start at 0 percent.
 - [x] **Workspace billing settings in the UI.** Done: Workspace > Billing (GST number, financial year start, time zone).
-- [ ] **Editable bill number prefix.** The prefix comes from the first letters of the location name (a digit is added if two locations match). There is no way to change it yet.
+- [x] **Editable bill number prefix.** Done: Locations > Edit > Bill number prefix (migration `20270111000000_bill_prefix.sql`). A change applies at once to a series that has issued nothing; otherwise from the next financial year.
 - [ ] **Cost on bills for margin reports.** `bill_items.unit_cost` is stored and hidden from clients. A permission-checked reader (for `products.cost.view`) comes with the margin report.
-- [ ] **Shop name, address and GSTIN on the printed bill.** The bill shows the location's name and address and the customer's GSTIN. The workspace's own GSTIN can now be set (Workspace > Billing) but is not printed yet: `get_bill` does not return it.
+- [x] **Shop name and GSTIN on the printed bill and quotation.** Done: `get_bill` and `get_quote` return the workspace name and GSTIN (migration `20270110000000_workspace_on_documents.sql`).
 - [ ] **Bill dates in the workspace time zone.** Dates on the bill pages use the browser's time zone. The database uses `tenants.timezone` for numbering and for "today".
 - [ ] **Check printing on a real printer.** A4 and 80 mm output was checked only with the browser's print emulation.
 - [x] **Quotations.** Done: make, approve, reject, cancel, expire and bill them (Sales > New quotation, Quotations). Migration `20270108000000_quotes.sql`, checks in `quotes_checks.sql`.

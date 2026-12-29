@@ -25,6 +25,7 @@
               <th>Name</th>
               <th>Type</th>
               <th>Address</th>
+              <th>Bill prefix</th>
               <th>Status</th>
               <th><span class="loc-visually-hidden">Actions</span></th>
             </tr>
@@ -39,6 +40,7 @@
                 </span>
               </td>
               <td>{{ place(row) || '-' }}</td>
+              <td class="loc-prefix">{{ row.billPrefix || 'Automatic' }}</td>
               <td>
                 <span class="loc-status" [class.is-off]="!row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span>
               </td>
@@ -103,6 +105,19 @@
         <small id="locCity-error" class="loc-error">{{ error }}</small>
       }
     </div>
+    @if (editing) {
+      <div class="loc-field">
+        <label for="locPrefix">Bill number prefix</label>
+        <input pInputText id="locPrefix" formControlName="billPrefix" autocomplete="off" maxlength="6"
+          placeholder="Automatic" [attr.aria-invalid]="fieldError('billPrefix') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('billPrefix') ? 'locPrefix-error' : 'locPrefix-hint'" />
+        @if (fieldError('billPrefix'); as error) {
+          <small id="locPrefix-error" class="loc-error">{{ error }}</small>
+        } @else {
+          <small id="locPrefix-hint" class="loc-hint">Starts every bill number here, like MS/2026-27/00001. Numbers already made never change.</small>
+        }
+      </div>
+    }
     <label class="loc-check" for="locActive">
       <input type="checkbox" id="locActive" formControlName="isActive" />
       <span>Active. Inactive locations take no new stock.</span>

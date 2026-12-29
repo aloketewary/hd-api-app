@@ -36,7 +36,8 @@ export class LocationsComponent implements OnInit {
     kind: ['store', [Validators.required]],
     address: ['', [Validators.maxLength(300)]],
     city: ['', [Validators.maxLength(100)]],
-    isActive: [true]
+    isActive: [true],
+    billPrefix: ['', [Validators.pattern(/^[A-Za-z0-9]{0,6}$/)]]
   });
   saving = false;
   submitted = false;
@@ -59,13 +60,16 @@ export class LocationsComponent implements OnInit {
     return [row.address, row.city].filter(Boolean).join(', ');
   }
 
-  fieldError(name: 'name' | 'address' | 'city'): string | null {
+  fieldError(name: 'name' | 'address' | 'city' | 'billPrefix'): string | null {
     const control = this.form.controls[name];
     if (!control.touched && !this.submitted) {
       return null;
     }
     if (control.hasError('required')) {
       return 'This field is required.';
+    }
+    if (control.hasError('pattern')) {
+      return 'Use 1 to 6 letters or digits, for example MS.';
     }
     if (control.hasError('maxlength')) {
       return `Use ${control.getError('maxlength').requiredLength} characters at most.`;
@@ -88,13 +92,13 @@ export class LocationsComponent implements OnInit {
 
   openNew(): void {
     this.editing = null;
-    this.form.reset({ name: '', kind: 'store', address: '', city: '', isActive: true });
+    this.form.reset({ name: '', kind: 'store', address: '', city: '', isActive: true, billPrefix: '' });
     this.openDialog();
   }
 
   openEdit(row: LocationRow): void {
     this.editing = row;
-    this.form.reset({ name: row.name, kind: row.kind, address: row.address, city: row.city, isActive: row.isActive });
+    this.form.reset({ name: row.name, kind: row.kind, address: row.address, city: row.city, isActive: row.isActive, billPrefix: row.billPrefix ?? '' });
     this.openDialog();
   }
 
@@ -118,12 +122,20 @@ export class LocationsComponent implements OnInit {
         city: String(value.city ?? '').trim(),
         isActive: !!value.isActive
       };
+      const prefix = String(value.billPrefix ?? '').trim().toUpperCase();
+      let message = `${request.name} was saved.`;
       if (this.editing) {
         await this.inventory.updateLocation(this.editing.id, request);
+        if (prefix !== '' && prefix !== (this.editing.billPrefix ?? '')) {
+          const result = await this.inventory.setBillPrefix(this.editing.id, prefix);
+          message = result.startsNextYear
+            ? `${request.name} was saved. Bills already numbered this year keep ${this.editing.billPrefix}; ${result.prefix} starts with the next financial year.`
+            : `${request.name} was saved. New bills start with ${result.prefix}.`;
+        }
       } else {
         await this.inventory.createLocation(request);
       }
-      this.notifier.info(`${request.name} was saved.`);
+      this.notifier.info(message);
       this.dialogOpen = false;
       await this.load();
     } catch (error) {

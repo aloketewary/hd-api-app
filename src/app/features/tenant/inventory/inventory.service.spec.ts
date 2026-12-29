@@ -26,6 +26,23 @@ describe('InventoryService', () => {
     expect(page.rows[0]).toEqual(jasmine.objectContaining({ variantId: 'v1', quantity: 12.5, reorderLevel: 20, status: 'low', locationKind: 'store' }));
   });
 
+  it('reads locations with their bill prefix', async () => {
+    const order = jasmine.createSpy('order').and.callFake(() => ({ order: () => Promise.resolve({ data: [
+      { id: 'l1', name: 'Main store', kind: 'store', address: null, city: 'Pune', is_active: true, bill_prefix: 'MS' },
+      { id: 'l2', name: 'Depot', kind: 'warehouse', address: '', city: '', is_active: true, bill_prefix: null }], error: null }) }));
+    const select = jasmine.createSpy('select').and.returnValue({ order });
+    supabaseSpy.from.and.returnValue({ select } as any);
+    const rows = await service.listLocations();
+    expect(select).toHaveBeenCalledWith('id, name, kind, address, city, is_active, bill_prefix');
+    expect(rows.map(row => row.billPrefix)).toEqual(['MS', null]);
+  });
+  it('sets a bill prefix through the database function', async () => {
+    supabaseSpy.rpc.and.resolveTo({ data: { prefix: 'MAIN', startsNextYear: true }, error: null } as any);
+    expect(await service.setBillPrefix('l1', 'main')).toEqual({ prefix: 'MAIN', startsNextYear: true });
+    expect(supabaseSpy.rpc).toHaveBeenCalledWith('set_location_bill_prefix', { p_location_id: 'l1', p_prefix: 'main' });
+    supabaseSpy.rpc.and.resolveTo({ data: null, error: { code: 'P0001', message: 'taken' } } as any);
+    await expectAsync(service.setBillPrefix('l1', 'ms')).toBeRejected();
+  });
   it('reads an empty page', async () => {
     supabaseSpy.rpc.and.resolveTo({ data: [], error: null } as any);
     expect(await service.listStock({ search: '', locationId: null, status: 'out', limit: 25, offset: 0 })).toEqual({ rows: [], total: 0 });
