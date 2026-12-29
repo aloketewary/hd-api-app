@@ -1,31 +1,11 @@
-.units {
-  display: grid;
-  grid-template-columns: minmax(18rem, 21rem) minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
-  min-inline-size: 0;
-
-  &.is-read-only {
-    grid-template-columns: minmax(0, 1fr);
-  }
+// Leaves room under the last row so the floating action button never covers it.
+:host {
+  display: block;
+  padding-block-end: 5.5rem;
 }
-
 :host ::ng-deep .units-select {
   width: 100%;
 }
-
-.units-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-
-@media (max-width: 767px) {
-  .units {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .units-local {
   color: var(--p-text-muted-color);
 }

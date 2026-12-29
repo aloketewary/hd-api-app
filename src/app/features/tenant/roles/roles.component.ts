@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { DialogModule } from '@openng/optimus-ui/dialog';
 import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
+import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { PermissionInfo, RoleRow, RolesService, roleErrorMessage } from './roles.service';
 
@@ -20,7 +22,7 @@ interface PermissionGroup {
   selector: 'app-roles',
   templateUrl: './roles.component.html',
   styleUrls: ['./roles.component.scss'],
-  imports: [ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
+  imports: [ReactiveFormsModule, DialogModule, FabActionsComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class RolesComponent implements OnInit {
   private readonly roles = inject(RolesService);
@@ -35,6 +37,7 @@ export class RolesComponent implements OnInit {
 
   /** The role being edited, or null when the form creates a new one. */
   editing: RoleRow | null = null;
+  dialogOpen = false;
   readonly form: UntypedFormGroup = inject(UntypedFormBuilder).group({
     name: ['', [Validators.required, Validators.maxLength(60)]],
     description: ['', [Validators.maxLength(300)]],
@@ -128,7 +131,18 @@ export class RolesComponent implements OnInit {
     }
   }
 
+  openNew(): void {
+    this.startNew();
+    this.dialogOpen = true;
+  }
+
+  closeDialog(): void {
+    this.dialogOpen = false;
+    this.startNew();
+  }
+
   edit(role: RoleRow): void {
+    this.dialogOpen = true;
     this.editing = role;
     this.form.reset({ name: role.name, description: role.description, maxDiscountPct: role.maxDiscountPct });
     this.selected = new Set(role.permissions);
@@ -160,7 +174,7 @@ export class RolesComponent implements OnInit {
       const limit = this.givesDiscounts ? Math.round(Number(maxDiscountPct) * 100) / 100 : null;
       await this.roles.save(this.editing?.id ?? null, name.trim(), (description ?? '').trim(), [...this.selected], limit);
       this.notifier.info(this.editing ? `${name.trim()} was updated.` : `${name.trim()} was created.`);
-      this.startNew();
+      this.closeDialog();
       await this.load();
     } catch (error) {
       console.error('Saving the role failed.', error);

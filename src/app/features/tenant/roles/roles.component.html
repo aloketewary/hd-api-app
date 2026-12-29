@@ -1,96 +1,17 @@
 <app-platform-page-header eyebrow="Team" heading="Roles" intro="Choose what each role can see and do." />
-<div class="roles">
-  <section class="pf-section pf-panel" aria-labelledby="role-form-title">
-    <h2 id="role-form-title" class="pf-section-title">{{ editing ? 'Edit ' + editing.name : 'Create a role' }}</h2>
-
-    @if (editing?.isSystem) {
-      <p class="pf-hint is-tight">The Admin role has every permission and cannot be changed or deleted.</p>
-    } @else {
-      <p class="pf-hint is-tight">Choose what people with this role are allowed to do. You can only switch on permissions you have yourself.</p>
-    }
-
-    @if (saveError) {
-      <div class="pf-banner" role="alert">{{ saveError }}</div>
-    }
-
-    <form class="pf-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
-      <div class="pf-field">
-        <label for="roleName">Name</label>
-        <input pInputText id="roleName" formControlName="name" autocomplete="off" required
-          [attr.aria-invalid]="fieldError('name') ? 'true' : null"
-          [attr.aria-describedby]="fieldError('name') ? 'roleName-error' : null" />
-        @if (fieldError('name'); as error) {
-          <small id="roleName-error" class="pf-error">{{ error }}</small>
-        }
-      </div>
-
-      <div class="pf-field">
-        <label for="roleDescription">Description</label>
-        <input pInputText id="roleDescription" formControlName="description" autocomplete="off"
-          [attr.aria-invalid]="fieldError('description') ? 'true' : null"
-          [attr.aria-describedby]="fieldError('description') ? 'roleDescription-error' : null" />
-        @if (fieldError('description'); as error) {
-          <small id="roleDescription-error" class="pf-error">{{ error }}</small>
-        }
-      </div>
-
-      @for (group of groups; track group.name) {
-        <fieldset class="roles-group">
-          <legend>{{ group.name }}</legend>
-          @for (permission of group.items; track permission.code) {
-            <label class="roles-permission" [class.is-locked]="!canToggle(permission.code)">
-              <input type="checkbox" [checked]="isSelected(permission.code)" [disabled]="!canToggle(permission.code)"
-                (change)="toggle(permission.code)" />
-              <span>
-                <span class="roles-permission-code">{{ permission.description }}</span>
-                @if (!editing?.isSystem && !canToggle(permission.code)) {
-                  <small class="pf-hint is-tight">You do not hold this permission yourself.</small>
-                }
-              </span>
-            </label>
-          }
-        </fieldset>
-      }
-
-      @if (givesDiscounts && !editing?.isSystem) {
-        <div class="pf-field">
-          <label for="roleDiscount">Largest discount (%)</label>
-          <input pInputText id="roleDiscount" type="number" inputmode="decimal" min="0" max="100" step="any" formControlName="maxDiscountPct"
-            aria-describedby="roleDiscount-hint" [attr.aria-invalid]="fieldError('maxDiscountPct') ? 'true' : null" />
-          <small id="roleDiscount-hint" class="pf-hint is-tight">
-            The most a person with this role can take off one item, as a percentage of its price. 0 allows none.
-            People who can also go beyond the discount a role may apply are not limited.
-          </small>
-          @if (fieldError('maxDiscountPct'); as error) {
-            <small class="pf-error" role="alert">{{ error }}</small>
-          }
-        </div>
-      }
-      <div class="roles-actions">
-        @if (!editing?.isSystem) {
-          <p-button type="submit" [label]="saving ? 'Saving...' : (editing ? 'Save changes' : 'Create role')" [disabled]="saving" />
-        }
-        @if (editing) {
-          <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" [disabled]="saving" (onClick)="startNew()" />
-        }
-      </div>
-    </form>
-  </section>
-
-  <section class="pf-section pf-panel" aria-labelledby="pf-section-title">
-    <div class="pf-section-head">
-      <h2 id="pf-section-title" class="pf-section-title">Roles</h2>
-      <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" size="small" [disabled]="loading" (onClick)="load()" />
-    </div>
-
-    @if (loadError) {
-      <div class="pf-banner" role="alert">{{ loadError }}</div>
-    }
-
-    @if (loading) {
-      <p class="pf-hint is-tight" role="status">Loading roles.</p>
-    } @else if (rows.length > 0) {
-      <p-table [value]="rows" dataKey="id" styleClass="pf-table">
+<section class="pf-listcard" aria-label="Roles">
+  <div class="pf-toolbar">
+    <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" size="small" [disabled]="loading" (onClick)="load()" />
+    @if (!loading) { <span class="pf-count">{{ rows.length }} {{ rows.length === 1 ? 'role' : 'roles' }}</span> }
+  </div>
+  @if (loadError) {
+    <div class="pf-banner pf-listcard-note" role="alert">{{ loadError }}</div>
+  }
+  @if (loading) {
+    <p class="pf-hint is-tight pf-listcard-note" role="status">Loading roles.</p>
+  } @else if (rows.length > 0) {
+    <div class="pf-scroll">
+      <p-table [value]="rows" dataKey="id" styleClass="pf-table roles-table">
         <ng-template pTemplate="header">
           <tr>
             <th>Role</th>
@@ -121,6 +42,81 @@
           </tr>
         </ng-template>
       </p-table>
+    </div>
+  }
+</section>
+<app-fab-actions primaryLabel="Create role" (primary)="openNew()" />
+<p-dialog styleClass="tenant-dialog" [header]="editing ? (editing.isSystem ? 'View ' : 'Edit ') + editing.name : 'Create a role'" [modal]="true"
+  [draggable]="false" [(visible)]="dialogOpen" [style]="{ width: '40rem', maxWidth: '95vw' }" [closable]="!saving" [closeOnEscape]="!saving"
+  (onHide)="startNew()">
+  @if (editing?.isSystem) {
+    <p class="pf-hint is-tight roles-hint">The Admin role has every permission and cannot be changed or deleted.</p>
+  } @else {
+    <p class="pf-hint is-tight roles-hint">Choose what people with this role are allowed to do. You can only switch on permissions you have yourself.</p>
+  }
+  @if (saveError) {
+    <div class="pf-banner" role="alert">{{ saveError }}</div>
+  }
+  <form class="pf-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="pf-form-grid">
+      <div class="pf-field">
+        <label for="roleName">Name</label>
+        <input pInputText id="roleName" formControlName="name" autocomplete="off" required
+          [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('name') ? 'roleName-error' : null" />
+        @if (fieldError('name'); as error) {
+          <small id="roleName-error" class="pf-error">{{ error }}</small>
+        }
+      </div>
+      <div class="pf-field">
+        <label for="roleDescription">Description</label>
+        <input pInputText id="roleDescription" formControlName="description" autocomplete="off"
+          [attr.aria-invalid]="fieldError('description') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('description') ? 'roleDescription-error' : null" />
+        @if (fieldError('description'); as error) {
+          <small id="roleDescription-error" class="pf-error">{{ error }}</small>
+        }
+      </div>
+    </div>
+    <div class="roles-groups">
+      @for (group of groups; track group.name) {
+        <fieldset class="roles-group">
+          <legend>{{ group.name }}</legend>
+          @for (permission of group.items; track permission.code) {
+            <label class="roles-permission" [class.is-locked]="!canToggle(permission.code)">
+              <input type="checkbox" [checked]="isSelected(permission.code)" [disabled]="!canToggle(permission.code)"
+                (change)="toggle(permission.code)" />
+              <span>
+                <span class="roles-permission-code">{{ permission.description }}</span>
+                @if (!editing?.isSystem && !canToggle(permission.code)) {
+                  <small class="pf-hint is-tight">You do not hold this permission yourself.</small>
+                }
+              </span>
+            </label>
+          }
+        </fieldset>
+      }
+    </div>
+    @if (givesDiscounts && !editing?.isSystem) {
+      <div class="pf-field">
+        <label for="roleDiscount">Largest discount (%)</label>
+        <input pInputText id="roleDiscount" type="number" inputmode="decimal" min="0" max="100" step="any" formControlName="maxDiscountPct"
+          aria-describedby="roleDiscount-hint" [attr.aria-invalid]="fieldError('maxDiscountPct') ? 'true' : null" />
+        <small id="roleDiscount-hint" class="pf-hint is-tight">
+          The most a person with this role can take off one item, as a percentage of its price. 0 allows none.
+          People who can also go beyond the discount a role may apply are not limited.
+        </small>
+        @if (fieldError('maxDiscountPct'); as error) {
+          <small class="pf-error" role="alert">{{ error }}</small>
+        }
+      </div>
     }
-  </section>
-</div>
+    <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+  </form>
+  <ng-template pTemplate="footer">
+    <p-button type="button" [label]="editing?.isSystem ? 'Close' : 'Cancel'" severity="secondary" [outlined]="true" [disabled]="saving" (onClick)="closeDialog()" />
+    @if (!editing?.isSystem) {
+      <p-button type="button" [label]="saving ? 'Saving...' : (editing ? 'Save changes' : 'Create role')" [disabled]="saving" (onClick)="save()" />
+    }
+  </ng-template>
+</p-dialog>
