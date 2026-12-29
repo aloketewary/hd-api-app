@@ -151,11 +151,24 @@ describe('ProductsComponent', () => {
     expect(component.saving).toBeFalse();
   });
 
-  it('switches a variant off and on', async () => {
+  it('switches a variant off and on after asking', async () => {
+    const ask = spyOn(TestBed.inject(ConfirmService), 'ask').and.resolveTo(true);
     const row = { ...bolt };
     await component.toggleActive(row);
+    expect(ask.calls.mostRecent().args[0].title).toBe('Deactivate this variant?');
     expect(productsSpy.setActive).toHaveBeenCalledWith('v1', false);
     expect(row.isActive).toBeFalse();
+    await component.toggleActive(row);
+    expect(ask.calls.mostRecent().args[0].title).toBe('Activate this variant?');
+    expect(productsSpy.setActive).toHaveBeenCalledWith('v1', true);
+    expect(row.isActive).toBeTrue();
+  });
+  it('leaves a variant as it is when the change is not confirmed', async () => {
+    spyOn(TestBed.inject(ConfirmService), 'ask').and.resolveTo(false);
+    const row = { ...bolt };
+    await component.toggleActive(row);
+    expect(productsSpy.setActive).not.toHaveBeenCalled();
+    expect(row.isActive).toBeTrue();
   });
 
   it('asks before deleting', async () => {

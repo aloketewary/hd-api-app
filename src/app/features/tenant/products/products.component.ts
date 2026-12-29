@@ -244,6 +244,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (this.changing.has(row.id)) {
       return;
     }
+    const label = row.variantName ? `${row.productName} (${row.variantName})` : row.productName;
+    const confirmed = await this.confirmDialog.ask(
+      row.isActive
+        ? { title: 'Deactivate this variant?', message: `${label} will no longer be shown to staff. You can activate it again at any time.`, confirmLabel: 'Deactivate' }
+        : { title: 'Activate this variant?', message: `${label} will be shown to staff again.`, confirmLabel: 'Activate' }
+    );
+    if (!confirmed) {
+      return;
+    }
     this.changing.add(row.id);
     try {
       await this.products.setActive(row.id, !row.isActive);
