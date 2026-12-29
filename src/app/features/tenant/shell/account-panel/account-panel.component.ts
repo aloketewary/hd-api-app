@@ -21,7 +21,7 @@ import { AttentionService } from '../attention.service';
   selector: 'app-account-panel',
   imports: [RouterLink, DrawerModule, ActivityListComponent, AttentionPanelComponent, ...UI],
   template: `
-    <p-drawer [visible]="open()" (visibleChange)="open.set($event)" position="right" header="Account" [style]="{ width: 'min(24rem, 100vw)' }">
+    <p-drawer [visible]="open()" (visibleChange)="open.set($event)" position="right" header="Account" styleClass="tenant-account-drawer" [style]="{ width: 'min(28rem, 100vw)' }">
       <div class="body" (click)="closeOnLink($event)">
         @if (person(); as name) {
           <a class="profile" [routerLink]="tenants.link('/home/profile')">
@@ -76,36 +76,39 @@ import { AttentionService } from '../attention.service';
   styles: `
     .body {
       display: grid;
-      gap: 1.25rem;
+      gap: 1.5rem;
     }
     .profile {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      padding: 0.75rem;
+      gap: 0.875rem;
+      padding: 0.875rem;
       border: 1px solid var(--platform-border);
       border-radius: 14px;
+      background: var(--platform-card);
       color: inherit;
       text-decoration: none;
+      transition: border-color 140ms ease, background-color 140ms ease;
       &:hover {
+        border-color: color-mix(in srgb, var(--p-primary-color) 32%, var(--platform-border));
         background: var(--platform-hover);
       }
-      &:focus-visible,
-      .row:focus-visible {
+      &:focus-visible {
         outline: 2px solid var(--p-primary-color);
         outline-offset: 2px;
       }
     }
     .pf-avatar {
-      inline-size: 2.75rem;
-      block-size: 2.75rem;
-      border-radius: 50%;
+      inline-size: 3rem;
+      block-size: 3rem;
+      border-radius: 12px;
       font-size: 0.875rem;
     }
     .who {
       display: grid;
       flex: 1;
       min-inline-size: 0;
+      gap: 0.125rem;
     }
     .hello,
     .role {
@@ -116,8 +119,10 @@ import { AttentionService } from '../attention.service';
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-family: Raleway, Roboto, sans-serif;
-      font-weight: 700;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 680;
+      letter-spacing: -0.02em;
     }
     .go {
       flex: none;
@@ -126,13 +131,12 @@ import { AttentionService } from '../attention.service';
       color: var(--p-text-muted-color);
     }
     .heading {
-      margin: 0 0 0.5rem;
-      font-family: var(--platform-mono);
-      font-size: 0.72rem;
-      font-weight: 400;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--p-text-muted-color);
+      margin: 0 0 0.625rem;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 680;
+      letter-spacing: -0.015em;
+      color: var(--p-text-color);
     }
     .hint {
       margin: 0;
@@ -140,44 +144,57 @@ import { AttentionService } from '../attention.service';
     }
     .actions {
       display: grid;
-      gap: 0.25rem;
-      padding-block-start: 0.75rem;
+      gap: 0.375rem;
+      padding-block-start: 0.875rem;
       border-block-start: 1px solid var(--platform-border);
     }
     .row {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.875rem;
       inline-size: 100%;
-      min-block-size: 2.75rem;
-      padding: 0.5rem 0.75rem;
-      border: 0;
-      border-radius: 10px;
+      min-block-size: 3.25rem;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid transparent;
+      border-radius: 12px;
       background: transparent;
       color: inherit;
       font: inherit;
       text-align: start;
       text-decoration: none;
       cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
       &:hover {
+        border-color: var(--platform-border);
         background: var(--platform-hover);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--p-primary-color);
+        outline-offset: 2px;
       }
       svg {
         flex: none;
         inline-size: 1.125rem;
         block-size: 1.125rem;
-        color: var(--p-text-muted-color);
+        color: var(--p-primary-color);
       }
     }
     .row-text {
       display: grid;
+      gap: 0.125rem;
     }
     .row-title {
-      font-weight: 500;
+      font-weight: 600;
     }
     .row-hint {
       font-size: 0.8125rem;
       color: var(--p-text-muted-color);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .profile,
+      .row {
+        transition: none;
+      }
     }
   `
 })

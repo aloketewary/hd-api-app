@@ -36,7 +36,6 @@ type Chart = ReturnType<EchartsCore['init']>;
     }
     figure {
       display: grid;
-      /* minmax(0, 1fr): an auto column cannot shrink below the width ECharts last drew at, so the chart would stay wide. */
       grid-template-columns: minmax(0, 1fr);
       gap: 0.5rem;
       margin: 0;
@@ -44,11 +43,12 @@ type Chart = ReturnType<EchartsCore['init']>;
     .canvas {
       min-inline-size: 0;
       inline-size: 100%;
-      block-size: 16rem;
+      block-size: 17rem;
       overflow: hidden;
     }
     .legend {
       display: flex;
+      flex-wrap: wrap;
       gap: 1rem;
       font-size: 0.8125rem;
       color: var(--platform-muted);
@@ -72,6 +72,11 @@ type Chart = ReturnType<EchartsCore['init']>;
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
+    }
+    @media (max-width: 479.98px) {
+      .canvas {
+        block-size: 14rem;
+      }
     }
   `
 })
