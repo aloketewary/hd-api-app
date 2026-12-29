@@ -4,6 +4,7 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { InventoryService, LocationKind, LocationRow, inventoryErrorMessage } from '../inventory/inventory.service';
@@ -22,6 +23,7 @@ import { InventoryService, LocationKind, LocationRow, inventoryErrorMessage } fr
 export class LocationsComponent implements OnInit {
   private readonly inventory = inject(InventoryService);
   private readonly notifier = inject(Notifier);
+  private readonly confirmDialog = inject(ConfirmService);
   readonly auth = inject(AuthService);
 
   readonly kinds: { label: string; value: LocationKind }[] = [
@@ -145,6 +147,21 @@ export class LocationsComponent implements OnInit {
       this.saveError = inventoryErrorMessage(error, 'The location could not be saved. Try again.');
     } finally {
       this.saving = false;
+    }
+  }
+
+  /** Asks first, then switches the location on or off. */
+  async toggleActive(row: LocationRow): Promise<void> {
+    if (this.changing.has(row.id)) {
+      return;
+    }
+    const confirmed = await this.confirmDialog.ask(
+      row.isActive
+        ? { title: 'Deactivate this location?', message: `${row.name} will take no new stock. You can activate it again at any time.`, confirmLabel: 'Deactivate' }
+        : { title: 'Activate this location?', message: `${row.name} will take new stock again.`, confirmLabel: 'Activate' }
+    );
+    if (confirmed) {
+      await this.setActive(row, !row.isActive);
     }
   }
 

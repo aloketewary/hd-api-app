@@ -3,18 +3,21 @@
 }
 <app-platform-page-header eyebrow="Inventory" heading="Locations"
   intro="The stores and warehouses where you keep stock. Move stock between them on the Stock page." />
-<section class="pf-section" aria-label="Locations">
+<section class="pf-listcard" aria-label="Locations">
+  <div class="pf-toolbar">
+    @if (!loading) { <span class="pf-count">{{ rows.length }} {{ rows.length === 1 ? 'location' : 'locations' }}</span> }
+  </div>
   @if (loadError) {
-    <div class="pf-banner" role="alert">
+    <div class="pf-banner pf-listcard-note" role="alert">
       <span>{{ loadError }}</span>
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   }
   @if (loading) {
-    <p class="pf-hint is-tight" role="status">Loading locations.</p>
+    <p class="pf-hint is-tight pf-listcard-note" role="status">Loading locations.</p>
   } @else if (rows.length > 0) {
-    <div class="locations-scroll">
-      <p-table [value]="rows" dataKey="id" styleClass="locations-table">
+    <div class="pf-scroll">
+      <p-table [value]="rows" dataKey="id" styleClass="pf-table locations-table">
         <ng-template pTemplate="header">
           <tr>
             <th>Name</th>
@@ -39,12 +42,12 @@
             <td>
               <span class="pf-chip" [class.is-good]="row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span>
             </td>
-            <td class="locations-actions">
+            <td class="pf-row-actions">
               @if (canManage) {
-                <p-button type="button" severity="secondary" [outlined]="true" label="Edit" [attr.aria-label]="'Edit ' + row.name" (onClick)="openEdit(row)" />
-                <p-button type="button" severity="secondary" [outlined]="true" [label]="row.isActive ? 'Deactivate' : 'Activate'"
+                <p-button type="button" severity="secondary" [text]="true" size="small" label="Edit" [attr.aria-label]="'Edit ' + row.name" (onClick)="openEdit(row)" />
+                <p-button type="button" severity="secondary" [text]="true" size="small" [label]="row.isActive ? 'Deactivate' : 'Activate'"
                   [attr.aria-label]="(row.isActive ? 'Deactivate ' : 'Activate ') + row.name"
-                  [disabled]="changing.has(row.id)" (onClick)="setActive(row, !row.isActive)" />
+                  [disabled]="changing.has(row.id)" (onClick)="toggleActive(row)" />
               }
             </td>
           </tr>
@@ -52,7 +55,7 @@
       </p-table>
     </div>
   } @else if (!loadError) {
-    <div class="pf-empty">
+    <div class="pf-empty pf-listcard-note">
       <p class="pf-empty-title">No locations yet</p>
       <p class="pf-hint is-tight">Add a store or warehouse before you enter stock.</p>
       @if (canManage) {
