@@ -21,8 +21,8 @@ begin
 end $$;
 
 -- Fixtures, written as the database owner (which bypasses row level security). Creating a tenant seeds its roles
--- (Admin, Manager, Staff) and units, which is itself part of what these checks verify.
---   tenant a: admin-a, admin-a2 (Admin), mgr-a (Manager), staff-a (Staff)
+-- (Admin, Store Manager, Billing, Sales, Warehouse, Accountant, Auditor) and units, which is itself part of what these checks verify.
+--   tenant a: admin-a, admin-a2 (Admin), mgr-a (Store Manager), staff-a (Warehouse)
 --   tenant b: admin-b      tenant c (suspended): admin-c      platform admin: pa
 do $$
 declare
@@ -50,10 +50,10 @@ begin
     from (values
       ('6f1e0000-0000-4000-8000-00000000000a', v_a, 'admin-a@example.invalid', 'Admin A', 'Admin'),
       ('6f1e0000-0000-4000-8000-0000000000a2', v_a, 'admin-a2@example.invalid', 'Admin A2', 'Admin'),
-      ('6f1e0000-0000-4000-8000-0000000000a3', v_a, 'mgr-a@example.invalid', 'Manager A', 'Manager'),
-      ('6f1e0000-0000-4000-8000-0000000000a1', v_a, 'staff-a@example.invalid', 'Staff A', 'Staff'),
+      ('6f1e0000-0000-4000-8000-0000000000a3', v_a, 'mgr-a@example.invalid', 'Manager A', 'Store Manager'),
+      ('6f1e0000-0000-4000-8000-0000000000a1', v_a, 'staff-a@example.invalid', 'Staff A', 'Warehouse'),
       ('6f1e0000-0000-4000-8000-00000000000b', v_b, 'admin-b@example.invalid', 'Admin B', 'Admin'),
-      ('6f1e0000-0000-4000-8000-0000000000b3', v_b, 'mgr-b@example.invalid', 'Manager B', 'Manager'),
+      ('6f1e0000-0000-4000-8000-0000000000b3', v_b, 'mgr-b@example.invalid', 'Manager B', 'Store Manager'),
       ('6f1e0000-0000-4000-8000-00000000000c', v_c, 'admin-c@example.invalid', 'Admin C', 'Admin')
     ) as x (id, tenant, email, full_name, role_name)
     join public.roles as r on r.tenant_id = x.tenant and r.name = x.role_name;
@@ -76,25 +76,25 @@ declare
   v_a uuid := (select id from public.tenants where slug = 'check-a');
   v_all int := (select count(*) from public.permissions);
 begin
-  -- 1.1 three roles, one of them the locked Admin role.
-  if (select count(*) from public.roles where tenant_id = v_a) <> 3 then
-    raise exception 'FAIL 1.1: a new tenant does not start with three roles';
+  -- 1.1 seven roles, one of them the locked Admin role.
+  if (select count(*) from public.roles where tenant_id = v_a) <> 7 then
+    raise exception 'FAIL 1.1: a new tenant does not start with seven roles';
   end if;
   if (select count(*) from public.roles where tenant_id = v_a and is_system) <> 1 then
     raise exception 'FAIL 1.1: a new tenant needs exactly one system role';
   end if;
-  -- 1.2 Admin holds every permission, Manager manages products and stock, Staff only views them.
+  -- 1.2 Admin holds every permission, Store Manager runs the store, Warehouse moves and counts stock only.
   if (select count(*) from public.role_permissions rp join public.roles r on r.id = rp.role_id
        where r.tenant_id = v_a and r.name = 'Admin') <> v_all then
     raise exception 'FAIL 1.2: Admin does not hold every permission';
   end if;
   if (select array_agg(rp.permission_code order by rp.permission_code) from public.role_permissions rp join public.roles r on r.id = rp.role_id
-       where r.tenant_id = v_a and r.name = 'Manager') <> array['products.manage', 'products.view', 'stock.manage', 'stock.view'] then
-    raise exception 'FAIL 1.2: Manager starts with the wrong permissions';
+       where r.tenant_id = v_a and r.name = 'Store Manager') <> array['bills.create', 'bills.void', 'discounts.apply', 'discounts.override', 'khata.collect', 'khata.view', 'parties.manage', 'products.manage', 'products.view', 'quotes.approve', 'quotes.create', 'referrals.manage', 'referrals.view', 'stock.manage', 'stock.view'] then
+    raise exception 'FAIL 1.2: Store Manager starts with the wrong permissions';
   end if;
   if (select array_agg(rp.permission_code order by rp.permission_code) from public.role_permissions rp join public.roles r on r.id = rp.role_id
-       where r.tenant_id = v_a and r.name = 'Staff') <> array['products.view', 'stock.view'] then
-    raise exception 'FAIL 1.2: Staff starts with the wrong permissions';
+       where r.tenant_id = v_a and r.name = 'Warehouse') <> array['products.view', 'stock.manage', 'stock.view'] then
+    raise exception 'FAIL 1.2: Warehouse starts with the wrong permissions';
   end if;
   -- 1.4 a new tenant starts with one active store to hold its stock.
   if (select count(*) from public.locations where tenant_id = v_a and is_active and kind = 'store') <> 1 then
@@ -120,7 +120,7 @@ declare
   v_seen int;
   v_changed int;
   v_row public.configs%rowtype;
-  v_b_manager uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-b') and name = 'Manager');
+  v_b_manager uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-b') and name = 'Store Manager');
 begin
   -- 2.1 admin A sees only tenant A users, roles, units and configs.
   set local role authenticated;
@@ -232,7 +232,7 @@ do $$
 declare
   v_a uuid := (select id from public.tenants where slug = 'check-a');
   v_admin_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and is_system);
-  v_manager_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and name = 'Manager');
+  v_manager_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and name = 'Store Manager');
   v_role uuid;
   v_changed int;
   v_seen int;
@@ -327,18 +327,18 @@ begin
     if sqlerrm <> 'You can only give permissions you hold yourself.' then raise; end if;
   end;
   begin
-    perform public.save_role(v_manager_role, 'Manager', 'Edits products, prices and stock.', array['products.view', 'products.manage', 'users.manage']);
+    perform public.save_role(v_manager_role, 'Store Manager', 'Edits products, prices and stock.', array['products.view', 'products.manage', 'users.manage']);
     raise exception 'FAIL 3.6: a role editor added a permission it does not hold';
   exception when others then
     if sqlerrm <> 'You can only give permissions you hold yourself.' then raise; end if;
   end;
   perform public.save_role(null, 'Viewer', '', array['products.view']);
   -- Keeping a permission the role already has but the editor does not hold is fine, and so is removing one.
-  perform public.save_role(v_manager_role, 'Manager', 'Edits products, prices and stock.', array['products.view', 'products.manage']);
-  perform public.save_role(v_manager_role, 'Manager', 'Edits products, prices and stock.', array['products.view']);
+  perform public.save_role(v_manager_role, 'Store Manager', 'Edits products, prices and stock.', array['products.view', 'products.manage']);
+  perform public.save_role(v_manager_role, 'Store Manager', 'Edits products, prices and stock.', array['products.view']);
   reset role;
   insert into public.role_permissions (tenant_id, role_id, permission_code) values (v_a, v_manager_role, 'products.manage');
-  update public.users set role_id = (select id from public.roles where tenant_id = v_a and name = 'Staff')
+  update public.users set role_id = (select id from public.roles where tenant_id = v_a and name = 'Warehouse')
    where id = '6f1e0000-0000-4000-8000-0000000000a1';
   delete from public.roles where id = v_role;
 end $$;
@@ -350,9 +350,9 @@ do $$
 declare
   v_a uuid := (select id from public.tenants where slug = 'check-a');
   v_admin_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and is_system);
-  v_manager_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and name = 'Manager');
-  v_staff_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and name = 'Staff');
-  v_b_manager uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-b') and name = 'Manager');
+  v_manager_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and name = 'Store Manager');
+  v_staff_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and name = 'Warehouse');
+  v_b_manager uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-b') and name = 'Store Manager');
   v_people_role uuid;
   v_seen int;
   v_changed int;
@@ -364,7 +364,7 @@ begin
   select count(*) into v_seen from public.users;
   if v_seen <> 1 then raise exception 'FAIL 4.1: staff sees % users, expected 1', v_seen; end if;
   v_profile := public.my_profile();
-  if v_profile ->> 'roleName' <> 'Staff' or v_profile -> 'permissions' <> '["products.view", "stock.view"]'::jsonb then
+  if v_profile ->> 'roleName' <> 'Warehouse' or v_profile -> 'permissions' <> '["products.view", "stock.manage", "stock.view"]'::jsonb then
     raise exception 'FAIL 4.1: wrong profile for staff: %', v_profile;
   end if;
 
@@ -435,11 +435,13 @@ begin
   end;
   reset role;
 
-  -- 4.8 a "People manager" (users.manage, products.view and stock.view, which is everything Staff holds) can look after people with no more access than its own,
-  -- cannot give a role with more access, and cannot touch a user whose role has more access.
+  -- 4.8 a "People manager" (users.manage, products.view, stock.view and stock.manage, which is everything Warehouse holds)
+  -- can look after people with no more access than its own, cannot give a role with more access, and cannot touch a user
+  -- whose role has more access.
   insert into public.roles (tenant_id, name) values (v_a, 'People manager') returning id into v_people_role;
   insert into public.role_permissions (tenant_id, role_id, permission_code)
-  values (v_a, v_people_role, 'users.manage'), (v_a, v_people_role, 'products.view'), (v_a, v_people_role, 'stock.view');
+  values (v_a, v_people_role, 'users.manage'), (v_a, v_people_role, 'products.view'), (v_a, v_people_role, 'stock.view'),
+         (v_a, v_people_role, 'stock.manage');
   update public.users set role_id = v_people_role where id = '6f1e0000-0000-4000-8000-0000000000a1';
   insert into auth.users (id, email) values ('6f1e0000-0000-4000-8000-0000000000e9', 'helper-a@example.invalid');
   insert into public.users (id, tenant_id, email, full_name, role_id)
@@ -484,10 +486,10 @@ do $$
 declare
   v_a uuid := (select id from public.tenants where slug = 'check-a');
   v_d uuid;
-  v_staff_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and name = 'Staff');
-  v_manager_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and name = 'Manager');
+  v_staff_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and name = 'Warehouse');
+  v_manager_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and name = 'Store Manager');
   v_admin_role uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-a') and is_system);
-  v_b_staff uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-b') and name = 'Staff');
+  v_b_staff uuid := (select id from public.roles where tenant_id = (select id from public.tenants where slug = 'check-b') and name = 'Warehouse');
   v_problem text;
 begin
   -- 5.1 with two admins, one can step down. The last admin cannot be demoted, disabled or deleted.
@@ -558,9 +560,18 @@ begin
   v_problem := public.member_request_problem('6f1e0000-0000-4000-8000-00000000000a', v_b_staff);
   if v_problem is distinct from 'Choose a valid role.' then raise exception 'FAIL 5.4: a role of another tenant passed (%)', v_problem; end if;
   v_problem := public.member_request_problem('6f1e0000-0000-4000-8000-00000000000a', v_manager_role);
-  if v_problem is not null then raise exception 'FAIL 5.4: admin may not give Manager (%)', v_problem; end if;
+  if v_problem is not null then raise exception 'FAIL 5.4: admin may not give Store Manager (%)', v_problem; end if;
 
   -- 5.5 create_member adds the user to the actor's tenant, with the chosen role, and refuses a duplicate email.
+  -- The duplicate comes first: check-a is on the trial plan (5 users) and holds 4 here, so a duplicate attempt after the
+  -- successful create would hit the plan limit before the unique email is checked.
+  insert into auth.users (id, email) values ('6f1e0000-0000-4000-8000-0000000000e3', 'dupe@example.invalid');
+  begin
+    perform public.create_member('6f1e0000-0000-4000-8000-00000000000a', '6f1e0000-0000-4000-8000-0000000000e3', 'admin-a@example.invalid', 'Dupe', v_staff_role);
+    raise exception 'FAIL 5.5: a duplicate email was accepted';
+  exception when unique_violation then
+    null;
+  end;
   insert into auth.users (id, email) values ('6f1e0000-0000-4000-8000-0000000000e2', 'new-a@example.invalid');
   perform public.create_member('6f1e0000-0000-4000-8000-00000000000a', '6f1e0000-0000-4000-8000-0000000000e2', ' New-A@Example.invalid ', ' New A ', v_manager_role);
   if not exists (select 1 from public.users where id = '6f1e0000-0000-4000-8000-0000000000e2' and tenant_id = v_a
@@ -568,13 +579,6 @@ begin
                     and created_by = '6f1e0000-0000-4000-8000-00000000000a') then
     raise exception 'FAIL 5.5: create_member stored the wrong row';
   end if;
-  insert into auth.users (id, email) values ('6f1e0000-0000-4000-8000-0000000000e3', 'dupe@example.invalid');
-  begin
-    perform public.create_member('6f1e0000-0000-4000-8000-00000000000a', '6f1e0000-0000-4000-8000-0000000000e3', 'new-a@example.invalid', 'Dupe', v_staff_role);
-    raise exception 'FAIL 5.5: a duplicate email was accepted';
-  exception when unique_violation then
-    null;
-  end;
 end $$;
 
 -- -----------------------------------------------------------------------------
@@ -591,6 +595,7 @@ declare
   v_seen int;
   v_changed int;
   v_result jsonb;
+  v_cost numeric;
 begin
   -- 6.1 staff reads the catalog but cannot change it, by function or by direct statement.
   set local role authenticated;
@@ -616,6 +621,27 @@ begin
   get diagnostics v_changed = row_count;
   if v_changed <> 0 then raise exception 'FAIL 6.1: staff updated a price'; end if;
 
+  -- Cost stays behind the database boundary for users without products.cost.view.
+  begin
+    select buy_price into v_cost from public.product_variants where id = v_v1;
+    raise exception 'FAIL 6.1: staff read buy_price directly';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    perform * from public.get_variant_costs(array[v_v1]);
+    raise exception 'FAIL 6.1: staff read costs through get_variant_costs';
+  exception when others then
+    if sqlerrm <> 'You are not allowed to see cost prices.' then raise; end if;
+  end;
+  perform pg_temp.act_as('6f1e0000-0000-4000-8000-00000000000a');
+  perform public.save_variant(v_v1, 'Hex bolt', 'Bolt', 'HB-8-40', 'M8 x 40 mm', v_unit_pc, 120, 2.5, 3, 4, false, 0);
+  select buy_price into v_cost
+    from public.get_variant_costs(array[v_v1]) where variant_id = v_v1;
+  if v_cost is distinct from 2.5 then
+    raise exception 'FAIL 6.1: admin with products.cost.view could not read the variant cost';
+  end if;
+
   -- 6.2 a manager's two variants share one product (names match ignoring case), and the local name sticks.
   perform pg_temp.act_as('6f1e0000-0000-4000-8000-0000000000a3');
   select count(*) into v_seen from public.products where lower(name) = 'hex bolt';
@@ -635,12 +661,16 @@ begin
   exception when others then
     if sqlerrm <> 'The code "hb-8-40" is already used by another variant.' then raise; end if;
   end;
+  -- A negative buy price is refused for someone who may see cost. A store manager cannot see cost, so its buy price is
+  -- ignored (stored as 0) and never refused; the admin checks the refusal.
+  perform pg_temp.act_as('6f1e0000-0000-4000-8000-00000000000a');
   begin
     perform public.save_variant(null, 'Washer', null, null, '', v_unit_pc, 1, -1, 1, 1, false, 0);
     raise exception 'FAIL 6.3: negative price accepted';
   exception when others then
     if sqlerrm <> 'Prices and stock cannot be negative.' then raise; end if;
   end;
+  perform pg_temp.act_as('6f1e0000-0000-4000-8000-0000000000a3');
   begin
     perform public.save_variant(null, 'Washer', null, null, '', v_unit_pc, 1, 1, 1, 1, true, 0);
     raise exception 'FAIL 6.3: a sale without a sale price was accepted';

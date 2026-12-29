@@ -10,6 +10,7 @@ describe('ProductsComponent', () => {
   let productsSpy: jasmine.SpyObj<ProductsService>;
   let unitsSpy: jasmine.SpyObj<UnitsService>;
   let notifierSpy: jasmine.SpyObj<Notifier>;
+  let permissions: string[];
   const units: UnitRow[] = [
     { id: 'u-pc', name: 'Piece', symbol: 'pc', localName: null, baseUnitId: null, factor: null },
     { id: 'u-kg', name: 'Kilogram', symbol: 'kg', localName: null, baseUnitId: null, factor: null }
@@ -20,6 +21,7 @@ describe('ProductsComponent', () => {
   };
 
   beforeEach(() => {
+    permissions = ['products.view', 'products.manage', 'products.cost.view'];
     productsSpy = jasmine.createSpyObj<ProductsService>('ProductsService', ['list', 'save', 'setActive', 'remove', 'readFile', 'importRows', 'downloadTemplate']);
     productsSpy.list.and.resolveTo({ rows: [{ ...bolt }], total: 1 });
     productsSpy.save.and.resolveTo();
@@ -34,7 +36,7 @@ describe('ProductsComponent', () => {
         { provide: ProductsService, useValue: productsSpy },
         { provide: UnitsService, useValue: unitsSpy },
         { provide: Notifier, useValue: notifierSpy },
-        { provide: AuthService, useValue: { can: () => true } },
+        { provide: AuthService, useValue: { can: (permission: string) => permissions.includes(permission) } },
       ]
     });
     component = TestBed.runInInjectionContext(() => new ProductsComponent());
@@ -162,6 +164,19 @@ describe('ProductsComponent', () => {
     productsSpy.importRows.and.rejectWith({ code: 'P0001', message: 'Row 2: The unit "box" does not exist. Add it on the Units page first.' });
     await component.onFileChosen(chosen());
     expect(component.importProblems).toEqual(['Row 2: The unit "box" does not exist. Add it on the Units page first.']);
+  });
+
+  it('hides cost from a user without products.cost.view, and edits with buy price 0 then', () => {
+    permissions = ['products.view', 'products.manage'];
+    expect(component.canSeeCost).toBeFalse();
+    component.edit({ ...bolt, buyPrice: null });
+    expect(component.form.value.buyPrice).toBe(0);
+  });
+
+  it('shows cost to a user with products.cost.view', () => {
+    expect(component.canSeeCost).toBeTrue();
+    component.edit(bolt);
+    expect(component.form.value.buyPrice).toBe(2);
   });
 
   it('maps database errors to plain text', () => {

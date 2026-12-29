@@ -69,6 +69,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
   get canManage(): boolean {
     return this.auth.can('products.manage');
   }
+  get canSeeCost(): boolean {
+    return this.auth.can('products.cost.view');
+  }
 
   get from(): number {
     return this.total === 0 ? 0 : this.offset + 1;
@@ -167,7 +170,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.editing = row;
     this.form.reset({
       productName: row.productName, localName: row.localName, code: row.code, variantName: row.variantName,
-      unitId: row.unitId, stock: row.stock, buyPrice: row.buyPrice, wholesalePrice: row.wholesalePrice,
+      unitId: row.unitId, stock: row.stock, buyPrice: row.buyPrice ?? 0, wholesalePrice: row.wholesalePrice,
       sellingPrice: row.sellingPrice, onSale: row.onSale, salePrice: row.salePrice, isActive: row.isActive
     });
     // Stock of an existing variant is counted per location on the Stock page, so it is only shown here.

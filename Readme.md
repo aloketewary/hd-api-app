@@ -4,8 +4,8 @@ Inventory for hardware shops, as a multi-tenant SaaS. Angular (standalone compon
 
 - `/` landing page. The Platform button opens `/platform/login` (platform admins create workspaces).
 - `/<slug>/auth/login` is a shop's own sign-in page. `/<slug>/home/...` is the signed-in workspace.
-- Each user belongs to one workspace and has one role. Roles are the workspace's own: a locked Admin role plus Manager and
-  Staff roles that the admin can change or delete, and any roles the admin adds. A role is a name and a set of permissions
+- Each user belongs to one workspace and has one role. Roles are the workspace's own: a locked Admin role plus Store Manager,
+  Billing, Sales, Warehouse, Accountant and Auditor roles (new workspaces) that the admin can change or delete, and any roles the admin adds. A role is a name and a set of permissions
   (products, people, roles, branding). Nobody can give a permission they do not hold, or change their own role.
 - A workspace always keeps one enabled Admin. The admin adds people from the People page and shapes roles on the Roles page.
 - Pages: Products (search, add, edit, Excel import), Units, People, Roles, Branding (name, colour, logo). Each shows only
@@ -25,7 +25,7 @@ Inventory for hardware shops, as a multi-tenant SaaS. Angular (standalone compon
 ## First run
 
 1. Create an empty Supabase project, then put its URL and publishable key in `src/environments/environment.ts`.
-2. Apply the four files in `supabase/migrations` in order (SQL editor or `supabase db push`).
+2. Apply every file in `supabase/migrations` in name order (SQL editor or `supabase db push`).
 3. Deploy the functions and set the secret:
    `supabase functions deploy create-tenant create-platform-admin create-user --no-verify-jwt` and `supabase secrets set APP_BASE_URL=http://localhost:4200`.
    `--no-verify-jwt` is required: the browser's CORS preflight carries no token, so the gateway's JWT check would block it. Each function checks the caller itself.
@@ -46,3 +46,5 @@ Inventory for hardware shops, as a multi-tenant SaaS. Angular (standalone compon
 - `yarn ng test --watch=false --browsers=ChromeHeadless` runs the unit tests.
 - `node --test scripts/create-platform-admin.test.mjs` tests the platform admin script.
 - `supabase/tests/tenant_checks.sql` runs in the SQL editor. No error means it passed.
+- `supabase/tests/foundation_checks.sql` runs after it: role seeds and permissions, plan limits, location access and buy price visibility.
+  Run both on a scratch database only. Each rolls back, but both take locks on the tenant tables while they run.

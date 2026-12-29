@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { AuthService } from '../../../core/auth/auth.service';
 import { SupabaseService } from '../../../core/supabase.service';
 import { ImportRow, parseImportSheet, ParsedImport, TEMPLATE_EXAMPLES, TEMPLATE_HEADERS } from './product-import';
 
@@ -12,7 +13,8 @@ export interface VariantRow {
   unitId: string;
   unitSymbol: string;
   stock: number;
-  buyPrice: number;
+  /** Null unless the signed-in user holds products.cost.view. */
+  buyPrice: number | null;
   wholesalePrice: number;
   sellingPrice: number;
   onSale: boolean;
@@ -48,13 +50,14 @@ export interface SaveVariantRequest {
 @Injectable({ providedIn: 'root' })
 export class ProductsService {
   private readonly supabase = inject(SupabaseService);
+  private readonly auth = inject(AuthService);
 
   async list(search: string, limit: number, offset: number): Promise<VariantPage> {
     const { data, error } = await this.supabase.rpc('list_variants', { p_search: search, p_limit: limit, p_offset: offset });
     if (error) {
       throw error;
     }
-    const rows = ((data ?? []) as any[]).map(row => ({
+    const rows: VariantRow[] = ((data ?? []) as any[]).map(row => ({
       id: row.id,
       productId: row.product_id,
       productName: row.product_name,
@@ -64,15 +67,30 @@ export class ProductsService {
       unitId: row.unit_id,
       unitSymbol: row.unit_symbol,
       stock: Number(row.stock),
-      buyPrice: Number(row.buy_price),
+      buyPrice: null,
       wholesalePrice: Number(row.wholesale_price),
       sellingPrice: Number(row.selling_price),
       onSale: row.on_sale,
       salePrice: Number(row.sale_price),
       isActive: row.is_active
     }));
+    if (rows.length > 0 && this.auth.can('products.cost.view')) {
+      await this.attachCosts(rows);
+    }
     const total = data && (data as any[]).length > 0 ? Number((data as any[])[0].total_count) : 0;
     return { rows, total };
+  }
+
+  /** Fills buy prices. The database answers only for people with products.cost.view, and at most 200 variants a call. */
+  private async attachCosts(rows: VariantRow[]): Promise<void> {
+    const { data, error } = await this.supabase.rpc('get_variant_costs', { p_variant_ids: rows.map(row => row.id) });
+    if (error) {
+      throw error;
+    }
+    const costs = new Map(((data ?? []) as any[]).map(row => [row.variant_id as string, Number(row.buy_price)]));
+    for (const row of rows) {
+      row.buyPrice = costs.get(row.id) ?? null;
+    }
   }
 
   async save(request: SaveVariantRequest): Promise<void> {

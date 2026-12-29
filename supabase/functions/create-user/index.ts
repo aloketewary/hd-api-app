@@ -7,12 +7,13 @@
 // Request  (POST, Authorization: Bearer <session token of the person adding the user>):
 //   { "email": "kiran@example.com", "fullName": "Kiran Rao", "roleId": "<uuid of a role in the same workspace>" }
 // Response 201 { "email": "kiran@example.com", "roleId": "<uuid>" }
-// Errors   400 invalid input or a role the caller may not give | 401 no session | 403 caller may not add users
-//          409 email already used | 502 invite failed
+// Errors   400 invalid input, a role the caller may not give, or the plan's user limit is reached | 401 no session
+//          403 caller may not add users | 409 email already used | 502 invite failed
 //
-// All the rules live in the database (member_request_problem and create_member in the first migration): the caller
-// must hold users.manage, the role must belong to the caller's workspace, and the caller must hold every permission
-// the role carries. The workspace is taken from the caller's own users row, never from the request.
+// All the rules live in the database (member_request_problem and create_member in 20261227000000, the plan user limit
+// in 20270101000100): the caller must hold users.manage, the role must belong to the caller's workspace, the caller
+// must hold every permission the role carries, and the workspace must be under its plan's user limit.
+// The workspace is taken from the caller's own users row, never from the request.
 // The new user gets an email invitation and sets their own password.
 //
 // Setup (once): supabase functions deploy create-user --no-verify-jwt, with the same APP_BASE_URL secret and redirect URL
@@ -132,6 +133,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (createError) {
     const { error: deleteError } = await admin.auth.admin.deleteUser(invited.user.id);
     if (deleteError) console.error('undo: deleteUser failed', deleteError);
+    // Raised by the database with a plain sentence, such as the plan user limit reached by another invitation at the same time.
+    if (createError.code === 'P0001') {
+      return reply(400, { error: createError.message });
+    }
     if (createError.code === '23505') {
       return reply(409, { error: 'That email already belongs to a user.' });
     }

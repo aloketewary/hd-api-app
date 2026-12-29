@@ -56,9 +56,9 @@ export class UsersComponent implements OnInit {
     return this.roles.find(role => role.id === roleId)?.name ?? '';
   }
 
-  /** The role pre-selected for a new user: the lowest-access starting role, Staff, else the last one in the list. */
+  /** The role pre-selected for a new user: Warehouse, a starting role with no cost or money access, else the last one in the list. */
   private defaultRoleId(): string {
-    return (this.roles.find(role => role.name === 'Staff') ?? this.roles[this.roles.length - 1])?.id ?? '';
+    return (this.roles.find(role => role.name === 'Warehouse') ?? this.roles[this.roles.length - 1])?.id ?? '';
   }
 
   fieldError(name: 'fullName' | 'email'): string | null {

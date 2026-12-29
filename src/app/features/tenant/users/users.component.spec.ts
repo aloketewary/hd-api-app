@@ -12,14 +12,14 @@ describe('UsersComponent', () => {
   const roles: RoleOption[] = [
     { id: 'r-admin', name: 'Admin', description: 'Full access.', isSystem: true },
     { id: 'r-manager', name: 'Manager', description: 'Edits products.', isSystem: false },
-    { id: 'r-staff', name: 'Staff', description: 'Looks up products.', isSystem: false }
+    { id: 'r-warehouse', name: 'Warehouse', description: 'Looks up products.', isSystem: false }
   ];
   let rows: TenantUser[];
 
   beforeEach(() => {
     rows = [
       { id: 'u1', email: 'owner@example.com', fullName: 'Owner', roleId: 'r-admin', enabled: true, createdAt: '2026-01-01' },
-      { id: 'u2', email: 'kiran@example.com', fullName: 'Kiran', roleId: 'r-staff', enabled: true, createdAt: '2026-01-02' }
+      { id: 'u2', email: 'kiran@example.com', fullName: 'Kiran', roleId: 'r-warehouse', enabled: true, createdAt: '2026-01-02' }
     ];
     usersSpy = jasmine.createSpyObj<UsersService>('UsersService', ['list', 'roles', 'create', 'setRole', 'setEnabled']);
     usersSpy.list.and.callFake(() => Promise.resolve(rows.map(row => ({ ...row }))));
@@ -38,14 +38,14 @@ describe('UsersComponent', () => {
     component = TestBed.runInInjectionContext(() => new UsersComponent());
   });
 
-  it('loads users and roles, and pre-selects the Staff role for a new person', async () => {
+  it('loads users and roles, and pre-selects the Warehouse role for a new person', async () => {
     await component.load();
     expect(component.rows.length).toBe(2);
     expect(component.roles).toEqual(roles);
     expect(component.loading).toBeFalse();
-    expect(component.roleDescription('r-staff')).toBe('Looks up products.');
+    expect(component.roleDescription('r-warehouse')).toBe('Looks up products.');
     expect(component.roleName('r-manager')).toBe('Manager');
-    expect(component.form.value.roleId).toBe('r-staff');
+    expect(component.form.value.roleId).toBe('r-warehouse');
   });
 
   it('shows an error when loading fails', async () => {
@@ -75,14 +75,14 @@ describe('UsersComponent', () => {
     await component.create();
     expect(usersSpy.create).toHaveBeenCalledOnceWith({ fullName: 'Meera Shah', email: 'meera@example.com', roleId: 'r-manager' });
     expect(notifierSpy.info).toHaveBeenCalledWith('Invitation sent to meera@example.com.');
-    expect(component.form.value).toEqual({ fullName: '', email: '', roleId: 'r-staff' });
+    expect(component.form.value).toEqual({ fullName: '', email: '', roleId: 'r-warehouse' });
     expect(usersSpy.list).toHaveBeenCalledTimes(1);
     expect(component.creating).toBeFalse();
   });
 
   it('keeps the form and shows the message when creating fails', async () => {
     usersSpy.create.and.rejectWith(new Error('That email already belongs to an account. Use another email.'));
-    component.form.setValue({ fullName: 'Meera', email: 'meera@example.com', roleId: 'r-staff' });
+    component.form.setValue({ fullName: 'Meera', email: 'meera@example.com', roleId: 'r-warehouse' });
     await component.create();
     expect(component.createError).toBe('That email already belongs to an account. Use another email.');
     expect(component.form.value.email).toBe('meera@example.com');
@@ -99,7 +99,7 @@ describe('UsersComponent', () => {
 
     spyOn(console, 'error');
     usersSpy.setRole.and.rejectWith(new Error('a workspace needs at least one enabled admin'));
-    await component.changeRole(kiran, 'r-staff');
+    await component.changeRole(kiran, 'r-warehouse');
     expect(kiran.roleId).toBe('r-manager');
     expect(notifierSpy.error).toHaveBeenCalledWith('Every workspace needs at least one enabled admin.');
   });

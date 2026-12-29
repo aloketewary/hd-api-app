@@ -26,7 +26,7 @@
             <th>Variant</th>
             <th>Code</th>
             <th class="num products-num">Stock</th>
-            <th class="num products-num">Buy</th>
+            @if (canSeeCost) { <th class="num products-num">Buy</th> }
             <th class="num products-num">Wholesale</th>
             <th class="num products-num">Selling</th>
             <th class="num products-num">Sale</th>
@@ -43,7 +43,7 @@
             <td>{{ row.variantName }}</td>
             <td><span class="pf-ident-sub">{{ row.code }}</span></td>
             <td class="num products-num">{{ row.stock | number: '1.0-3' }} {{ row.unitSymbol }}</td>
-            <td class="num products-num">{{ row.buyPrice | number: '1.2-2' }}</td>
+            @if (canSeeCost) { <td class="num products-num">{{ row.buyPrice | number: '1.2-2' }}</td> }
             <td class="num products-num">{{ row.wholesalePrice | number: '1.2-2' }}</td>
             <td class="num products-num">{{ row.sellingPrice | number: '1.2-2' }}</td>
             <td class="num products-num">{{ row.onSale ? (row.salePrice | number: '1.2-2') : '' }}</td>
@@ -135,14 +135,16 @@
         </div>
 
         <div class="products-pair">
-          <div class="pf-field">
-            <label for="pBuy">Buy price</label>
-            <input pInputText id="pBuy" type="number" min="0" step="0.01" inputmode="decimal" formControlName="buyPrice"
-              [attr.aria-invalid]="fieldError('buyPrice') ? 'true' : null" />
-            @if (fieldError('buyPrice'); as error) {
-              <small class="pf-error">{{ error }}</small>
-            }
-          </div>
+          @if (canSeeCost) {
+            <div class="pf-field">
+              <label for="pBuy">Buy price</label>
+              <input pInputText id="pBuy" type="number" min="0" step="0.01" inputmode="decimal" formControlName="buyPrice"
+                [attr.aria-invalid]="fieldError('buyPrice') ? 'true' : null" />
+              @if (fieldError('buyPrice'); as error) {
+                <small class="pf-error">{{ error }}</small>
+              }
+            </div>
+          }
           <div class="pf-field">
             <label for="pWholesale">Wholesale price</label>
             <input pInputText id="pWholesale" type="number" min="0" step="0.01" inputmode="decimal" formControlName="wholesalePrice"

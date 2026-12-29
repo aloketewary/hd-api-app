@@ -4,13 +4,17 @@
 // an auth user needs the service role key, which must never reach the browser.
 //
 // Request  (POST, Authorization: Bearer <platform admin session token>):
-//   { "name": "Nandi Hardware", "slug": "nandi-hardware", "adminEmail": "owner@example.com", "adminFullName": "Asha Nandi" }
+//   { "name": "Nandi Hardware", "slug": "nandi-hardware", "adminEmail": "owner@example.com", "adminFullName": "Asha Nandi",
+//     "planCode": "standard" }
+// planCode is optional. Empty or missing means "trial". It must be a plan in public.plans that is open for new workspaces.
 // Response 201 { "slug": "nandi-hardware", "adminEmail": "owner@example.com" }
-// Errors   400 invalid input | 401 no session | 403 not a platform admin | 409 slug or email already used | 502 invite failed
+// Errors   400 invalid input or unknown plan | 401 no session | 403 not a platform admin | 409 slug or email already used
+//          | 500 could not set the plan | 502 invite failed
 //
 // Steps, undone in reverse on failure:
 //   1. check the caller is in public.platform_admins
 //   2. insert the tenant (the table's checks enforce slug format and reserved words)
+//   2b. check the plan exists and is open, then set it on the tenant's subscription (a trigger starts every tenant on trial)
 //   3. invite the admin by email (Supabase Auth sends the link, the admin sets their own password)
 //   4. insert the public.users row with the tenant's locked Admin role (created with the tenant by a database trigger)
 //
@@ -91,6 +95,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const slug = String(input.slug ?? '').trim().toLowerCase();
   const adminEmail = String(input.adminEmail ?? '').trim().toLowerCase();
   const adminFullName = String(input.adminFullName ?? '').trim();
+  const planCode = String(input.planCode ?? '').trim().toLowerCase() || 'trial';
   if (!name || name.length > 200) {
     return reply(400, { error: 'Company name is required (200 characters at most).' });
   }
@@ -99,6 +104,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
   if (!EMAIL_PATTERN.test(adminEmail) || adminEmail.length > 254) {
     return reply(400, { error: 'Admin email is not valid.' });
+  }
+  // Same shape as the plans.code check constraint. The plan itself is looked up after the tenant exists.
+  if (!/^[a-z][a-z0-9_]{1,29}$/.test(planCode)) {
+    return reply(400, { error: 'Choose a plan that exists.' });
   }
 
   // 2. The tenant. The table's check constraints reject bad and reserved slugs (23514), the unique key rejects reuse (23505).
@@ -127,6 +136,31 @@ Deno.serve(async (req: Request): Promise<Response> => {
       if (deleteError) console.error('undo: deleteUser failed', deleteError);
     }
   };
+
+  // 2b. The plan. The database starts every tenant on trial, so this moves it to the plan asked for.
+  const { data: plan, error: planError } = await admin
+    .from('plans')
+    .select('code, is_active')
+    .eq('code', planCode)
+    .maybeSingle();
+  if (planError) {
+    await undo();
+    console.error('plan lookup failed', planError);
+    return reply(500, { error: 'Could not set the plan.' });
+  }
+  if (!plan || !plan.is_active) {
+    await undo();
+    return reply(400, { error: 'Choose a plan that exists and is open for new workspaces.' });
+  }
+  const { error: subscriptionError } = await admin
+    .from('tenant_subscriptions')
+    .update({ plan_code: plan.code })
+    .eq('tenant_id', tenant.id);
+  if (subscriptionError) {
+    await undo();
+    console.error('plan update failed', subscriptionError);
+    return reply(500, { error: 'Could not set the plan.' });
+  }
 
   // 3. Invite the admin. They set their own password from the emailed link.
   const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(adminEmail, {
