@@ -38,18 +38,65 @@
   margin: 0;
   font-weight: 500;
 }
+/* One bordered card holds the search, the table and the pager. */
+.products-card {
+  min-inline-size: 0;
+  overflow: hidden;
+  border: 1px solid var(--platform-border);
+  border-radius: var(--platform-radius-md);
+  background: var(--platform-card);
+  box-shadow: var(--platform-shadow-card);
+}
+.products-toolbar {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-block-end: 1px solid var(--platform-border);
+}
+.products-note,
+.products-banner {
+  margin: 0.75rem;
+}
 .products-scroll {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
 }
-@media (max-width: 767.98px) {
+:host ::ng-deep .products-card .products-table {
+  font-size: 0.8125rem;
+  .p-datatable-thead > tr > th {
+    padding: 0.5rem 0.75rem;
+    background: var(--platform-hover);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--platform-muted);
+    white-space: nowrap;
+  }
+  .p-datatable-tbody > tr > td {
+    padding: 0.4375rem 0.75rem;
+    border-color: var(--platform-border);
+  }
+  .p-datatable-tbody > tr:last-child > td {
+    border-block-end: 0;
+  }
+  .pf-ident-name {
+    font-weight: 500;
+  }
+  .pf-ident-sub {
+    font-size: 0.75rem;
+  }
+}
+@media (min-width: 640px) and (max-width: 1099.98px) {
   :host ::ng-deep .products-table {
-    min-inline-size: 68rem;
+    min-inline-size: 60rem;
   }
 }
 .products-num {
   text-align: right;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+td.is-zero {
+  color: var(--platform-tone-bad);
+  font-weight: 600;
 }
 tr.is-inactive td {
   opacity: 0.6;
@@ -57,8 +104,16 @@ tr.is-inactive td {
 .products-row-actions {
   text-align: right;
   white-space: nowrap;
-  p-button + p-button {
-    margin-inline-start: 0.375rem;
+}
+/* Row actions are quiet text buttons; Delete keeps a readable red in both themes. */
+:host ::ng-deep .products-row-actions {
+  .p-button {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--p-text-color);
+  }
+  .p-button.p-button-danger {
+    color: var(--platform-tone-bad);
   }
 }
 .products-pager {
@@ -67,8 +122,65 @@ tr.is-inactive td {
   justify-content: flex-end;
   gap: 0.5rem;
   flex-wrap: wrap;
+  padding: 0.625rem 0.75rem;
+  border-block-start: 1px solid var(--platform-border);
   .pager-info {
     margin-right: auto;
+    font-size: 0.8125rem;
+  }
+}
+/* On a phone each variant becomes a small card, so the actions are never hidden behind a sideways scroll. */
+@media (max-width: 639.98px) {
+  :host ::ng-deep .products-card .products-table {
+    thead {
+      display: none;
+    }
+    .p-datatable-tbody > tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.125rem 0.75rem;
+      padding: 0.75rem;
+      border-block-end: 1px solid var(--platform-border);
+    }
+    .p-datatable-tbody > tr:last-child {
+      border-block-end: 0;
+    }
+    .p-datatable-tbody > tr > td {
+      display: block;
+      padding: 0;
+      border: 0;
+      text-align: start;
+    }
+    .p-datatable-tbody > tr > td[data-label]::before {
+      content: attr(data-label) ': ';
+      color: var(--platform-muted);
+    }
+    .p-datatable-tbody > tr > td:empty {
+      display: none;
+    }
+    td.products-name,
+    td.products-variant,
+    td.products-status,
+    td.products-row-actions {
+      grid-column: 1 / -1;
+    }
+    td.products-name {
+      font-size: 0.9375rem;
+    }
+    td.products-variant {
+      color: var(--platform-muted);
+    }
+    td.products-status {
+      margin-block-start: 0.25rem;
+    }
+    td.products-row-actions {
+      margin-block-start: 0.25rem;
+      margin-inline-start: -0.5rem;
+      .p-button {
+        min-block-size: 2.5rem;
+        padding-inline: 0.75rem;
+      }
+    }
   }
 }
 .products-import .pf-banner {

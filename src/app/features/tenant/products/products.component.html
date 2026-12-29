@@ -1,17 +1,17 @@
 <app-platform-page-header eyebrow="Catalog" heading="Products" intro="Items, variants, prices and Excel import." />
-<section class="pf-section" aria-label="Products">
-  <div class="pf-toolbar">
+<section class="products-card" aria-label="Products">
+  <div class="pf-toolbar products-toolbar">
     <input pInputText class="pf-search" type="search" placeholder="Search name, variant or code"
       aria-label="Search products" [value]="search" (input)="onSearch($any($event.target).value)" />
     @if (!loading) { <span class="pf-count">{{ total }} {{ total === 1 ? 'variant' : 'variants' }}</span> }
   </div>
   @if (loadError) {
-    <div class="pf-banner" role="alert">{{ loadError }}</div>
+    <div class="pf-banner products-banner" role="alert">{{ loadError }}</div>
   }
   @if (loading && rows.length === 0) {
-    <p class="pf-hint is-tight" role="status">Loading products.</p>
+    <p class="pf-hint is-tight products-note" role="status">Loading products.</p>
   } @else if (rows.length === 0 && !loadError) {
-    <p class="pf-hint is-tight">{{ search ? 'Nothing matches that search.' : 'No products yet.' }}</p>
+    <p class="pf-hint is-tight products-note">{{ search ? 'Nothing matches that search.' : 'No products yet.' }}</p>
   } @else if (rows.length > 0) {
     <div class="products-scroll">
       <p-table [value]="rows" dataKey="id" styleClass="products-table">
@@ -31,26 +31,26 @@
         </ng-template>
         <ng-template pTemplate="body" let-row>
           <tr [class.is-inactive]="!row.isActive">
-            <td>
+            <td class="products-name">
               <div class="pf-ident-name">{{ row.productName }}</div>
               @if (row.localName) { <div class="pf-ident-sub">{{ row.localName }}</div> }
             </td>
-            <td>{{ row.variantName }}</td>
-            <td><span class="pf-ident-sub">{{ row.code }}</span></td>
-            <td class="num products-num">{{ row.stock | number: '1.0-3' }} {{ row.unitSymbol }}</td>
-            @if (canSeeCost) { <td class="num products-num">{{ row.buyPrice | number: '1.2-2' }}</td> }
-            <td class="num products-num">{{ row.wholesalePrice | number: '1.2-2' }}</td>
-            <td class="num products-num">{{ row.sellingPrice | number: '1.2-2' }}</td>
-            <td class="num products-num">{{ row.onSale ? (row.salePrice | number: '1.2-2') : '' }}</td>
-            <td><span class="pf-chip" [class.is-good]="row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span></td>
+            <td class="products-variant">{{ row.variantName }}</td>
+            <td data-label="Code"><span class="pf-ident-sub">{{ row.code }}</span></td>
+            <td class="num products-num" data-label="Stock" [class.is-zero]="row.stock === 0">{{ row.stock | number: '1.0-3' }} {{ row.unitSymbol }}</td>
+            @if (canSeeCost) { <td class="num products-num" data-label="Buy">{{ row.buyPrice | number: '1.2-2' }}</td> }
+            <td class="num products-num" data-label="Wholesale">{{ row.wholesalePrice | number: '1.2-2' }}</td>
+            <td class="num products-num" data-label="Selling">{{ row.sellingPrice | number: '1.2-2' }}</td>
+            <td class="num products-num" data-label="Sale">{{ row.onSale ? (row.salePrice | number: '1.2-2') : '' }}</td>
+            <td class="products-status"><span class="pf-chip" [class.is-good]="row.isActive">{{ row.isActive ? 'Active' : 'Inactive' }}</span></td>
             @if (canManage) {
               <td class="products-row-actions">
-                <p-button type="button" severity="secondary" [outlined]="true" label="Edit" [attr.aria-label]="'Edit ' + row.productName + ' ' + row.variantName"
+                <p-button type="button" severity="secondary" [text]="true" size="small" label="Edit" [attr.aria-label]="'Edit ' + row.productName + ' ' + row.variantName"
                   (onClick)="edit(row)" />
-                <p-button type="button" severity="secondary" [outlined]="true" [label]="row.isActive ? 'Deactivate' : 'Activate'"
+                <p-button type="button" severity="secondary" [text]="true" size="small" [label]="row.isActive ? 'Deactivate' : 'Activate'"
                   [attr.aria-label]="(row.isActive ? 'Deactivate ' : 'Activate ') + row.productName + ' ' + row.variantName"
                   [disabled]="changing.has(row.id)" (onClick)="toggleActive(row)" />
-                <p-button type="button" severity="secondary" [outlined]="true" label="Delete"
+                <p-button type="button" severity="danger" [text]="true" size="small" label="Delete" styleClass="products-delete"
                   [attr.aria-label]="'Delete ' + row.productName + ' ' + row.variantName"
                   [disabled]="changing.has(row.id)" (onClick)="remove(row)" />
               </td>
@@ -61,8 +61,8 @@
     </div>
     <div class="products-pager">
       <span class="pf-hint is-tight pager-info" role="status">Showing {{ from }} to {{ to }} of {{ total }}</span>
-      <p-button type="button" label="Previous" severity="secondary" [outlined]="true" [disabled]="loading || offset === 0" (onClick)="page(-1)" />
-      <p-button type="button" label="Next" severity="secondary" [outlined]="true" [disabled]="loading || to >= total" (onClick)="page(1)" />
+      <p-button type="button" label="Previous" size="small" severity="secondary" [outlined]="true" [disabled]="loading || offset === 0" (onClick)="page(-1)" />
+      <p-button type="button" label="Next" size="small" severity="secondary" [outlined]="true" [disabled]="loading || to >= total" (onClick)="page(1)" />
     </div>
   }
 </section>
