@@ -1,6 +1,9 @@
-// Tenant-only product language: compact, quiet and neutral, with the workspace brand color as the single accent.
-// Keep platform administration on its existing tokens and surfaces.
-app-tenant-shell {
+// Product language shared by the tenant and platform shells: compact, quiet and neutral, with the brand color as the
+// single accent. The platform has no workspace brand, so it keeps the default gold. The tokens and the shell chrome
+// (header, sidebar, drawer, focus, reduced motion) are shared. Page content rules (.pf-page ... .pf-row-actions) stay
+// tenant-only until each platform page is rebuilt on the list-card pattern.
+app-tenant-shell,
+app-platform-shell {
   --tenant-canvas: light-dark(#f5f6f8, #0b0d10);
   --tenant-surface: light-dark(#ffffff, #121519);
   --tenant-surface-raised: light-dark(#ffffff, #181c21);
@@ -44,7 +47,7 @@ app-tenant-shell {
 }
 
 // Nested under .shell so these rules outrank the encapsulated styles of the shell components (one class + attribute).
-app-tenant-shell .shell {
+:is(app-tenant-shell, app-platform-shell) .shell {
 
   > .bar {
     min-block-size: 3.5rem;
@@ -199,7 +202,9 @@ app-tenant-shell .shell {
     background: var(--tenant-canvas);
     scrollbar-width: thin;
   }
+}
 
+app-tenant-shell .shell {
   .pf-page {
     inline-size: 100%;
     max-inline-size: 100rem;
@@ -706,14 +711,14 @@ app-tenant-shell .shell {
 }
 // Keyboard focus. :where() keeps the specificity at zero, so a component's own focus rule still wins and Optimus controls
 // keep their own ring. This only covers plain links and buttons that a page styled itself (filter chips, row buttons).
-app-tenant-shell :where(a, button:not(.p-button)):focus-visible {
+:is(app-tenant-shell, app-platform-shell) :where(a, button:not(.p-button)):focus-visible {
   outline: 2px solid var(--p-primary-color);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  app-tenant-shell *,
-  app-tenant-shell *::before,
-  app-tenant-shell *::after {
+  :is(app-tenant-shell, app-platform-shell) *,
+  :is(app-tenant-shell, app-platform-shell) *::before,
+  :is(app-tenant-shell, app-platform-shell) *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;

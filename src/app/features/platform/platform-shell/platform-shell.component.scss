@@ -1,1 +1,4 @@
 @use '../../../shared/shell/shell-frame';
+.shell {
+  grid-template-rows: 3.5rem minmax(0, 1fr);
+}
