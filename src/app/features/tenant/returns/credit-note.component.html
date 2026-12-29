@@ -1,5 +1,5 @@
 <div class="cn">
-  <a class="cn-back bd-noprint" [routerLink]="tenants.link('/home/returns')">All returns</a>
+  <a class="cn-back bd-noprint" [routerLink]="tenants.link('/home/returns')">&larr; All returns</a>
   @if (loading) {
     <app-skeleton kind="lines" [rows]="3" label="Loading the credit note." />
   } @else if (loadError) {
@@ -14,8 +14,8 @@
     </div>
   } @else {
     <div class="cn-actions bd-noprint">
-      <p-button type="button" label="Print A4" severity="secondary" (onClick)="print('a4')" />
-      <p-button type="button" label="Print receipt" severity="secondary" (onClick)="print('receipt')" />
+      <p-button type="button" label="Print A4" severity="secondary" [outlined]="true" size="small" (onClick)="print('a4')" />
+      <p-button type="button" label="Print receipt" severity="secondary" [outlined]="true" size="small" (onClick)="print('receipt')" />
       <a class="cn-link" [routerLink]="tenants.link('/home/bills/' + note.bill.id)">Open bill {{ note.bill.number }}</a>
     </div>
     <article class="bill-sheet" aria-label="Credit note">

@@ -1,8 +1,8 @@
 <div class="rt">
   @if (bill) {
-    <a class="rt-back" [routerLink]="tenants.link('/home/bills/' + bill.id)">Back to {{ bill.number }}</a>
+    <a class="rt-back" [routerLink]="tenants.link('/home/bills/' + bill.id)">&larr; Back to {{ bill.number }}</a>
   } @else {
-    <a class="rt-back" [routerLink]="tenants.link('/home/bills')">All bills</a>
+    <a class="rt-back" [routerLink]="tenants.link('/home/bills')">&larr; All bills</a>
   }
   @if (loading) {
     <app-skeleton kind="lines" [rows]="3" label="Loading the bill." />
@@ -25,19 +25,15 @@
       <p class="rt-empty-title">Everything on {{ bill.number }} has already been returned</p>
     </div>
   } @else {
-    <header>
-      <h1 class="rt-title">Return items from {{ bill.number }}</h1>
-      <p class="rt-hint">
-        {{ bill.party ? bill.party.name : 'Walk-in customer' }}. Each item goes back at the price it was sold for, with its share of the discount and tax.
-      </p>
-    </header>
+    <app-platform-page-header eyebrow="Returns" [heading]="'Return items from ' + bill.number"
+      [intro]="(bill.party ? bill.party.name : 'Walk-in customer') + '. Each item goes back at the price it was sold for, with its share of the discount and tax.'" />
     @if (saveError) {
       <div class="rt-banner" role="alert">{{ saveError }}</div>
     }
     <section class="rt-panel" aria-label="Items to return">
       <div class="rt-bar">
-        <p-button type="button" label="Return everything left" severity="secondary" size="small" (onClick)="fillAll()" />
-        <p-button type="button" label="Clear" severity="secondary" size="small" (onClick)="clear()" />
+        <p-button type="button" label="Return everything left" severity="secondary" [outlined]="true" size="small" (onClick)="fillAll()" />
+        <p-button type="button" label="Clear" severity="secondary" [outlined]="true" size="small" (onClick)="clear()" />
       </div>
       <div class="rt-scroll">
         <table class="rt-table">
