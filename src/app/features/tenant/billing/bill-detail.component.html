@@ -1,5 +1,5 @@
 <div class="bd">
-  <a class="bd-back bd-noprint" [routerLink]="tenants.link('/home/bills')">All bills</a>
+  <a class="bd-back bd-noprint" [routerLink]="tenants.link('/home/bills')">&larr; All bills</a>
   @if (loading) {
     <app-skeleton kind="lines" [rows]="3" label="Loading the bill." />
   } @else if (loadError) {
@@ -14,13 +14,13 @@
     </div>
   } @else {
     <div class="bd-actions bd-noprint">
-      <p-button type="button" label="Print A4" severity="secondary" (onClick)="print('a4')" />
-      <p-button type="button" label="Print receipt" severity="secondary" (onClick)="print('receipt')" />
+      <p-button type="button" label="Print A4" severity="secondary" [outlined]="true" size="small" (onClick)="print('a4')" />
+      <p-button type="button" label="Print receipt" severity="secondary" [outlined]="true" size="small" (onClick)="print('receipt')" />
       @if (canReturn) {
-        <p-button type="button" label="Return items" severity="secondary" (onClick)="openReturn()" />
+        <p-button type="button" label="Return items" severity="secondary" [outlined]="true" size="small" (onClick)="openReturn()" />
       }
       @if (canVoid) {
-        <p-button type="button" label="Void bill" severity="danger" (onClick)="openVoid()" />
+        <p-button type="button" label="Void bill" severity="danger" [outlined]="true" size="small" (onClick)="openVoid()" />
       }
     </div>
     @if (hasReturns) {
@@ -130,13 +130,13 @@
   @if (voidError) {
     <div class="bd-banner" role="alert">{{ voidError }}</div>
   }
-  <p>Voiding keeps the bill number and puts the stock back. It cannot be undone.</p>
-  <div class="bd-field">
+  <p class="bd-void-note">Voiding keeps the bill number and puts the stock back. It cannot be undone.</p>
+  <div class="pf-field">
     <label for="bdReason">Reason</label>
     <input pInputText id="bdReason" [(ngModel)]="voidReason" maxlength="300" autocomplete="off" (keydown.enter)="confirmVoid()" />
   </div>
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Cancel" severity="secondary" [disabled]="voiding" (onClick)="voidOpen = false" />
+    <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" [disabled]="voiding" (onClick)="voidOpen = false" />
     <p-button type="button" [label]="voiding ? 'Voiding...' : 'Void bill'" severity="danger" [disabled]="voiding" (onClick)="confirmVoid()" />
   </ng-template>
 </p-dialog>
