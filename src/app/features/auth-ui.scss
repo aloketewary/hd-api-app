@@ -12,10 +12,27 @@
 }
 
 .auth-column {
+  --grid: light-dark(rgb(16 24 40 / 5%), rgb(255 255 255 / 4%));
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
   padding: 1.25rem clamp(1.25rem, 4vw, 3rem);
+  // The same blueprint grid and brand glow as the dashboards, fading out downward.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    block-size: 26rem;
+    pointer-events: none;
+    background:
+      radial-gradient(34rem 14rem at 0 0, color-mix(in srgb, var(--p-primary-color) 14%, transparent), transparent 70%),
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px;
+    mask-image: linear-gradient(180deg, #000 10%, transparent);
+  }
 }
 
 .auth-top {
@@ -46,9 +63,11 @@
   inline-size: 2.5rem;
   block-size: 2.5rem;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--p-primary-color);
   color: var(--p-primary-contrast-color);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--p-primary-color) 40%, transparent),
+    0 6px 16px -6px color-mix(in srgb, var(--p-primary-color) 55%, transparent);
   svg {
     inline-size: 1.25rem;
     block-size: 1.25rem;
@@ -68,9 +87,9 @@
 
 .auth-brand-name {
   overflow: hidden;
-  font-family: Raleway, Roboto, sans-serif;
-  font-size: 1.125rem;
-  font-weight: 700;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -82,8 +101,8 @@
   inline-size: 2.5rem;
   block-size: 2.5rem;
   border: 1px solid var(--platform-border);
-  border-radius: 10px;
-  background: transparent;
+  border-radius: 8px;
+  background: var(--platform-card);
   color: inherit;
   cursor: pointer;
   &:hover {
@@ -112,7 +131,26 @@
 }
 
 .auth-card {
-  inline-size: min(100%, 24rem);
+  position: relative;
+  inline-size: min(100%, 26rem);
+  padding: 1.75rem;
+  border: 1px solid var(--platform-border);
+  border-radius: 12px;
+  background: var(--platform-card);
+  box-shadow: 0 1px 0 light-dark(rgb(16 24 40 / 4%), rgb(0 0 0 / 40%)),
+    0 24px 48px -28px light-dark(rgb(16 24 40 / 22%), rgb(0 0 0 / 70%));
+  // A hairline of brand light along the top edge, as on the dashboard cards.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 1px;
+    background: linear-gradient(90deg, var(--p-primary-color), transparent 70%);
+    opacity: 0.8;
+  }
+  @media (max-width: 479.98px) {
+    padding: 1.25rem;
+  }
   @media (prefers-reduced-motion: no-preference) {
     animation: auth-enter 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
@@ -146,7 +184,9 @@
   margin: 1rem;
   padding: clamp(2rem, 4vw, 3.5rem);
   overflow: hidden;
-  border-radius: 28px;
+  isolation: isolate;
+  border-radius: 20px;
+  border: 1px solid rgb(255 255 255 / 8%);
   color: #f4f4f5;
   background:
     radial-gradient(44rem 30rem at 85% -5%, color-mix(in srgb, var(--p-primary-500, #f5b800) 38%, transparent), transparent 62%),
@@ -165,8 +205,31 @@
     mask-image: linear-gradient(180deg, #000, transparent 70%);
     pointer-events: none;
   }
+  // A soft light that follows the pointer. Hidden until the pointer enters, and never set under reduced motion.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(22rem circle at var(--mx, -50%) var(--my, -50%), color-mix(in srgb, var(--p-primary-300, #fcd34d) 16%, transparent), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+  &:hover::after {
+    opacity: 1;
+  }
 }
 
+.auth-showcase .auth-watermark.p-icon {
+  position: absolute;
+  inset: auto -7rem -8rem auto;
+  z-index: -1;
+  width: 26rem;
+  height: 26rem;
+  color: rgb(255 255 255 / 5%);
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
 .auth-showcase-body {
   position: relative;
   display: grid;
@@ -178,20 +241,19 @@
 
 .auth-eyebrow {
   margin: 0;
-  font-family: var(--platform-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--p-primary-300, #fcd34d);
 }
 
 .auth-headline {
   margin: 0;
-  font-family: Raleway, Roboto, sans-serif;
   font-size: clamp(2rem, 3vw, 2.75rem);
-  font-weight: 700;
+  font-weight: 650;
   line-height: 1.1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .auth-intro {
@@ -211,14 +273,60 @@
 }
 
 .auth-feature {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.875rem;
   padding: 0.875rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(6px);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  // The edge lights up around the pointer (--fx and --fy are set by the layout component).
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: radial-gradient(11rem circle at var(--fx, -50%) var(--fy, -50%), color-mix(in srgb, var(--p-primary-300, #fcd34d) 70%, transparent), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-showcase-body > *,
+  .auth-feature {
+    animation: auth-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .auth-showcase-body > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .auth-showcase-body > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .auth-showcase-body > :nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .auth-feature:nth-child(1) {
+    animation-delay: 240ms;
+  }
+  .auth-feature:nth-child(2) {
+    animation-delay: 300ms;
+  }
+  .auth-feature:nth-child(3) {
+    animation-delay: 360ms;
+  }
+  .auth-feature:nth-child(4) {
+    animation-delay: 420ms;
+  }
+}
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 .auth-feature-icon {
@@ -227,7 +335,7 @@
   flex: none;
   inline-size: 2.5rem;
   block-size: 2.5rem;
-  border-radius: 12px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--p-primary-400, #fbc530) 22%, transparent);
   color: var(--p-primary-300, #fcd34d);
   svg {
@@ -253,10 +361,7 @@
 .auth-foot {
   position: relative;
   margin: 0;
-  font-family: var(--platform-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
   color: #a1a1aa;
 }
 
@@ -300,11 +405,10 @@
 
 .auth-title {
   margin: 0.25rem 0 0;
-  font-family: Raleway, Roboto, sans-serif;
-  font-size: 1.875rem;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: 1.625rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 .auth-lead {
@@ -385,7 +489,7 @@
   align-items: flex-start;
   gap: 0.625rem;
   border: 1px solid color-mix(in srgb, var(--platform-tone-bad) 45%, transparent);
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 0.75rem 0.875rem;
   background: color-mix(in srgb, var(--platform-tone-bad) 8%, transparent);
   color: var(--platform-tone-bad);
@@ -401,6 +505,16 @@
   display: block;
 }
 
+.auth-submit .p-button:not(:disabled) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--p-primary-color) 55%, transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--p-primary-color) 70%, transparent);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: box-shadow 120ms ease, transform 120ms ease;
+    &:active {
+      transform: translateY(1px) scale(0.99);
+    }
+  }
+}
 .auth-submit,
 .auth-submit .p-button {
   inline-size: 100%;
@@ -456,7 +570,7 @@
 }
 
 .tenant-auth .auth-card {
-  inline-size: min(100%, 26rem);
+  inline-size: min(100%, 28rem);
 }
 
 .tenant-auth .auth-showcase {
@@ -493,7 +607,8 @@
 
 .tenant-auth .auth-links a,
 .tenant-auth .auth-linkbutton {
-  color: var(--p-primary-color);
+  // The raw brand color is too light for text on white (1.6:1 for the default gold), so links use shade 800 and 400.
+  color: light-dark(var(--p-primary-800, var(--p-primary-color)), var(--p-primary-400, var(--p-primary-color)));
 }
 
 .tenant-auth .auth-brand:focus-visible,
