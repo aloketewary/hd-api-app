@@ -1,7 +1,7 @@
 .bd {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  gap: 1.25rem;
   max-inline-size: 56rem;
 }
 .bd-back {
@@ -140,10 +140,10 @@
   }
 }
 .bd-info {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--platform-border);
-  border-radius: 10px;
-  background: var(--platform-hover);
+  padding: 0.875rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--p-primary-color) 24%, var(--platform-border));
+  border-radius: var(--tenant-radius, 14px);
+  background: color-mix(in srgb, var(--p-primary-color) 7%, var(--platform-card));
 }
 .bd-paylist {
   display: grid;

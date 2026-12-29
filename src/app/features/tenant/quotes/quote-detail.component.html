@@ -126,7 +126,7 @@
     </article>
   }
 </div>
-<p-dialog [header]="closing === 'reject' ? 'Reject this quotation' : 'Cancel this quotation'" [modal]="true" [draggable]="false"
+<p-dialog styleClass="tenant-dialog" [header]="closing === 'reject' ? 'Reject this quotation' : 'Cancel this quotation'" [modal]="true" [draggable]="false"
   [visible]="closing !== null" (visibleChange)="$event ? null : closing = null" [style]="{ width: '26rem', maxWidth: '95vw' }"
   [closable]="!working" [closeOnEscape]="!working">
   @if (actionError) {
@@ -142,7 +142,7 @@
     <p-button type="button" [label]="working ? 'Saving...' : (closing === 'reject' ? 'Reject' : 'Cancel quotation')" severity="danger" [disabled]="working" (onClick)="confirmClosing()" />
   </ng-template>
 </p-dialog>
-<p-dialog header="Make a bill" [modal]="true" [draggable]="false" [(visible)]="billOpen" [style]="{ width: '30rem', maxWidth: '95vw' }"
+<p-dialog styleClass="tenant-dialog" header="Make a bill" [modal]="true" [draggable]="false" [(visible)]="billOpen" [style]="{ width: '30rem', maxWidth: '95vw' }"
   [closable]="!working" [closeOnEscape]="!working">
   @if (quote) {
     @if (billError) {

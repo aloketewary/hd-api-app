@@ -143,7 +143,7 @@
     </section>
   }
 </div>
-<p-dialog header="Collect a payment" [modal]="true" [draggable]="false" [(visible)]="collectOpen"
+<p-dialog styleClass="tenant-dialog" header="Collect a payment" [modal]="true" [draggable]="false" [(visible)]="collectOpen"
   [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!working" [closeOnEscape]="!working">
   @if (credit) {
     @if (collectError) {
@@ -208,7 +208,7 @@
     <p-button type="button" [label]="working ? 'Saving...' : 'Save payment'" [disabled]="working || collectProblems.length > 0" (onClick)="confirmCollect()" />
   </ng-template>
 </p-dialog>
-<p-dialog header="Void this payment" [modal]="true" [draggable]="false" [visible]="voiding !== null" (visibleChange)="$event ? null : voiding = null"
+<p-dialog styleClass="tenant-dialog" header="Void this payment" [modal]="true" [draggable]="false" [visible]="voiding !== null" (visibleChange)="$event ? null : voiding = null"
   [style]="{ width: '26rem', maxWidth: '95vw' }" [closable]="!working" [closeOnEscape]="!working">
   @if (voiding) {
     @if (voidError) {
@@ -225,7 +225,7 @@
     <p-button type="button" [label]="working ? 'Saving...' : 'Void payment'" severity="danger" [disabled]="working" (onClick)="confirmVoid()" />
   </ng-template>
 </p-dialog>
-<p-dialog header="Opening balance" [modal]="true" [draggable]="false" [(visible)]="openingOpen"
+<p-dialog styleClass="tenant-dialog" header="Opening balance" [modal]="true" [draggable]="false" [(visible)]="openingOpen"
   [style]="{ width: '26rem', maxWidth: '95vw' }" [closable]="!working" [closeOnEscape]="!working">
   @if (openingError) {
     <div class="pc-banner" role="alert">{{ openingError }}</div>
