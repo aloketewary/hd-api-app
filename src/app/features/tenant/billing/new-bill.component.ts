@@ -5,7 +5,7 @@ import { Subscription } from 'rxjs';
 import { Notifier } from '../../../core/notifier.service';
 import { LocationContext, LocationOption } from '../../../core/tenant/location-context.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
-import { quoteValidDays } from '../../../core/tenant/tenant-display';
+import { allowsNegativeStock, quoteValidDays } from '../../../core/tenant/tenant-display';
 import { UI } from '../../../core/ui';
 import { PartiesService, PartyRow } from '../parties/parties.service';
 import { QuotesService } from '../quotes/quotes.service';
@@ -159,7 +159,7 @@ export class NewBillComponent implements OnInit, OnDestroy {
       const quantity = line.quantity ?? 0;
       if (quantity <= 0 || quantity !== Math.round(quantity * 1000) / 1000) {
         problems.push(`${name}: enter a quantity above zero, with up to 3 decimals.`);
-      } else if (!this.isQuote && quantity > line.item.available) {
+      } else if (!this.isQuote && !this.allowNegative && quantity > line.item.available) {
         problems.push(`${name}: only ${formatQty(line.item.available)} ${line.item.unitSymbol} here.`);
       }
       const discount = line.discount ?? 0;
@@ -197,8 +197,13 @@ export class NewBillComponent implements OnInit, OnDestroy {
     return item.available <= 0 && item.elsewhere > 0;
   }
 
+  /** True when the workspace lets a bill take an item below zero stock (Settings, Stock). The database enforces it too. */
+  get allowNegative(): boolean {
+    return allowsNegativeStock(this.tenants.current?.()?.preferences);
+  }
+
   canPick(item: SellableItem): boolean {
-    return item.unitPrice > 0 && (this.isQuote || item.available > 0);
+    return item.unitPrice > 0 && (this.isQuote || this.allowNegative || item.available > 0);
   }
 
   pickHint(item: SellableItem): string {
@@ -208,7 +213,7 @@ export class NewBillComponent implements OnInit, OnDestroy {
     if (item.available > 0) {
       return `${formatQty(item.available)} ${item.unitSymbol} here`;
     }
-    return this.isQuote ? 'None here now' : 'Out of stock here';
+    return this.isQuote ? 'None here now' : this.allowNegative ? 'None counted here' : 'Out of stock here';
   }
 
   async loadLocations(): Promise<void> {

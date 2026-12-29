@@ -105,6 +105,24 @@ describe('NewBillComponent', () => {
     expect(component.pickHint(bolt)).toBe('10 pc here');
   });
 
+  it('lets an item with no stock be billed when the workspace allows selling below zero, and says it was not counted', () => {
+    (TestBed.inject(TenantService) as unknown as { current: () => unknown }).current = () => ({ preferences: { ALLOW_NEGATIVE_STOCK: 'yes' } });
+    expect(component.allowNegative).toBeTrue();
+    expect(component.canPick(gone)).toBeTrue();
+    expect(component.pickHint(gone)).toBe('None counted here');
+    component.add(bolt);
+    component.setQuantity(component.lines[0], '25');
+    expect(component.problems.some(problem => problem.includes('only'))).toBeFalse();
+    expect(component.canPick({ ...gone, unitPrice: 0 })).toBeFalse();
+  });
+
+  it('keeps refusing more than is in stock while the rule is off', () => {
+    expect(component.allowNegative).toBeFalse();
+    component.add(bolt);
+    component.setQuantity(component.lines[0], '25');
+    expect(component.problems.some(problem => problem.includes('only 10 pc here'))).toBeTrue();
+  });
+
   it('adds up the lines, tax and discount the way the database does', () => {
     component.add(bolt);
     component.setQuantity(component.lines[0], '2');

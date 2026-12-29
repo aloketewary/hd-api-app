@@ -90,6 +90,7 @@ export const routes: Routes = [
           },
           {
             path: 'bills/:id',
+            data: { wide: true },
             canActivate: [permissionGuard('bills.view', 'bills.create', 'bills.void')],
             loadComponent: () => import('./features/tenant/billing/bill-detail.component').then(m => m.BillDetailComponent)
           },
@@ -171,6 +172,7 @@ export const routes: Routes = [
               { path: 'business', loadComponent: () => import('./features/tenant/billing-settings/billing-settings.component').then(m => m.BillingSettingsComponent) },
               { path: 'regional', loadComponent: () => import('./features/tenant/settings/regional/regional-settings.component').then(m => m.RegionalSettingsComponent) },
               { path: 'documents', loadComponent: () => import('./features/tenant/settings/documents/document-settings.component').then(m => m.DocumentSettingsComponent) },
+              { path: 'bill-formats', loadComponent: () => import('./features/tenant/settings/bill-formats/bill-formats-settings.component').then(m => m.BillFormatsSettingsComponent) },
               { path: 'stock', loadComponent: () => import('./features/tenant/settings/stock/stock-settings.component').then(m => m.StockSettingsComponent) },
               { path: 'security', loadComponent: () => import('./features/tenant/settings/security/security-settings.component').then(m => m.SecuritySettingsComponent) }
             ]

@@ -48,7 +48,6 @@ export class TenantShellComponent {
   readonly attention = inject(AttentionService);
   readonly location = inject(LocationContext);
   readonly searchService = inject(TenantSearchService);
-  private readonly idle = inject(IdleSignOutService);
   readonly shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
   private readonly router = inject(Router);
   private readonly notifier = inject(Notifier);
@@ -75,6 +74,8 @@ export class TenantShellComponent {
   readonly hue = avatarHue;
 
   constructor() {
+    // Starts watching for an idle screen when the workspace has set a time in Settings (Security).
+    inject(IdleSignOutService);
     void this.location.load();
     if (this.canSeeStock) {
       void this.attention.refresh();

@@ -53,7 +53,7 @@
                       @if (item.onSale) {
                         <span class="nb-sale">On sale</span>
                       }
-                      <span class="nb-stock" [class.is-out]="item.available <= 0">{{ pickHint(item) }}</span>
+                      <span class="nb-stock" [class.is-out]="item.available <= 0 && !allowNegative">{{ pickHint(item) }}</span>
                     </span>
                   </button>
                   @if (showElsewhere(item)) {

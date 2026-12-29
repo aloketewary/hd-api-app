@@ -28,8 +28,8 @@ describe('SettingsPageComponent', () => {
   it('lists every section as a link, and marks the open one', async () => {
     const host = await setup('/home/settings/regional');
     const links = Array.from(host.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Settings sections"] a'));
-    expect(links.map(link => link.textContent?.trim())).toEqual(['General', 'Business', 'Regional', 'Documents', 'Stock', 'Security']);
-    expect(links.map(link => link.getAttribute('href'))).toEqual(['/home/settings/general', '/home/settings/business', '/home/settings/regional', '/home/settings/documents', '/home/settings/stock', '/home/settings/security']);
+    expect(links.map(link => link.textContent?.trim())).toEqual(['General', 'Business', 'Regional', 'Documents', 'Bill formats', 'Stock', 'Security']);
+    expect(links.map(link => link.getAttribute('href'))).toEqual(['/home/settings/general', '/home/settings/business', '/home/settings/regional', '/home/settings/documents', '/home/settings/bill-formats', '/home/settings/stock', '/home/settings/security']);
     expect(links.filter(link => link.getAttribute('aria-current') === 'page').map(link => link.textContent?.trim())).toEqual(['Regional']);
     expect(host.querySelector('h1')?.textContent).toContain('Settings');
   });

@@ -25,7 +25,7 @@ done
 echo "migrations: ok ($(ls supabase/migrations/*.sql | wc -l | tr -d ' ') files)"
 # Each file runs in its own transaction that ends in ROLLBACK, so the order does not matter.
 status=0
-for name in smoke_checks tenant_checks foundation_checks dashboard_checks parties_checks billing_checks sales_checks quotes_checks khata_checks returns_checks referrals_checks receiving_checks attention_checks; do
+for name in smoke_checks tenant_checks foundation_checks dashboard_checks parties_checks billing_checks sales_checks quotes_checks khata_checks returns_checks referrals_checks receiving_checks attention_checks bill_formats_checks; do
   [[ -n "$filter" && "$name" != *"$filter"* ]] && continue
   if out="$(psql -d hd -v ON_ERROR_STOP=1 -q -f "supabase/tests/$name.sql" 2>&1)"; then
     echo "$name: ok"

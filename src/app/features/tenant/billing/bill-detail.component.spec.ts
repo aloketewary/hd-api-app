@@ -3,6 +3,8 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
+import { resolveFormats } from './bill-formats';
+import { BillFormatsService } from './bill-formats.service';
 import { BillDetail, BillsService } from './bills.service';
 import { BillDetailComponent } from './bill-detail.component';
 
@@ -10,6 +12,7 @@ const PREFS: Record<string, string> = { BUSINESS_ADDRESS: 'Shop 4, Market Road\n
 describe('BillDetailComponent', () => {
   let bills: jasmine.SpyObj<BillsService>;
   let notifier: jasmine.SpyObj<Notifier>;
+  let formats: jasmine.SpyObj<BillFormatsService>;
   const bill: BillDetail = {
     id: 'b1', number: 'MS/2026-27/00001', status: 'final', createdAt: '2027-01-02T09:00:00Z', voidedAt: null, voidReason: null,
     workspace: { name: 'Acme Hardware', gstin: '27AAAAA0000A1Z5' },
@@ -27,6 +30,7 @@ describe('BillDetailComponent', () => {
       providers: [
         provideRouter([]),
         { provide: BillsService, useValue: bills },
+        { provide: BillFormatsService, useValue: formats },
         { provide: Notifier, useValue: notifier },
         { provide: AuthService, useValue: { can: (permission: string) => permissions.includes(permission) } },
         { provide: TenantService, useValue: { current: () => ({ preferences: PREFS }), link: (path: string) => `/acme${path}` } },
@@ -39,6 +43,8 @@ describe('BillDetailComponent', () => {
     const fixture = create(permissions);
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise(resolve => setTimeout(resolve));
+    fixture.componentRef.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     return fixture;
   }
@@ -48,6 +54,9 @@ describe('BillDetailComponent', () => {
     bills.get.and.resolveTo(bill);
     bills.void.and.resolveTo();
     notifier = jasmine.createSpyObj<Notifier>('Notifier', ['info', 'error']);
+    formats = jasmine.createSpyObj<BillFormatsService>('BillFormatsService', ['forLocation']);
+    formats.forLocation.and.resolveTo(resolveFormats(['a4-classic', 'thermal-80'], 'a4-classic'));
+    localStorage.removeItem('hd.billFormat.l1');
   });
 
   it('shows the bill: number, customer, items, totals, payments and credit', async () => {
@@ -143,18 +152,56 @@ describe('BillDetailComponent', () => {
     expect(component.voiding).toBeFalse();
   });
 
-  it('prints with the right paper and cleans up afterwards', async () => {
+  it('prints with the paper of the chosen format and cleans up afterwards', async () => {
     const fixture = await render([]);
+    const component = fixture.componentInstance;
     const printSpy = spyOn(window, 'print');
-    fixture.componentInstance.print('receipt');
+    expect(component.selected.id).toBe('a4-classic');
+    component.choose('thermal-80');
+    component.print();
     expect(document.body.classList).toContain('print-bill');
-    expect(document.body.classList).toContain('print-receipt');
+    expect(document.body.classList).toContain('print-layout-receipt');
     expect(Array.from(document.head.querySelectorAll('style')).some(style => style.textContent?.includes('80mm auto'))).toBeTrue();
     expect(printSpy).toHaveBeenCalled();
     window.dispatchEvent(new Event('afterprint'));
     expect(document.body.classList).not.toContain('print-bill');
-    expect(document.body.classList).not.toContain('print-receipt');
+    expect(document.body.classList).not.toContain('print-layout-receipt');
     expect(Array.from(document.head.querySelectorAll('style')).some(style => style.textContent?.includes('80mm auto'))).toBeFalse();
+  });
+  it('shows the bill in the default format of its location, and in another format when one is chosen', async () => {
+    formats.forLocation.and.resolveTo(resolveFormats(['thermal-58', 'a4-classic'], 'thermal-58'));
+    const fixture = await render([]);
+    expect(formats.forLocation).toHaveBeenCalledWith('l1');
+    const sheet = () => fixture.nativeElement.querySelector('.bill-sheet') as HTMLElement;
+    expect(sheet().dataset['format']).toBe('thermal-58');
+    expect(sheet().classList).toContain('fmt-receipt');
+    fixture.componentInstance.choose('a4-classic');
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(sheet().dataset['format']).toBe('a4-classic');
+    expect(sheet().classList).toContain('fmt-invoice');
+  });
+  it('remembers the format chosen at a location on this device', async () => {
+    const first = await render([]);
+    first.componentInstance.choose('thermal-80');
+    expect(localStorage.getItem('hd.billFormat.l1')).toBe('thermal-80');
+    TestBed.resetTestingModule();
+    const second = await render([]);
+    expect(second.componentInstance.selected.id).toBe('thermal-80');
+  });
+  it('offers a format switch only when the location has more than one, and just Print otherwise', async () => {
+    formats.forLocation.and.resolveTo(resolveFormats(['dot-matrix-full'], 'dot-matrix-full'));
+    const fixture = await render([]);
+    expect(fixture.nativeElement.querySelector('#bdFormat')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Print Dot matrix, full page');
+    expect(fixture.nativeElement.querySelector('.bill-sheet')?.classList).toContain('fmt-text');
+  });
+  it('still shows and prints the A4 invoice when the formats cannot be read', async () => {
+    spyOn(console, 'error');
+    formats.forLocation.and.rejectWith(new Error('offline'));
+    const fixture = await render([]);
+    expect(fixture.componentInstance.selected.id).toBe('a4-classic');
+    expect(fixture.nativeElement.querySelector('.bill-sheet')).not.toBeNull();
   });
   it('offers Return items to people who may void, while something is left to return', async () => {
     bills.get.and.resolveTo({ ...bill, collections: [] });

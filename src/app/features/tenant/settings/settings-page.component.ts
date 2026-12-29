@@ -15,6 +15,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   { path: 'business', label: 'Business', hint: 'GST number, address, financial year and sales target' },
   { path: 'regional', label: 'Regional', hint: 'Time zone, date, time and number formats, currency symbol' },
   { path: 'documents', label: 'Documents', hint: 'Bill footer, terms and quotation validity' },
+  { path: 'bill-formats', label: 'Bill formats', hint: 'Thermal, dot matrix or laser, and the paper, for each location' },
   { path: 'stock', label: 'Stock', hint: 'Selling below zero stock and the default reorder level' },
   { path: 'security', label: 'Security', hint: 'Sign people out when a screen is left idle' }
 ];
@@ -29,7 +30,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   imports: [RouterOutlet, RouterLink, RouterLinkActive, PlatformPageHeaderComponent],
   template: `
     <app-platform-page-header eyebrow="Workspace" heading="Settings"
-      intro="How your workspace looks, what it prints on bills, and how dates, times and amounts are shown." />
+      intro="How your workspace looks, what it prints on bills, how dates, times and amounts are shown, and its stock and sign-in rules." />
     <nav class="sections" aria-label="Settings sections">
       @for (section of sections; track section.path) {
         <a class="section" [routerLink]="tenants.link('/home/settings/' + section.path)" routerLinkActive="is-active"

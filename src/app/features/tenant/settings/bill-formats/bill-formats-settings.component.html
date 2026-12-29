@@ -1,0 +1,61 @@
+<section class="ss bf">
+  <p class="bf-intro">
+    Choose how a bill looks and prints at each location. Offer one format if the location has a single printer, or several if
+    people print on different printers. The default format comes first, and people can switch on the bill page.
+  </p>
+  @if (loadError) {
+    <div class="pf-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  }
+  @if (loading) {
+    <app-skeleton kind="lines" [rows]="6" label="Loading bill formats." />
+  } @else if (locations.length === 0 && !loadError) {
+    <app-empty-state icon="building" heading="No locations yet" hint="Add a store or warehouse on the Locations page, then choose its bill formats here." />
+  }
+  @for (choice of locations; track choice.id) {
+    <form class="ss-form bf-card" (ngSubmit)="save(choice)" [attr.aria-labelledby]="'bf-title-' + choice.id">
+      <header class="bf-head">
+        <h2 class="bf-title" [id]="'bf-title-' + choice.id">{{ choice.name }}</h2>
+        <span class="bf-count">{{ choice.enabled.length }} {{ choice.enabled.length === 1 ? 'format' : 'formats' }} offered</span>
+      </header>
+      @if (choice.error) {
+        <div class="pf-banner" role="alert">{{ choice.error }}</div>
+      }
+      <ul class="bf-list">
+        @for (format of formats; track format.id) {
+          <li class="bf-row" [class.is-on]="isOn(choice, format)">
+            <p-checkbox [inputId]="'bf-' + choice.id + '-' + format.id" [binary]="true" [ngModel]="isOn(choice, format)"
+              (ngModelChange)="toggle(choice, format, $event)" [ngModelOptions]="{ standalone: true }" [disabled]="isLast(choice, format)" />
+            <label class="bf-text" [for]="'bf-' + choice.id + '-' + format.id">
+              <span class="bf-name">{{ format.name }}</span>
+              <span class="bf-meta">{{ printerLabel[format.printer] }} · {{ format.paper }}</span>
+              <span class="bf-desc">{{ format.description }}</span>
+            </label>
+            <span class="bf-actions">
+              @if (choice.defaultId === format.id) {
+                <span class="pf-chip is-good">Default</span>
+              } @else if (isOn(choice, format)) {
+                <p-button type="button" severity="secondary" [text]="true" size="small" label="Make default"
+                  [attr.aria-label]="'Make ' + format.name + ' the default at ' + choice.name" (onClick)="makeDefault(choice, format)" />
+              }
+              <p-button type="button" severity="secondary" [text]="true" size="small" label="Preview"
+                [attr.aria-label]="'Preview ' + format.name" (onClick)="preview(choice, format)" />
+            </span>
+          </li>
+        }
+      </ul>
+      <div class="ss-actions">
+        <p-button type="submit" [label]="choice.saving ? 'Saving...' : 'Save formats for ' + choice.name" [disabled]="choice.saving || !isDirty(choice)" />
+      </div>
+    </form>
+  }
+</section>
+<p-dialog styleClass="tenant-dialog" [header]="previewFormat ? 'Preview: ' + previewFormat.name : 'Preview'" [modal]="true" [draggable]="false"
+  [(visible)]="previewOpen" [style]="{ width: '52rem', maxWidth: '96vw' }" [dismissableMask]="true">
+  @if (previewFormat && previewBill) {
+    <p class="pf-hint is-tight bf-preview-note">A made-up bill, drawn as it will print on {{ previewFormat.paper }}.</p>
+    <div class="bf-preview"><app-print-preview [bill]="previewBill" [format]="previewFormat" /></div>
+  }
+</p-dialog>
