@@ -441,3 +441,74 @@
     border-radius: 4px;
   }
 }
+
+// Tenant authentication inherits the workspace color without changing platform sign-in.
+.tenant-auth {
+  --platform-accent: var(--p-primary-color);
+}
+
+.tenant-auth .auth {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+}
+
+.tenant-auth .auth-column {
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.tenant-auth .auth-card {
+  inline-size: min(100%, 26rem);
+}
+
+.tenant-auth .auth-showcase {
+  margin: 0.75rem;
+  border-radius: 20px;
+  background:
+    radial-gradient(38rem 26rem at 100% 0%, color-mix(in srgb, var(--p-primary-color) 24%, transparent), transparent 70%),
+    linear-gradient(145deg, #20252b, #15191e 68%);
+
+  &::before {
+    background-image: none;
+  }
+}
+
+.tenant-auth .auth-feature {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--p-primary-color) 8%, rgb(255 255 255 / 4%));
+  backdrop-filter: none;
+}
+
+.tenant-auth .auth-feature-icon {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--p-primary-color) 20%, transparent);
+  color: var(--p-primary-300, var(--p-primary-color));
+}
+
+.tenant-auth .auth-eyebrow {
+  color: var(--p-primary-300, var(--p-primary-color));
+}
+
+.tenant-auth .auth-field input.p-inputtext:enabled:focus {
+  border-color: var(--p-primary-color);
+}
+
+.tenant-auth .auth-links a,
+.tenant-auth .auth-linkbutton {
+  color: var(--p-primary-color);
+}
+
+.tenant-auth .auth-brand:focus-visible,
+.tenant-auth .auth-icon-button:focus-visible,
+.tenant-auth .auth-toggle:focus-visible,
+.tenant-auth .auth-linkbutton:focus-visible {
+  outline-color: var(--p-primary-color);
+}
+
+@media (max-width: 959.98px) {
+  .tenant-auth .auth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tenant-auth .auth-column {
+    padding-inline: clamp(1.25rem, 5vw, 2rem);
+  }
+}
