@@ -51,4 +51,27 @@ describe('DashboardService', () => {
     await expectAsync(service.kpis()).toBeRejectedWithError('offline');
     await expectAsync(service.movementSeries()).toBeRejectedWithError('offline');
   });
+
+  it('reads the sales summary as numbers, and zeros when there is no row', async () => {
+    supabase.rpc.and.resolveTo({ data: [{ bills_today: 3, sales_today: '230.00', collected_today: '200.00', sales_yesterday: '100.00', credit_outstanding: '30.00' }], error: null } as any);
+    expect(await service.salesSummary()).toEqual({ billsToday: 3, salesToday: 230, collectedToday: 200, salesYesterday: 100, creditOutstanding: 30 });
+    expect(supabase.rpc).toHaveBeenCalledWith('sales_summary');
+    supabase.rpc.and.resolveTo({ data: [], error: null } as any);
+    expect(await service.salesSummary()).toEqual({ billsToday: 0, salesToday: 0, collectedToday: 0, salesYesterday: 0, creditOutstanding: 0 });
+  });
+
+  it('reads the daily sales for the days asked', async () => {
+    supabase.rpc.and.resolveTo({ data: [{ day: '2027-01-01', sales: '120.50', bills: 2 }], error: null } as any);
+    expect(await service.salesSeries(7)).toEqual([{ day: '2027-01-01', sales: 120.5, bills: 2 }]);
+    expect(supabase.rpc).toHaveBeenCalledWith('sales_series', { p_days: 7 });
+  });
+
+  it('reads the top products', async () => {
+    supabase.rpc.and.resolveTo({
+      data: [{ variant_id: 'v1', product_name: 'Bolt', variant_name: null, unit_symbol: 'pc', quantity: '3.000', revenue: '180.00', bills: 2 }],
+      error: null
+    } as any);
+    expect(await service.topProducts(30, 5)).toEqual([{ variantId: 'v1', productName: 'Bolt', variantName: '', unitSymbol: 'pc', quantity: 3, revenue: 180, bills: 2 }]);
+    expect(supabase.rpc).toHaveBeenCalledWith('top_products', { p_days: 30, p_limit: 5 });
+  });
 });

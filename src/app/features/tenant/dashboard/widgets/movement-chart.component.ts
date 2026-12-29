@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, input, viewChild } from '@angular/core';
 import { MovementPoint } from '../../../../core/dashboard/dashboard.service';
+import { resolveColor } from './chart-colors';
 import { loadEcharts } from './echarts-lazy';
 import { formatAmount, longMonth, shortMonth } from './format';
 
@@ -153,13 +154,7 @@ export class MovementChartComponent implements OnDestroy {
     );
   }
 
-  /** Resolves a CSS colour expression, including light-dark(), to the rgb() value a canvas understands. */
   private color(expression: string): string {
-    const probe = document.createElement('span');
-    probe.style.color = expression;
-    this.host.nativeElement.appendChild(probe);
-    const resolved = getComputedStyle(probe).color;
-    probe.remove();
-    return resolved;
+    return resolveColor(this.host.nativeElement, expression);
   }
 }

@@ -40,11 +40,14 @@ describe('TenantDashboardComponent', () => {
   const flush = () => new Promise(resolve => setTimeout(resolve));
 
   beforeEach(() => {
-    data = jasmine.createSpyObj<DashboardService>('DashboardService', ['kpis', 'stockCostValue', 'movementSeries', 'recentActivity']);
+    data = jasmine.createSpyObj<DashboardService>('DashboardService', ['kpis', 'stockCostValue', 'movementSeries', 'recentActivity', 'salesSummary', 'salesSeries', 'topProducts']);
     data.kpis.and.resolveTo(kpis);
     data.stockCostValue.and.resolveTo(null);
     data.movementSeries.and.resolveTo([]);
     data.recentActivity.and.resolveTo([]);
+    data.salesSummary.and.resolveTo({ billsToday: 3, salesToday: 230, collectedToday: 200, salesYesterday: 100, creditOutstanding: 30 });
+    data.salesSeries.and.resolveTo([{ day: '2027-01-01', sales: 100, bills: 1 }, { day: '2027-01-02', sales: 230, bills: 3 }]);
+    data.topProducts.and.resolveTo([{ variantId: 'v1', productName: 'Bolt', variantName: '8 mm', unitSymbol: 'pc', quantity: 3, revenue: 180, bills: 2 }]);
   });
 
   it('shows the stock room cards with links to the filtered stock lists', async () => {
@@ -86,10 +89,53 @@ describe('TenantDashboardComponent', () => {
     expect(host.querySelector('.metric dt')?.textContent).toContain('Products');
   });
 
-  it('shows a placeholder for the counter until billing exists', async () => {
-    const host = await render(['bills.create', 'products.view']);
-    expect(host.textContent).toContain('Today at the counter');
-    expect(host.textContent).toContain('once billing is available');
+  it('shows the counter page with real sales, credit, top products and a New bill button', async () => {
+    const host = await render(['bills.create', 'bills.view', 'products.view']);
+    const labels = Array.from(host.querySelectorAll('.metric dt')).map(item => item.textContent?.trim());
+    expect(labels).toEqual(['Sales today', 'On credit', 'Products']);
+    const text = host.textContent ?? '';
+    expect(text).toContain('230.00');
+    expect(text).toContain('3 bills · yesterday 100.00');
+    expect(text).toContain('30.00');
+    expect(text).toContain('Bolt 8 mm');
+    expect(text).toContain('3 pc sold in 2 bills');
+    expect(host.querySelector<HTMLAnchorElement>('a.new-bill')?.getAttribute('href')).toBe('/acme/home/new-bill');
+    expect(data.salesSummary).toHaveBeenCalledTimes(1);
+    expect(data.salesSeries).toHaveBeenCalledWith(14);
+    expect(data.topProducts).toHaveBeenCalledWith(30, 5);
+    expect(text).not.toContain('once billing is available');
+  });
+
+  it('never asks for sales from someone who cannot read bills', async () => {
+    const host = await render(['stock.view', 'stock.manage', 'products.view']);
+    expect(data.salesSummary).not.toHaveBeenCalled();
+    expect(data.salesSeries).not.toHaveBeenCalled();
+    expect(data.topProducts).not.toHaveBeenCalled();
+    expect(host.querySelector('a.new-bill')).toBeNull();
+    expect(host.textContent).not.toContain('Sales today');
+  });
+
+  it('reloads only the sales chart for the range picked', async () => {
+    const host = await render(['bills.create', 'bills.view']);
+    const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>('.range button'));
+    expect(buttons.map(button => button.textContent?.trim())).toEqual(['7 days', '14 days', '30 days']);
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+    buttons[0].click();
+    await flush();
+    expect(data.salesSeries).toHaveBeenCalledWith(7);
+    expect(data.salesSummary).toHaveBeenCalledTimes(1);
+    expect(host.textContent).toContain('Last 7 days');
+  });
+
+  it('shows an error in the sales widgets without breaking the rest', async () => {
+    spyOn(console, 'error');
+    data.salesSummary.and.rejectWith(new Error('offline'));
+    data.topProducts.and.rejectWith(new Error('offline'));
+    const host = await render(['bills.view', 'bills.create', 'products.view']);
+    expect(host.textContent).toContain('Unavailable');
+    expect(host.textContent).toContain('Top products could not be loaded.');
+    expect(host.textContent).toContain('Products');
+    expect(host.querySelectorAll('.metric').length).toBe(3);
   });
 
   it('shows loading placeholders while numbers are pending', () => {

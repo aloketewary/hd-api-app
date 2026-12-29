@@ -15,7 +15,7 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Forgot password.** The sign-in page has no reset link.
 
 ## Billing
-- [ ] **Run the billing migrations on the real project.** `20270103000000_parties.sql` and `20270104000000_bills.sql`, then `parties_checks.sql`, `billing_checks.sql`, and the updated `tenant_checks.sql` and `foundation_checks.sql`. They ran only on a local Postgres with stubs.
+- [ ] **Run the billing migrations on the real project.** `20270103000000_parties.sql` to `20270106000000_sales_metrics.sql`, then `parties_checks.sql`, `billing_checks.sql`, `sales_checks.sql`, and the updated `tenant_checks.sql` and `foundation_checks.sql`. They ran only on a local Postgres with stubs.
 - [ ] **Discount limit per role in the UI.** `roles.max_discount_pct` and `set_role_max_discount` exist, but the Roles page has no field for them. Seeded limits: Billing 5, Sales 5, Store Manager 20 (the Store Manager role also holds `discounts.override`, so its limit does not bind).
 - [ ] **Tax rate on a product.** `product_variants.tax_rate_pct` exists (default 0, added on top of the price) but Products has no field for it, and import does not read it.
 - [ ] **Workspace billing settings in the UI.** `tenants.gstin`, `fy_start_month` (default April) and `timezone` (default Asia/Kolkata) have no settings page yet. The timezone decides "today" and the financial year.
@@ -27,7 +27,11 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Returns and credit notes.** Only whole-bill voids exist.
 
 ## Dashboard
-- [ ] **Sales widgets.** Billing, Sales and Finance dashboards show a placeholder card (`soon-*` widgets in `src/app/core/dashboard/dashboard-layout.ts`, search `TODO(billing)`). Real sales gauge, top products, pending orders and credit need the billing module.
+- [x] **Sales widgets.** Done: sales today, credit, a daily sales chart and top products on the Overview, Counter and Finance dashboards.
+- [ ] **Sales target gauge.** The mockup's "71.3% of goal" needs a sales target setting per workspace. Not built.
+- [ ] **Pending orders on the dashboard.** The mockup shows "Pending orders". There are no orders yet, only finished bills. This needs quotations or order status.
+- [ ] **Sales and Finance placeholders.** `soon-sales` (quotations) and `soon-finance` (referrals and margins) still show text only. Search `TODO(quotes)` in `dashboard-layout.ts`.
+- [ ] **Credit collected today.** The credit figure counts unpaid balances on bills. Payments collected later against old credit are not recorded until Khata exists.
 - [ ] **Currency.** Dashboard amounts show no currency symbol because a workspace has no currency setting. Add one, then format with it in `widgets/format.ts`.
 - [ ] **Month-on-month change.** KPI cards show "added in the last 30 days" only for products. Stock value and low-stock trends need a daily snapshot table.
 - [ ] **Per-role dashboard layouts.** Layouts are fixed in code. Add a `dashboard_layouts` table (tenant, role, ordered widget ids), edited by an admin from a Roles-style page. Without a row, the defaults in `dashboard-layout.ts` apply.

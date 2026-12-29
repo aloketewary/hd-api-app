@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
-import { ActivityItem, DashboardKpis, DashboardService, MovementPoint } from '../../../core/dashboard/dashboard.service';
+import { ActivityItem, DashboardKpis, DashboardService, MovementPoint, SalesPoint, SalesSummary, TopProduct } from '../../../core/dashboard/dashboard.service';
 import { DashboardSource, KpiMetric, WidgetDef, resolveDashboard, sourcesOf } from '../../../core/dashboard/dashboard-layout';
 import { availableNav } from '../../../core/nav/tenant-nav';
 import { TenantService } from '../../../core/tenant/tenant.service';
@@ -9,9 +9,11 @@ import { UI } from '../../../core/ui';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { ActivityListComponent } from './widgets/activity-list.component';
 import { AttentionPanelComponent } from './widgets/attention-panel.component';
-import { formatAmount } from './widgets/format';
+import { formatAmount, formatMoneyCompact } from './widgets/format';
 import { KpiCard, KpiCardComponent } from './widgets/kpi-card.component';
 import { MovementChartComponent } from './widgets/movement-chart.component';
+import { SalesChartComponent } from './widgets/sales-chart.component';
+import { TopProductsComponent } from './widgets/top-products.component';
 
 /** What one data source is doing. A failed source only affects the widgets that read it. */
 interface Loadable<T> {
@@ -29,11 +31,15 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
   selector: 'app-tenant-dashboard',
   imports: [
     RouterLink, PlatformPageHeaderComponent, KpiCardComponent, MovementChartComponent, ActivityListComponent,
-    AttentionPanelComponent, ...UI
+    AttentionPanelComponent, SalesChartComponent, TopProductsComponent, ...UI
   ],
   template: `
     <div class="hero">
-      <app-platform-page-header class="hero-head" [eyebrow]="workspace" [heading]="greeting()" [intro]="roleIntro()" />
+      <app-platform-page-header class="hero-head" [eyebrow]="workspace" [heading]="greeting()" [intro]="roleIntro()">
+        @if (auth.can('bills.create')) {
+          <a class="new-bill" [routerLink]="tenants.link('/home/new-bill')">New bill</a>
+        }
+      </app-platform-page-header>
       @if (kpiWidgets().length > 0) {
         <div class="kpis">
           @for (widget of kpiWidgets(); track widget.id) {
@@ -49,6 +55,39 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
         @for (widget of panelWidgets(); track widget.id) {
           <div [class]="'cell span-' + widget.span">
             @switch (widget.type) {
+              @case ('sales') {
+                <section class="panel" [attr.aria-labelledby]="widget.id">
+                  <div class="panel-head">
+                    <div>
+                      <h2 class="panel-title" [id]="widget.id">{{ widget.title }}</h2>
+                      <p class="panel-sub">Last {{ salesDays() }} days, bills that are not void.</p>
+                    </div>
+                    <div class="range" role="group" aria-label="Time range for sales">
+                      @for (option of salesRangeOptions; track option) {
+                        <button type="button" [attr.aria-pressed]="salesDays() === option" (click)="setSalesDays(option)">{{ option }} days</button>
+                      }
+                    </div>
+                  </div>
+                  @if (salesSeries().data; as points) {
+                    <app-sales-chart [points]="points" />
+                  } @else {
+                    <p class="pf-hint" role="status">{{ salesSeries().status === 'error' ? 'Sales could not be loaded.' : 'Loading sales.' }}</p>
+                  }
+                </section>
+              }
+              @case ('top') {
+                <section class="panel" [attr.aria-labelledby]="widget.id">
+                  <div>
+                    <h2 class="panel-title" [id]="widget.id">{{ widget.title }}</h2>
+                    <p class="panel-sub">Last 30 days, by revenue before tax.</p>
+                  </div>
+                  @if (topProducts().data; as items) {
+                    <app-top-products [items]="items" />
+                  } @else {
+                    <p class="pf-hint" role="status">{{ topProducts().status === 'error' ? 'Top products could not be loaded.' : 'Loading top products.' }}</p>
+                  }
+                </section>
+              }
               @case ('movements') {
                 <section class="panel" [attr.aria-labelledby]="widget.id">
                   <div class="panel-head">
@@ -127,8 +166,23 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
       gap: 0 1.5rem;
       margin-block-end: 0.875rem;
     }
+    .new-bill {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 2.5rem;
+      padding: 0 1rem;
+      border-radius: 8px;
+      background: var(--p-primary-color);
+      color: var(--p-primary-contrast-color, #1c1500);
+      font-weight: 600;
+      text-decoration: none;
+      &:focus-visible {
+        outline: 2px solid var(--p-primary-color);
+        outline-offset: 2px;
+      }
+    }
     .hero-head {
-      flex: 1 1 18rem;
+      flex: 1 1 14rem;
       align-self: center;
       margin-block-end: 1rem;
     }
@@ -290,6 +344,11 @@ export class TenantDashboardComponent implements OnInit {
   readonly activity = signal<Loadable<ActivityItem[]>>(loading());
   readonly kpiWidgets = computed(() => this.dashboard().widgets.filter(widget => widget.type === 'kpi'));
   readonly panelWidgets = computed(() => this.dashboard().widgets.filter(widget => widget.type !== 'kpi'));
+  readonly salesSummary = signal<Loadable<SalesSummary>>(loading());
+  readonly salesSeries = signal<Loadable<SalesPoint[]>>(loading());
+  readonly topProducts = signal<Loadable<TopProduct[]>>(loading());
+  readonly salesRangeOptions = [7, 14, 30] as const;
+  readonly salesDays = signal<number>(14);
   readonly rangeOptions = [6, 12, 24] as const;
   readonly months = signal<number>(12);
   readonly cards = computed(() => {
@@ -321,6 +380,13 @@ export class TenantDashboardComponent implements OnInit {
     }
   }
 
+  setSalesDays(days: number): void {
+    if (days !== this.salesDays()) {
+      this.salesDays.set(days);
+      void this.load('salesSeries');
+    }
+  }
+
   setMonths(months: number): void {
     if (months !== this.months()) {
       this.months.set(months);
@@ -338,6 +404,12 @@ export class TenantDashboardComponent implements OnInit {
         return this.run(this.movements, () => this.dashboardData.movementSeries(this.months()));
       case 'activity':
         return this.run(this.activity, () => this.dashboardData.recentActivity(8));
+      case 'salesSummary':
+        return this.run(this.salesSummary, () => this.dashboardData.salesSummary());
+      case 'salesSeries':
+        return this.run(this.salesSeries, () => this.dashboardData.salesSeries(this.salesDays()));
+      case 'topProducts':
+        return this.run(this.topProducts, () => this.dashboardData.topProducts(30, 5));
     }
   }
 
@@ -353,7 +425,11 @@ export class TenantDashboardComponent implements OnInit {
   private cardFor(widget: WidgetDef, metric: KpiMetric): KpiCard {
     const stock = this.tenants.link('/home/stock');
     const counts = this.kpis().data;
-    const state = metric === 'costValue' ? this.costValue().status : this.kpis().status;
+    const sales = this.salesSummary().data;
+    const state =
+      metric === 'costValue' ? this.costValue().status
+      : metric === 'salesToday' || metric === 'credit' ? this.salesSummary().status
+      : this.kpis().status;
     const count = (value: number | null | undefined): string => (value === null || value === undefined ? '–' : formatAmount(value));
     const base = { label: widget.title, state };
     switch (metric) {
@@ -372,6 +448,12 @@ export class TenantDashboardComponent implements OnInit {
       case 'outStock':
         return { ...base, value: count(counts?.outVariants), icon: 'ban', link: stock, query: { status: 'out' },
           tone: (counts?.outVariants ?? 0) > 0 ? 'bad' : undefined, hint: 'Nothing left in at least one location' };
+      case 'salesToday':
+        return { ...base, value: sales ? formatMoneyCompact(sales.salesToday) : '–', icon: 'receipt', link: this.tenants.link('/home/bills'),
+          hint: sales ? `${sales.billsToday} ${sales.billsToday === 1 ? 'bill' : 'bills'} · yesterday ${formatMoneyCompact(sales.salesYesterday)}` : '' };
+      case 'credit':
+        return { ...base, value: sales ? formatMoneyCompact(sales.creditOutstanding) : '–', icon: 'credit-card', link: this.tenants.link('/home/bills'),
+          tone: (sales?.creditOutstanding ?? 0) > 0 ? 'warn' : undefined, hint: 'Owed by customers on bills' };
       case 'variants':
         return { ...base, value: count(counts?.variants), icon: 'tags', link: stock, hint: 'Variants included in inventory' };
       case 'locations':

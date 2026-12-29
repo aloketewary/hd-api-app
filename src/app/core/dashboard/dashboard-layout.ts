@@ -6,9 +6,9 @@
  * A layout is an ordered list of widget ids. The layout is chosen from permissions, not from role names, because roles
  * are editable. Widgets the person may not see are dropped from the chosen layout.
  */
-export type DashboardSource = 'kpis' | 'costValue' | 'movements' | 'activity';
-export type WidgetType = 'kpi' | 'movements' | 'activity' | 'attention' | 'soon';
-export type KpiMetric = 'products' | 'stockValue' | 'costValue' | 'lowStock' | 'outStock' | 'variants' | 'locations';
+export type DashboardSource = 'kpis' | 'costValue' | 'movements' | 'activity' | 'salesSummary' | 'salesSeries' | 'topProducts';
+export type WidgetType = 'kpi' | 'movements' | 'activity' | 'attention' | 'sales' | 'top' | 'soon';
+export type KpiMetric = 'products' | 'stockValue' | 'costValue' | 'lowStock' | 'outStock' | 'variants' | 'locations' | 'salesToday' | 'credit';
 
 export interface WidgetDef {
   id: string;
@@ -28,6 +28,7 @@ export interface WidgetDef {
 }
 
 const STOCK = ['stock.view', 'stock.manage'] as const;
+const BILLS = ['bills.view', 'bills.create', 'bills.void'] as const;
 
 export const WIDGETS: readonly WidgetDef[] = [
   { id: 'kpi-products', type: 'kpi', title: 'Products', source: 'kpis', metric: 'products', span: 1,
@@ -42,14 +43,16 @@ export const WIDGETS: readonly WidgetDef[] = [
   { id: 'chart-movements', type: 'movements', title: 'Stock movement', source: 'movements', span: 4, permissions: STOCK },
   { id: 'list-activity', type: 'activity', title: 'Recent activity', source: 'activity', span: 2, permissions: STOCK },
   { id: 'panel-attention', type: 'attention', title: 'Needs attention', source: 'kpis', span: 2, permissions: STOCK },
-  // TODO(billing): replace the two placeholders with real sales widgets when bills and quotations exist.
-  { id: 'soon-billing', type: 'soon', title: 'Today at the counter', source: null, span: 4, permissions: ['bills.create'],
-    message: 'Bills made today, takings and credit collected will appear here once billing is available.' },
+  { id: 'kpi-sales-today', type: 'kpi', title: 'Sales today', source: 'salesSummary', metric: 'salesToday', span: 1, permissions: BILLS },
+  { id: 'kpi-credit', type: 'kpi', title: 'On credit', source: 'salesSummary', metric: 'credit', span: 1, permissions: BILLS },
+  { id: 'chart-sales', type: 'sales', title: 'Sales', source: 'salesSeries', span: 2, permissions: BILLS },
+  { id: 'top-products', type: 'top', title: 'Top products', source: 'topProducts', span: 2, permissions: BILLS },
+  // TODO(quotes): replace the two placeholders below when quotations and credit collection exist.
   { id: 'soon-sales', type: 'soon', title: 'Your quotations', source: null, span: 4, permissions: ['quotes.create'],
     message: 'Open and approved quotations will appear here once quotations are available.' },
-  { id: 'soon-finance', type: 'soon', title: 'Credit and margins', source: null, span: 4,
+  { id: 'soon-finance', type: 'soon', title: 'Referrals and margins', source: null, span: 4,
     permissions: ['khata.view', 'reports.margin.view'],
-    message: 'Outstanding credit, referral fees and margins will appear here once billing is available.' }
+    message: 'Referral fees and profit margins will appear here once referrals and margin reports are available.' }
 ];
 
 export interface DashboardLayout {
@@ -64,17 +67,18 @@ export interface DashboardLayout {
 /** Checked in order. The first layout that matches wins. */
 export const LAYOUTS: readonly DashboardLayout[] = [
   { id: 'overview', label: 'Business overview', matches: ['users.manage', 'roles.manage', 'settings.manage', 'quotes.approve'],
-    widgets: ['kpi-products', 'kpi-stock-value', 'kpi-cost-value', 'kpi-low-stock', 'chart-movements', 'list-activity',
-      'panel-attention'] },
+    widgets: ['kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-low-stock', 'chart-sales', 'top-products',
+      'chart-movements', 'list-activity', 'panel-attention'] },
   { id: 'warehouse', label: 'Stock room', matches: ['stock.manage'],
     widgets: ['kpi-out-stock', 'kpi-low-stock', 'kpi-variants', 'kpi-locations', 'chart-movements', 'list-activity',
       'panel-attention'] },
   { id: 'billing', label: 'Counter', matches: ['bills.create'],
-    widgets: ['soon-billing', 'kpi-products', 'kpi-low-stock', 'panel-attention'] },
+    widgets: ['kpi-sales-today', 'kpi-credit', 'kpi-products', 'kpi-low-stock', 'chart-sales', 'top-products', 'panel-attention'] },
   { id: 'sales', label: 'Sales', matches: ['quotes.create'],
     widgets: ['soon-sales', 'kpi-products', 'kpi-low-stock', 'kpi-out-stock', 'panel-attention'] },
   { id: 'finance', label: 'Finance', matches: ['khata.view', 'reports.margin.view'],
-    widgets: ['kpi-stock-value', 'kpi-cost-value', 'kpi-products', 'soon-finance', 'chart-movements'] },
+    widgets: ['kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-products', 'chart-sales', 'top-products',
+      'soon-finance', 'chart-movements'] },
   { id: 'basic', label: 'Overview', matches: [],
     widgets: ['kpi-products', 'kpi-low-stock', 'kpi-out-stock', 'panel-attention'] }
 ];

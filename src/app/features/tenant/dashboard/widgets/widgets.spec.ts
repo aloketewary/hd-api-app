@@ -3,9 +3,11 @@ import { provideRouter } from '@angular/router';
 import { ActivityItem } from '../../../../core/dashboard/dashboard.service';
 import { ActivityListComponent } from './activity-list.component';
 import { AttentionPanelComponent } from './attention-panel.component';
-import { formatAmount, shortMonth, whenText } from './format';
+import { dayDate, formatAmount, formatMoneyCompact, longDay, shortDay, shortMonth, whenText } from './format';
 import { KpiCard, KpiCardComponent } from './kpi-card.component';
 import { MovementChartComponent } from './movement-chart.component';
+import { SalesChartComponent } from './sales-chart.component';
+import { TopProductsComponent } from './top-products.component';
 
 describe('dashboard widgets', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
@@ -118,6 +120,59 @@ describe('dashboard widgets', () => {
       expect(rows.length).toBe(2);
       expect(rows[0].textContent).toContain('1,000');
       expect(host.querySelector('figure')?.getAttribute('aria-label')).toBe('Stock movement over the last 2 months');
+      await new Promise(resolve => setTimeout(resolve, 500));
+      expect(host.querySelector('.canvas canvas')).not.toBeNull();
+      fixture.destroy();
+    });
+  });
+
+  describe('sales formats', () => {
+    it('shows two decimals, and a short form from 100,000', () => {
+      expect(formatMoneyCompact(428.8)).toBe('428.80');
+      expect(formatMoneyCompact(0)).toBe('0.00');
+      expect(formatMoneyCompact(99_999.5)).toBe('99,999.50');
+      expect(formatMoneyCompact(120_500)).toMatch(/^120\.5k$/i);
+    });
+    it('reads a day without a time zone shift', () => {
+      const date = dayDate('2027-03-05');
+      expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2027, 2, 5]);
+      expect(shortDay('2027-03-05')).toMatch(/5/);
+      expect(longDay('2027-03-05')).toMatch(/5/);
+    });
+  });
+
+  describe('TopProductsComponent', () => {
+    function render(items: any[]): HTMLElement {
+      const fixture = TestBed.createComponent(TopProductsComponent);
+      fixture.componentRef.setInput('items', items);
+      fixture.detectChanges();
+      return fixture.nativeElement;
+    }
+    const item = (over: any) => ({ variantId: 'v', productName: 'Bolt', variantName: '8 mm', unitSymbol: 'pc', quantity: 3, revenue: 200, bills: 2, ...over });
+
+    it('ranks the products and scales the bars against the best one', () => {
+      const host = render([item({ variantId: 'a', revenue: 200 }), item({ variantId: 'b', productName: 'Nut', variantName: '', quantity: 1, bills: 1, revenue: 50 })]);
+      const names = Array.from(host.querySelectorAll('.name')).map(node => node.textContent?.trim());
+      expect(names).toEqual(['Bolt 8 mm', 'Nut']);
+      expect(host.querySelectorAll('.detail')[0].textContent).toBe('3 pc sold in 2 bills');
+      expect(host.querySelectorAll('.detail')[1].textContent).toBe('1 pc sold in 1 bill');
+      const widths = Array.from(host.querySelectorAll<HTMLElement>('.fill')).map(node => node.style.inlineSize);
+      expect(widths).toEqual(['100%', '25%']);
+    });
+    it('says so when nothing was sold', () => {
+      expect(render([]).textContent).toContain('No sales in this period yet.');
+    });
+  });
+
+  describe('SalesChartComponent', () => {
+    it('draws a canvas and lists the days in a hidden table', async () => {
+      const fixture = TestBed.createComponent(SalesChartComponent);
+      fixture.componentRef.setInput('points', [{ day: '2027-01-01', sales: 1500, bills: 2 }, { day: '2027-01-02', sales: 0, bills: 0 }]);
+      fixture.detectChanges();
+      const host: HTMLElement = fixture.nativeElement;
+      expect(host.querySelectorAll('tbody tr').length).toBe(2);
+      expect(host.querySelector('tbody tr')?.textContent).toContain('1,500');
+      expect(host.querySelector('figure')?.getAttribute('aria-label')).toBe('Sales over the last 2 days');
       await new Promise(resolve => setTimeout(resolve, 500));
       expect(host.querySelector('.canvas canvas')).not.toBeNull();
       fixture.destroy();
