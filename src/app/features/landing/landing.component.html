@@ -1,20 +1,25 @@
 <div class="landing">
   <header class="landing-nav">
     <a class="landing-brand" routerLink="/" aria-label="HardwareDash home">
-      <svg pIcon="wrench" class="landing-brand-icon" aria-hidden="true"></svg>
+      <span class="landing-mark" aria-hidden="true"><svg pIcon="wrench"></svg></span>
       <span>HardwareDash</span>
     </a>
-    <a class="landing-platform" routerLink="/platform/login">Platform</a>
+    <div class="landing-nav-end">
+      <button type="button" class="landing-icon-button"
+        [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
+        <svg [pIcon]="theme.dark() ? 'sun' : 'moon'" aria-hidden="true"></svg>
+      </button>
+      <a class="landing-platform" routerLink="/platform/login">Platform</a>
+    </div>
   </header>
-
   <main>
     <section class="landing-hero" aria-labelledby="landing-title">
       <div class="landing-hero-copy">
-        <h1 id="landing-title">Stock, prices and staff for your hardware shop, in one place.</h1>
+        <h1 id="landing-title">Run your hardware shop from one screen.</h1>
         <p class="landing-lead">
-          HardwareDash keeps your product list, units and price lists current, so counter staff always quote the right number.
+          Billing, stock in every location, customer credit and staff roles. Each shop gets its own address.
         </p>
-
         <form class="landing-open" (ngSubmit)="open()" novalidate>
           <label for="workspace">Your workspace address</label>
           <div class="landing-address">
@@ -31,46 +36,80 @@
           }
         </form>
       </div>
+      <figure class="landing-preview" aria-label="A sample of the shop dashboard">
+        <div class="preview-window">
+          <div class="preview-head">
+            <span class="preview-title">Today at Nandi Hardware</span>
+            <span class="preview-tag">Sample data</span>
+          </div>
+          <div class="preview-kpis">
+            @for (card of sampleKpis; track card.label) {
+              <app-kpi-card [card]="card" />
+            }
+          </div>
+          <div class="preview-row">
+            <section class="preview-panel" aria-label="Top products">
+              <h2 class="preview-panel-title">Top products</h2>
+              <app-top-products [items]="sampleProducts" />
+            </section>
+            <section class="preview-gauge" aria-label="Monthly target">
+              <h2 class="preview-panel-title">Monthly target</h2>
+              <app-target-gauge [sales]="sampleTarget" />
+            </section>
+          </div>
+        </div>
+      </figure>
+    </section>
 
-      <!-- TODO(landing-image): P2. These animated blocks stand in for a real photo or product shot.
-           Replace the whole .landing-blocks element once there is one. Tracked in TODO.md. -->
-      <div class="landing-blocks" aria-hidden="true">
-        <span class="landing-block landing-block-1"></span>
-        <span class="landing-block landing-block-2"></span>
-        <span class="landing-block landing-block-3"></span>
-        <span class="landing-block landing-block-4"></span>
-        <span class="landing-block landing-block-5"></span>
-        <span class="landing-block landing-block-6"></span>
+    <section class="landing-features" aria-labelledby="features-title">
+      <h2 id="features-title" class="landing-h2">Everything the counter and the back room need</h2>
+      <div class="bento">
+        <article class="bento-cell cell-billing">
+          <svg class="cell-watermark" pIcon="receipt" aria-hidden="true"></svg>
+          <svg class="cell-icon" pIcon="receipt" aria-hidden="true"></svg>
+          <h3>Bills, quotations and returns</h3>
+          <p>Bill at the counter, send a quotation first, and take returns against a credit note. Print on A4 or a receipt printer.</p>
+          <ul class="cell-chips" aria-label="Documents">
+            <li>Bills</li><li>Quotations</li><li>Returns</li><li>Credit notes</li>
+          </ul>
+        </article>
+        <article class="bento-cell cell-stock">
+          <svg class="cell-icon" pIcon="warehouse" aria-hidden="true"></svg>
+          <h3>Stock in every location</h3>
+          <p>Count, move stock between your shop and godown, and see what is running low before it runs out.</p>
+        </article>
+        <article class="bento-cell cell-credit">
+          <svg class="cell-icon" pIcon="wallet" aria-hidden="true"></svg>
+          <h3>Credit and referral fees</h3>
+          <p>Keep a running balance for each customer, and track the fee you owe contractors who send you business.</p>
+        </article>
+        <article class="bento-cell cell-roles">
+          <svg class="cell-icon" pIcon="users" aria-hidden="true"></svg>
+          <h3>Roles for your staff</h3>
+          <p>The owner adds people and picks what each role can see and change. Counter staff never see buy prices unless you allow it.</p>
+        </article>
+        <article class="bento-cell cell-import">
+          <svg class="cell-icon" pIcon="file" aria-hidden="true"></svg>
+          <h3>Start from your Excel sheet</h3>
+          <p>Import hundreds of products with their units and prices in one go, then keep buy, wholesale, selling and sale prices side by side.</p>
+        </article>
       </div>
     </section>
 
-    <section class="landing-what" aria-labelledby="what-title">
-      <h2 id="what-title">What you get</h2>
-      <dl class="landing-list">
-        <div class="landing-row">
-          <dt>Product list</dt>
-          <dd>Every product with its variants, buy price and selling price in one searchable list. Import hundreds of rows from an Excel sheet.</dd>
-        </div>
-        <div class="landing-row">
-          <dt>Units</dt>
-          <dd>Define kilograms, boxes and pieces once and reuse them on every product.</dd>
-        </div>
-        <div class="landing-row">
-          <dt>Price lists</dt>
-          <dd>See buy, wholesale, selling and sale prices side by side.</dd>
-        </div>
-        <div class="landing-row">
-          <dt>Staff access</dt>
-          <dd>The owner adds staff. Staff can look up products and prices. Only the owner can change them.</dd>
-        </div>
-      </dl>
-    </section>
-
     <section class="landing-own" aria-labelledby="own-title">
-      <h2 id="own-title">Your shop, your address</h2>
-      <p>Each shop gets its own web address, logo and colors. Its data stays separate from every other shop.</p>
+      <div class="own-copy">
+        <h2 id="own-title" class="landing-h2">Your shop, your address</h2>
+        <p>Each shop gets its own web address, logo and colors. Its data stays separate from every other shop.</p>
+      </div>
+      <div class="own-visual">
+        <p class="own-address"><span class="own-host">{{ host }}/</span><span class="own-slug">nandi-hardware</span></p>
+        <ul class="own-list">
+          <li><svg pIcon="map-marker" aria-hidden="true"></svg><span>One address for the whole team</span></li>
+          <li><svg pIcon="tags" aria-hidden="true"></svg><span>Your logo and brand color on every page</span></li>
+          <li><svg pIcon="shield" aria-hidden="true"></svg><span>Data kept apart from other shops</span></li>
+        </ul>
+      </div>
     </section>
   </main>
-
   <footer class="landing-footer">HardwareDash</footer>
 </div>
