@@ -32,21 +32,36 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
     AttentionPanelComponent, ...UI
   ],
   template: `
-    <app-platform-page-header [eyebrow]="workspace" [heading]="greeting()" [intro]="roleIntro()" />
-    @if (dashboard().widgets.length > 0) {
+    <div class="hero">
+      <app-platform-page-header class="hero-head" [eyebrow]="workspace" [heading]="greeting()" [intro]="roleIntro()" />
+      @if (kpiWidgets().length > 0) {
+        <div class="kpis">
+          @for (widget of kpiWidgets(); track widget.id) {
+            @if (cards()[widget.id]; as card) {
+              <app-kpi-card [card]="card" />
+            }
+          }
+        </div>
+      }
+    </div>
+    @if (panelWidgets().length > 0) {
       <div class="grid">
-        @for (widget of dashboard().widgets; track widget.id) {
+        @for (widget of panelWidgets(); track widget.id) {
           <div [class]="'cell span-' + widget.span">
             @switch (widget.type) {
-              @case ('kpi') {
-                @if (cards()[widget.id]; as card) {
-                  <app-kpi-card [card]="card" />
-                }
-              }
               @case ('movements') {
                 <section class="panel" [attr.aria-labelledby]="widget.id">
-                  <h2 class="panel-title" [id]="widget.id">{{ widget.title }}</h2>
-                  <p class="panel-sub">Last 12 months, valued at selling price.</p>
+                  <div class="panel-head">
+                    <div>
+                      <h2 class="panel-title" [id]="widget.id">{{ widget.title }}</h2>
+                      <p class="panel-sub">Last {{ months() }} months, valued at selling price.</p>
+                    </div>
+                    <div class="range" role="group" aria-label="Time range">
+                      @for (option of rangeOptions; track option) {
+                        <button type="button" [attr.aria-pressed]="months() === option" (click)="setMonths(option)">{{ option }} months</button>
+                      }
+                    </div>
+                  </div>
                   @if (movements().data; as points) {
                     <app-movement-chart [points]="points" />
                   } @else {
@@ -105,6 +120,25 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
     }
   `,
   styles: `
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0 1.5rem;
+      margin-block-end: 0.875rem;
+    }
+    .hero-head {
+      flex: 1 1 18rem;
+      align-self: center;
+      margin-block-end: 1rem;
+    }
+    .kpis {
+      display: grid;
+      flex: 999 1 36rem;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: 0.875rem;
+      margin-block-end: 0.875rem;
+    }
     .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -148,8 +182,44 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
       font-size: 1rem;
       font-weight: 700;
     }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+    }
+    .range {
+      display: inline-flex;
+      padding: 0.1875rem;
+      border: 1px solid var(--platform-border);
+      border-radius: 999px;
+      button {
+        min-block-size: 2rem;
+        padding: 0 0.75rem;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--p-text-muted-color);
+        font: inherit;
+        font-size: 0.8125rem;
+        cursor: pointer;
+        &:hover {
+          background: var(--platform-hover);
+        }
+        &[aria-pressed='true'] {
+          background: var(--p-primary-color);
+          color: var(--p-primary-contrast-color, #1c1500);
+          font-weight: 600;
+        }
+        &:focus-visible {
+          outline: 2px solid var(--p-primary-color);
+          outline-offset: 2px;
+        }
+      }
+    }
     .panel-sub {
-      margin: -0.5rem 0 0;
+      margin: 0.125rem 0 0;
       font-size: 0.8125rem;
       color: var(--platform-muted);
     }
@@ -218,6 +288,10 @@ export class TenantDashboardComponent implements OnInit {
   readonly costValue = signal<Loadable<number | null>>(loading());
   readonly movements = signal<Loadable<MovementPoint[]>>(loading());
   readonly activity = signal<Loadable<ActivityItem[]>>(loading());
+  readonly kpiWidgets = computed(() => this.dashboard().widgets.filter(widget => widget.type === 'kpi'));
+  readonly panelWidgets = computed(() => this.dashboard().widgets.filter(widget => widget.type !== 'kpi'));
+  readonly rangeOptions = [6, 12, 24] as const;
+  readonly months = signal<number>(12);
   readonly cards = computed(() => {
     const cards: Record<string, KpiCard> = {};
     for (const widget of this.dashboard().widgets) {
@@ -247,6 +321,13 @@ export class TenantDashboardComponent implements OnInit {
     }
   }
 
+  setMonths(months: number): void {
+    if (months !== this.months()) {
+      this.months.set(months);
+      void this.load('movements');
+    }
+  }
+
   private async load(source: DashboardSource): Promise<void> {
     switch (source) {
       case 'kpis':
@@ -254,7 +335,7 @@ export class TenantDashboardComponent implements OnInit {
       case 'costValue':
         return this.run(this.costValue, () => this.dashboardData.stockCostValue());
       case 'movements':
-        return this.run(this.movements, () => this.dashboardData.movementSeries(12));
+        return this.run(this.movements, () => this.dashboardData.movementSeries(this.months()));
       case 'activity':
         return this.run(this.activity, () => this.dashboardData.recentActivity(8));
     }

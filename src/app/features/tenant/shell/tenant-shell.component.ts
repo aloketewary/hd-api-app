@@ -2,12 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { AuthService } from '../../../core/auth/auth.service';
+import { greetingFor } from '../../../core/greeting';
 import { groupNav, availableNav } from '../../../core/nav/tenant-nav';
 import { Notifier } from '../../../core/notifier.service';
 import { ThemeService } from '../../../core/theme/theme.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { avatarHue, initials } from '../../platform/platform-stats';
+import { AccountPanelComponent } from './account-panel/account-panel.component';
+import { AttentionService } from './attention.service';
 
 const SIDEBAR_KEY = 'hd.tenant-sidebar';
 const COMPACT_QUERY = '(max-width: 959.98px)';
@@ -29,12 +32,13 @@ function isWide(root: ActivatedRouteSnapshot): boolean {
   selector: 'app-tenant-shell',
   templateUrl: './tenant-shell.component.html',
   styleUrls: ['./tenant-shell.component.scss'],
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, ...UI]
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, AccountPanelComponent, ...UI]
 })
 export class TenantShellComponent {
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
   readonly theme = inject(ThemeService);
+  readonly attention = inject(AttentionService);
   private readonly router = inject(Router);
   private readonly notifier = inject(Notifier);
 
@@ -45,10 +49,20 @@ export class TenantShellComponent {
   /** The current page uses the full width and has no outer card. */
   readonly wide = signal(false);
   drawerOpen = false;
+  readonly accountOpen = signal(false);
+  readonly greeting = () => greetingFor();
+  readonly alertsLabel = computed(() => {
+    const total = this.attention.total();
+    return total > 0 ? `Alerts, ${total} ${total === 1 ? 'item needs' : 'items need'} attention` : 'Alerts, nothing needs attention';
+  });
+  readonly badgeText = computed(() => (this.attention.total() > 99 ? '99+' : String(this.attention.total())));
   readonly initials = initials;
   readonly hue = avatarHue;
 
   constructor() {
+    if (this.canSeeStock) {
+      void this.attention.refresh();
+    }
     this.wide.set(isWide(this.router.routerState.snapshot.root));
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -63,6 +77,14 @@ export class TenantShellComponent {
         this.drawerOpen = false;
       });
     }
+  }
+
+  get canSeeStock(): boolean {
+    return this.auth.can('stock.view') || this.auth.can('stock.manage');
+  }
+
+  get canSettings(): boolean {
+    return this.auth.can('settings.manage');
   }
 
   get name(): string {
@@ -90,6 +112,7 @@ export class TenantShellComponent {
       this.notifier.error('Sign-out failed. Try again.');
       return;
     }
+    this.attention.reset();
     await this.router.navigateByUrl(loginUrl);
   }
 }

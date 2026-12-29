@@ -132,4 +132,22 @@ describe('TenantDashboardComponent', () => {
     configure([], { roleName: 'Staff' });
     expect(TestBed.createComponent(TenantDashboardComponent).componentInstance.roleIntro()).toBe('Your role is Staff.');
   });
+
+  it('reloads the chart for the time range picked', async () => {
+    const host = await render(['products.view', 'stock.view', 'stock.manage']);
+    const buttons = Array.from(host.querySelectorAll<HTMLButtonElement>('.range button'));
+    expect(buttons.map(button => button.textContent?.trim())).toEqual(['6 months', '12 months', '24 months']);
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+    buttons[0].click();
+    await flush();
+    expect(data.movementSeries).toHaveBeenCalledWith(6);
+    expect(host.textContent).toContain('Last 6 months');
+  });
+
+  it('keeps the greeting and the cards together in one hero row', async () => {
+    const host = await render(['products.view', 'stock.view', 'stock.manage']);
+    expect(host.querySelector('.hero app-platform-page-header')).not.toBeNull();
+    expect(host.querySelectorAll('.hero .metric').length).toBe(4);
+    expect(host.querySelectorAll('.grid .metric').length).toBe(0);
+  });
 });

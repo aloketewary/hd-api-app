@@ -15,22 +15,35 @@
       <span class="brand-name">{{ name }}</span>
     </a>
     <span class="spacer"></span>
-    @if (profileName(); as person) {
-      <a class="user" [routerLink]="tenants.link('/home/profile')" routerLinkActive="is-active" ariaCurrentWhenActive="page"
-        title="Your profile" [attr.aria-label]="'Your profile, ' + person">
-        <span class="pf-avatar" aria-hidden="true" [style.--hue]="hue(person)">{{ initials(person) }}</span>
-        @if (!compact()) {
-          <span class="user-name">{{ person }}</span>
-        }
+    @if (!compact() && canSettings) {
+      <a class="icon-button" [routerLink]="tenants.link('/home/settings')" routerLinkActive="is-active"
+        ariaCurrentWhenActive="page" aria-label="Workspace settings" title="Workspace settings">
+        <svg pIcon="cog" aria-hidden="true"></svg>
       </a>
     }
-    <button type="button" class="icon-button" aria-label="Dark mode" title="Dark mode"
-      [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
-      <svg [pIcon]="theme.dark() ? 'sun' : 'moon'" aria-hidden="true"></svg>
-    </button>
-    <button type="button" class="icon-button" aria-label="Sign out" title="Sign out" (click)="signOut()">
-      <svg pIcon="sign-out" aria-hidden="true"></svg>
-    </button>
+    @if (!compact() && canSeeStock) {
+      <button type="button" class="icon-button bell" aria-haspopup="dialog" [attr.aria-label]="alertsLabel()"
+        [attr.title]="alertsLabel()" (click)="accountOpen.set(true)">
+        <svg pIcon="bell" aria-hidden="true"></svg>
+        @if (attention.total() > 0) {
+          <span class="badge" [class.is-bad]="(attention.counts()?.out ?? 0) > 0" aria-hidden="true">{{ badgeText() }}</span>
+        }
+      </button>
+    }
+    @if (profileName(); as person) {
+      <button type="button" class="user" aria-haspopup="dialog" [attr.aria-expanded]="accountOpen()"
+        [attr.aria-label]="'Account menu, ' + person" (click)="accountOpen.set(true)">
+        <span class="pf-avatar" aria-hidden="true" [style.--hue]="hue(person)">{{ initials(person) }}</span>
+        @if (!compact()) {
+          <span class="user-text">
+            <span class="user-hello">{{ greeting() }}</span>
+            <span class="user-name">{{ person }}</span>
+          </span>
+        } @else if (attention.total() > 0) {
+          <span class="dot" [class.is-bad]="(attention.counts()?.out ?? 0) > 0" aria-hidden="true"></span>
+        }
+      </button>
+    }
   </header>
   @if (!compact()) {
     <aside class="side" [class.is-collapsed]="!expanded()" aria-label="Workspace sections">
@@ -83,3 +96,4 @@
     }
   </nav>
 </p-drawer>
+<app-account-panel [(open)]="accountOpen" (signOut)="signOut()" />

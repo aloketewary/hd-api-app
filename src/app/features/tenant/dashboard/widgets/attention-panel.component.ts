@@ -48,6 +48,12 @@ import { UI } from '../../../../core/ui';
       background: var(--platform-hover);
       color: inherit;
       text-decoration: none;
+      &.is-bad {
+        background: color-mix(in srgb, var(--platform-tone-bad) 12%, var(--platform-card));
+      }
+      &.is-warn {
+        background: color-mix(in srgb, var(--platform-tone-warn) 12%, var(--platform-card));
+      }
       &:hover {
         background: color-mix(in srgb, var(--platform-hover), currentColor 8%);
       }

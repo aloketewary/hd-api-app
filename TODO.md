@@ -24,6 +24,10 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Look at the dashboard with real data in a browser.** It was checked with a faked session and stubbed answers (Admin at desktop, tablet and mobile in light and dark; Billing at desktop only). Check Warehouse, Sales and Finance layouts, a very wide screen, and a workspace with no stock.
 - [ ] **Opening-stock spike on the chart.** Opening stock backfilled when locations were added shows as one large "stock in" bar in that month. Decide whether to leave `opening` rows out of the chart.
 - [ ] **Compact number suffix.** Large amounts use the browser's compact format (`1.2m`, `880.1k`), which is lowercase in some locales and ambiguous. Consider a fixed K/M/L format per workspace.
+- [ ] **Activity page.** The Account panel shows the latest 5 stock changes with no "See all" link. Build a full, filterable list from `recent_stock_activity` (with paging), link it from the panel and add it to `TENANT_NAV`.
+- [ ] **Header tabs.** The mockup has top tabs (Activity, Account, Payment, Reports). They are left out because those pages do not exist. Revisit when there are three or more top-level pages.
+- [ ] **Alerts badge counts variants.** The bell and avatar badge add out-of-stock and low-stock variants (can read 99+). Decide whether a count of items that need action is the right number, and add a real notifications source (orders, expiry) when billing exists.
+- [ ] **Weekly range on the chart.** The mockup's selector says Monthly. Ours offers 6, 12 and 24 months. Weekly needs a new series function.
 - [ ] **Expiring soon alert.** The mockup has it, but products have no expiry date yet.
 
 ## Platform
