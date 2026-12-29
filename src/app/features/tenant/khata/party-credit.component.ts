@@ -1,3 +1,4 @@
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -25,6 +26,7 @@ const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', up
   imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, DialogModule, ...UI]
 })
 export class PartyCreditComponent implements OnInit {
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly khata = inject(KhataService);
   private readonly locationContext = inject(LocationContext);
   private readonly route = inject(ActivatedRoute);
@@ -121,6 +123,7 @@ export class PartyCreditComponent implements OnInit {
     try {
       const credit = await this.khata.getPartyCredit(this.route.snapshot.paramMap.get('id') ?? '');
       this.credit = credit;
+      this.breadcrumbs.setDetail(credit?.party.name ?? null);
       this.statement = credit ? withRunningBalance(credit.statement) : [];
       this.notFound = credit === null;
     } catch (error) {

@@ -1,9 +1,4 @@
 <div class="rt">
-  @if (bill) {
-    <a class="rt-back" [routerLink]="tenants.link('/home/bills/' + bill.id)">&larr; Back to {{ bill.number }}</a>
-  } @else {
-    <a class="rt-back" [routerLink]="tenants.link('/home/bills')">&larr; All bills</a>
-  }
   @if (loading) {
     <app-skeleton kind="lines" [rows]="3" label="Loading the bill." />
   } @else if (loadError) {

@@ -1,3 +1,4 @@
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -32,6 +33,7 @@ type Closing = 'reject' | 'cancel';
   imports: [EmptyStateComponent, SkeletonComponent, FormsModule, RouterLink, DialogModule, QuoteReferralComponent, ...UI]
 })
 export class QuoteDetailComponent implements OnInit {
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly quotes = inject(QuotesService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -131,6 +133,7 @@ export class QuoteDetailComponent implements OnInit {
     try {
       const quote = await this.quotes.get(this.route.snapshot.paramMap.get('id') ?? '');
       this.quote = quote;
+      this.breadcrumbs.setDetail(quote?.number ?? null);
       this.notFound = quote === null;
     } catch (error) {
       console.error('Could not load the quotation.', error);

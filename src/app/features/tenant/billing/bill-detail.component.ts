@@ -1,3 +1,4 @@
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -32,6 +33,7 @@ const CHOICE_KEY = 'hd.billFormat.';
   imports: [PrintPreviewComponent, EmptyStateComponent, SkeletonComponent, FormsModule, RouterLink, DialogModule, ...UI]
 })
 export class BillDetailComponent implements OnInit {
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly bills = inject(BillsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -102,6 +104,7 @@ export class BillDetailComponent implements OnInit {
     try {
       const bill = await this.bills.get(this.route.snapshot.paramMap.get('id') ?? '');
       this.bill = bill;
+      this.breadcrumbs.setDetail(bill?.number ?? null);
       this.notFound = bill === null;
       if (bill) {
         await this.loadFormats(bill.location.id);

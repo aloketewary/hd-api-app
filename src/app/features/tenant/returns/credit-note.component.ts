@@ -1,3 +1,4 @@
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TenantService } from '../../../core/tenant/tenant.service';
@@ -19,6 +20,7 @@ const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', up
   imports: [EmptyStateComponent, SkeletonComponent, RouterLink, ...UI]
 })
 export class CreditNoteComponent implements OnInit {
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly returns = inject(ReturnsService);
   private readonly route = inject(ActivatedRoute);
   readonly tenants = inject(TenantService);
@@ -63,6 +65,7 @@ export class CreditNoteComponent implements OnInit {
     try {
       const note = await this.returns.get(this.route.snapshot.paramMap.get('id') ?? '');
       this.note = note;
+      this.breadcrumbs.setDetail(note?.number ?? null);
       this.notFound = note === null;
     } catch (error) {
       console.error('Could not load the credit note.', error);

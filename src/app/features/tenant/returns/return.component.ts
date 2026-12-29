@@ -1,3 +1,4 @@
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -37,6 +38,7 @@ const MODES: { value: PaymentMode; label: string }[] = [
   imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
 })
 export class ReturnComponent implements OnInit {
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly bills = inject(BillsService);
   private readonly returns = inject(ReturnsService);
   private readonly route = inject(ActivatedRoute);
@@ -75,6 +77,7 @@ export class ReturnComponent implements OnInit {
     try {
       const bill = await this.bills.get(this.route.snapshot.paramMap.get('id') ?? '');
       this.bill = bill;
+      this.breadcrumbs.setDetail(bill?.number ?? null);
       this.notFound = bill === null;
       this.rows = (bill?.items ?? []).map(item => ({ item, left: returnable(item), qty: '', restock: true }));
     } catch (error) {

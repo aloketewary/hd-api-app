@@ -1,5 +1,4 @@
 <div class="bd">
-  <a class="bd-back bd-noprint" [routerLink]="tenants.link('/home/quotes')">&larr; All quotations</a>
   @if (loading) {
     <app-skeleton kind="lines" [rows]="3" label="Loading the quotation." />
   } @else if (loadError) {

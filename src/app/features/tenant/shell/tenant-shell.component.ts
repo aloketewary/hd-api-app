@@ -16,6 +16,9 @@ import { AccountPanelComponent } from './account-panel/account-panel.component';
 import { LocationSwitcherComponent } from './location-switcher/location-switcher.component';
 import { TenantSearchComponent } from './search/tenant-search.component';
 import { TenantSearchService } from './search/tenant-search.service';
+import { BreadcrumbsComponent } from '../../../shared/breadcrumbs/breadcrumbs.component';
+import { buildCrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { AttentionService } from './attention.service';
 import { NotificationsMenuComponent } from './notifications-menu/notifications-menu.component';
 
@@ -39,13 +42,14 @@ function isWide(root: ActivatedRouteSnapshot): boolean {
   selector: 'app-tenant-shell',
   templateUrl: './tenant-shell.component.html',
   styleUrls: ['./tenant-shell.component.scss'],
-  imports: [NotificationsMenuComponent, RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, AccountPanelComponent, ConfirmDialogComponent, LocationSwitcherComponent, TenantSearchComponent, ...UI]
+  imports: [BreadcrumbsComponent, NotificationsMenuComponent, RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, AccountPanelComponent, ConfirmDialogComponent, LocationSwitcherComponent, TenantSearchComponent, ...UI]
 })
 export class TenantShellComponent {
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
   readonly theme = inject(ThemeService);
   readonly attention = inject(AttentionService);
+  private readonly breadcrumbs = inject(BreadcrumbService);
   readonly location = inject(LocationContext);
   readonly searchService = inject(TenantSearchService);
   readonly shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
@@ -62,6 +66,9 @@ export class TenantShellComponent {
   readonly navigating = signal(false);
   /** The current page uses the full width and has no outer card. */
   readonly wide = signal(false);
+  /** The address the router is on, which the breadcrumb trail is built from. */
+  private readonly url = signal('');
+  readonly crumbs = computed(() => buildCrumbs(this.url(), this.breadcrumbs.detail()));
   drawerOpen = false;
   readonly accountOpen = signal(false);
   readonly greeting = () => greetingFor();
@@ -81,11 +88,14 @@ export class TenantShellComponent {
       void this.attention.refresh();
     }
     this.wide.set(isWide(this.router.routerState.snapshot.root));
+    this.url.set(this.router.url);
     this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
         this.navigating.set(true);
+        this.breadcrumbs.setDetail(null);
       } else if (event instanceof NavigationEnd) {
         this.navigating.set(false);
+        this.url.set(event.urlAfterRedirects);
         this.wide.set(isWide(this.router.routerState.snapshot.root));
       } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
         this.navigating.set(false);

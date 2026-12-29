@@ -1,3 +1,4 @@
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -23,6 +24,7 @@ const STATUS_LABEL: Record<FeeStatus, string> = { owed: 'Owed', 'part paid': 'Pa
   imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, DialogModule, ...UI]
 })
 export class PartyReferralsComponent implements OnInit {
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly referrals = inject(ReferralsService);
   private readonly route = inject(ActivatedRoute);
   private readonly notifier = inject(Notifier);
@@ -86,6 +88,7 @@ export class PartyReferralsComponent implements OnInit {
     try {
       const data = await this.referrals.getParty(this.route.snapshot.paramMap.get('id') ?? '');
       this.data = data;
+      this.breadcrumbs.setDetail(data?.party.name ?? null);
       this.notFound = data === null;
     } catch (error) {
       console.error('Could not load the referral fees.', error);
