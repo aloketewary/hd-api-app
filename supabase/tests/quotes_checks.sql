@@ -118,7 +118,10 @@ begin
   -- 2 Bolts = 120, discount 3 (within 5 percent), tax 18 percent on 117 = 21.06, total 138.06. A client price and tax rate are ignored.
   v_quote := public.create_quote('aaaa0000-0000-4000-8000-000000000001', pg_temp.fx('main'), pg_temp.fx('cust'),
     jsonb_build_array(jsonb_build_object('variant_id', pg_temp.fx('bolt'), 'quantity', 2, 'discount', 3, 'unit_price', 1, 'tax_rate_pct', 0)), 7, '  Delivery on Friday ');
+  -- The whole row includes the hidden referrer column, which clients cannot read, so read it as the owner.
+  reset role;
   select * into q from public.quotes where id = v_quote;
+  set local role authenticated;
   if q.number <> 'QMS/' || v_fy || '/00001' then raise exception 'FAIL Q1.1: number is %', q.number; end if;
   if q.status <> 'pending' or q.subtotal <> 120 or q.discount_total <> 3 or q.tax_total <> 21.06 or q.grand_total <> 138.06 then
     raise exception 'FAIL Q1.2: % / % / % / % / %', q.status, q.subtotal, q.discount_total, q.tax_total, q.grand_total;
