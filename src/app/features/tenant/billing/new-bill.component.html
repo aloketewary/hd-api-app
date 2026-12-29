@@ -1,19 +1,10 @@
 <div class="nb">
-  <header class="nb-head">
-    <div>
-      <h1 class="nb-title">{{ isQuote ? 'New quotation' : 'New bill' }}</h1>
-      <p class="nb-lead">
-        @if (isQuote) {
-          Add items by name or code. Prices come from your catalogue. A quotation holds no stock, and an approver must approve it before it can be billed.
-        } @else {
-          Add items by name or code. Prices come from your catalogue.
-        }
-      </p>
-    </div>
+  <app-platform-page-header eyebrow="Sales" [heading]="isQuote ? 'New quotation' : 'New bill'"
+    [intro]="isQuote ? 'Add items by name or code. Prices come from your catalogue. A quotation holds no stock, and an approver must approve it before it can be billed.' : 'Add items by name or code. Prices come from your catalogue.'">
     @if (lines.length > 0) {
-      <p-button type="button" [label]="isQuote ? 'Clear quotation' : 'Clear bill'" severity="secondary" [disabled]="saving" (onClick)="clearBill()" />
+      <p-button type="button" [label]="isQuote ? 'Clear quotation' : 'Clear bill'" severity="secondary" [outlined]="true" size="small" [disabled]="saving" (onClick)="clearBill()" />
     }
-  </header>
+  </app-platform-page-header>
   @if (locationError) {
     <div class="nb-banner" role="alert">
       <span>{{ locationError }}</span>
@@ -123,11 +114,11 @@
           @if (party) {
             <div class="nb-party">
               <span><strong>{{ party.name }}</strong>@if (party.phone) { <span class="nb-hint"> {{ party.phone }}</span> }</span>
-              <p-button type="button" label="Change" severity="secondary" size="small" (onClick)="clearParty()" />
+              <p-button type="button" label="Change" severity="secondary" [outlined]="true" size="small" (onClick)="clearParty()" />
             </div>
           } @else {
             <div class="nb-field">
-              <label for="nbParty">{{ isQuote ? 'Find the customer' : 'Customer (optional)' }}</label>
+              <label for="nbParty" class="pf-visually-hidden">{{ isQuote ? 'Find the customer' : 'Customer (optional)' }}</label>
               <input pInputText id="nbParty" type="search" autocomplete="off" placeholder="Name, phone or city"
                 [value]="partyTerm" (input)="onPartySearch($any($event.target).value)" />
             </div>
@@ -195,8 +186,8 @@
             </div>
           }
           <div class="nb-pay-buttons">
-            <p-button type="button" label="Pay the rest in cash" severity="secondary" [disabled]="due <= 0 || lines.length === 0" (onClick)="payRest('cash')" />
-            <p-button type="button" label="Add a payment" severity="secondary" (onClick)="addPayment()" />
+            <p-button type="button" label="Pay the rest in cash" severity="secondary" [outlined]="true" [disabled]="due <= 0 || lines.length === 0" (onClick)="payRest('cash')" />
+            <p-button type="button" label="Add a payment" severity="secondary" [outlined]="true" (onClick)="addPayment()" />
           </div>
         </section>
         }
