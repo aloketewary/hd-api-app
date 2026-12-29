@@ -1,0 +1,196 @@
+// Tenant-only product language. Keep platform administration on its existing tokens and surfaces.
+app-tenant-shell {
+  --tenant-canvas: light-dark(#f5f7f9, #101215);
+  --tenant-surface: light-dark(#ffffff, #191c20);
+  --tenant-surface-raised: light-dark(#ffffff, #20242a);
+  --tenant-line: light-dark(#e2e7ec, #30363e);
+  --tenant-ink: light-dark(#18212b, #edf1f5);
+  --tenant-muted: light-dark(#596574, #aab4c0);
+  --tenant-hover: light-dark(#edf1f4, #292f36);
+  --tenant-radius: 12px;
+  --platform-canvas: var(--tenant-canvas);
+  --platform-card: var(--tenant-surface);
+  --platform-border: var(--tenant-line);
+  --platform-hover: var(--tenant-hover);
+  --platform-muted: var(--tenant-muted);
+  --p-text-color: var(--tenant-ink);
+  --p-text-muted-color: var(--tenant-muted);
+
+  .bar {
+    min-block-size: 4.25rem;
+    padding-inline: clamp(1rem, 2vw, 1.75rem);
+    border-color: var(--tenant-line);
+    background: var(--tenant-surface);
+  }
+
+  .brand-name {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 680;
+    letter-spacing: -0.025em;
+  }
+
+  .side {
+    inline-size: 16rem;
+    padding: 1rem 0.75rem;
+    border-color: var(--tenant-line);
+    background: var(--tenant-surface);
+  }
+
+  .side.is-collapsed {
+    inline-size: 4.25rem;
+  }
+
+  .side-nav,
+  .drawer-nav {
+    gap: 0.25rem;
+  }
+
+  .side-link {
+    min-block-size: 2.65rem;
+    border-radius: 9px;
+    color: var(--tenant-muted);
+    transition: background-color 130ms ease, color 130ms ease;
+
+    &:hover {
+      background: var(--tenant-hover);
+      color: var(--tenant-ink);
+    }
+
+    &.is-active {
+      background: color-mix(in srgb, var(--p-primary-color) 12%, var(--tenant-surface));
+      color: light-dark(var(--p-primary-800, var(--p-primary-color)), var(--p-primary-400, var(--p-primary-color)));
+      font-weight: 650;
+      box-shadow: none;
+    }
+  }
+
+  .group-label {
+    margin-block-start: 1.35rem;
+    font-family: inherit;
+    font-size: 0.6875rem;
+    font-weight: 650;
+    letter-spacing: 0.07em;
+    color: var(--tenant-muted);
+  }
+
+  .content {
+    background: var(--tenant-canvas);
+  }
+
+  .pf-page {
+    inline-size: 100%;
+    max-inline-size: 112rem;
+    padding: clamp(1.25rem, 2.4vw, 2.5rem);
+  }
+
+  .pf-card {
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .pf-card .p-datatable,
+  .p-datatable {
+    inline-size: 100%;
+  }
+
+  .pf-section-title {
+    font-family: inherit;
+    font-size: 1.125rem;
+    font-weight: 680;
+    letter-spacing: -0.02em;
+  }
+
+  .pf-kpi {
+    padding: 1.125rem 1.25rem;
+    border: 1px solid var(--tenant-line);
+    border-radius: var(--tenant-radius);
+    background: var(--tenant-surface);
+    box-shadow: 0 1px 2px rgb(20 30 40 / 3%);
+
+    dd {
+      font-family: inherit;
+      font-size: clamp(1.5rem, 2vw, 1.875rem);
+      font-weight: 680;
+      letter-spacing: -0.035em;
+    }
+  }
+
+  .pf-toolbar {
+    gap: 0.625rem;
+    margin-block-end: 1.25rem;
+
+    .pf-search {
+      flex-basis: 20rem;
+      max-inline-size: 32rem;
+    }
+  }
+
+  .pf-form-section {
+    padding-block: 0.5rem;
+    border-block-start: 1px solid var(--tenant-line);
+  }
+
+  .pf-section {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  app-tenant-shell {
+    .pf-page {
+      padding: 1.125rem 1rem calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    .pf-toolbar {
+      .pf-search {
+        flex-basis: 100%;
+        max-inline-size: none;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-tenant-shell .side-link {
+    transition: none;
+  }
+}
+
+.tenant-dialog {
+  border: 1px solid var(--p-content-border-color, #dfe3e8);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.tenant-dialog .p-dialog-header {
+  padding: 1.25rem 1.5rem 1rem;
+}
+
+.tenant-dialog .p-dialog-content {
+  padding: 0.25rem 1.5rem 1.25rem;
+}
+
+.tenant-dialog .p-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  padding: 1rem 1.5rem 1.25rem;
+  border-block-start: 1px solid var(--p-content-border-color, #dfe3e8);
+}
+
+@media (max-width: 767.98px) {
+  .tenant-dialog .p-dialog-header,
+  .tenant-dialog .p-dialog-content,
+  .tenant-dialog .p-dialog-footer {
+    padding-inline: 1rem;
+  }
+
+  .tenant-dialog .p-dialog-footer {
+    flex-wrap: wrap;
+  }
+}

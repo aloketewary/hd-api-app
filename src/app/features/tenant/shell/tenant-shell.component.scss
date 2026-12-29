@@ -1,5 +1,9 @@
 @use '../../../shared/shell/shell-frame';
 
+.shell {
+  grid-template-rows: 4.25rem minmax(0, 1fr);
+}
+
 .logo {
   max-block-size: 2rem;
   max-inline-size: 8rem;

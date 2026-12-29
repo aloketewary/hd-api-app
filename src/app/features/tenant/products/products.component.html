@@ -69,7 +69,7 @@
 @if (canManage) {
   <app-fab-actions primaryLabel="Add product" secondaryLabel="Import from Excel"
     (primary)="openNew()" (secondary)="importOpen = true" />
-  <p-dialog [header]="editing ? 'Edit ' + editing.productName : 'Add a product'" [modal]="true" [draggable]="false"
+  <p-dialog styleClass="tenant-dialog" [header]="editing ? 'Edit ' + editing.productName : 'Add a product'" [modal]="true" [draggable]="false"
     [(visible)]="dialogOpen" [style]="{ width: '44rem', maxWidth: '95vw' }" [closable]="!saving" [closeOnEscape]="!saving"
     (onHide)="startNew()">
     <p class="pf-hint is-tight products-dialog-hint">
@@ -201,7 +201,7 @@
     </ng-template>
   </p-dialog>
 
-  <p-dialog header="Import products from Excel" [modal]="true" [draggable]="false" [(visible)]="importOpen"
+  <p-dialog styleClass="tenant-dialog" header="Import products from Excel" [modal]="true" [draggable]="false" [(visible)]="importOpen"
     [style]="{ width: '36rem', maxWidth: '95vw' }" [closable]="!importing" [closeOnEscape]="!importing">
     <div class="products-import">
       <ol class="products-steps">
