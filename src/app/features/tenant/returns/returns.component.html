@@ -1,0 +1,86 @@
+<div class="rl">
+  <header class="rl-head">
+    <div>
+      <h1 class="rl-title">Returns</h1>
+      <p class="rl-lead">Credit notes for items taken back, newest first. To make a return, open the bill.</p>
+    </div>
+    <a class="rl-new" [routerLink]="tenants.link('/home/bills')">Find a bill</a>
+  </header>
+  <div class="rl-filters">
+    <div class="rl-field rl-search">
+      <label for="rlSearch">Search</label>
+      <input pInputText id="rlSearch" type="search" autocomplete="off" placeholder="Credit note, bill or customer"
+        [value]="search" (input)="onSearch($any($event.target).value)" />
+    </div>
+    <div class="rl-field">
+      <label for="rlFrom">From</label>
+      <input pInputText id="rlFrom" type="date" [(ngModel)]="from" (change)="applyFilters()" />
+    </div>
+    <div class="rl-field">
+      <label for="rlTo">To</label>
+      <input pInputText id="rlTo" type="date" [(ngModel)]="to" (change)="applyFilters()" />
+    </div>
+    <p-button type="button" label="Today" severity="secondary" (onClick)="today()" />
+  </div>
+  @if (loadError) {
+    <div class="rl-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  }
+  <section class="rl-panel" aria-label="Credit notes">
+    @if (loading && rows.length === 0) {
+      <p class="rl-hint" role="status">Loading returns.</p>
+    } @else if (rows.length > 0) {
+      <div class="rl-summary" role="status">
+        <span><strong>{{ money(rangeTotal) }}</strong> taken back</span>
+        <span><strong>{{ money(rangeRefund) }}</strong> paid back</span>
+      </div>
+      <div class="rl-scroll" [attr.aria-busy]="loading">
+        <p-table [value]="rows" dataKey="id" styleClass="rl-table">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Credit note</th>
+              <th>Bill</th>
+              <th>Customer</th>
+              <th>Location</th>
+              <th class="rl-num">Value</th>
+              <th class="rl-num">Paid back</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr>
+              <td class="rl-number">
+                <a [routerLink]="tenants.link('/home/returns/' + row.id)">{{ row.number }}</a>
+                <span class="rl-sub">{{ stamp(row.createdAt) }}</span>
+              </td>
+              <td data-label="Bill"><a [routerLink]="tenants.link('/home/bills/' + row.billId)">{{ row.billNumber }}</a></td>
+              <td data-label="Customer">{{ row.partyName || 'Walk-in' }}</td>
+              <td data-label="Location">{{ row.locationName }}</td>
+              <td class="rl-num" data-label="Value">{{ money(row.grandTotal) }}</td>
+              <td class="rl-num" data-label="Paid back">{{ row.refundAmount > 0 ? money(row.refundAmount) : '-' }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="rl-foot">
+        <span>Showing {{ from1 }} to {{ to1 }} of {{ total }}</span>
+        <span class="rl-pager">
+          <p-button type="button" severity="secondary" label="Previous" [disabled]="offset === 0 || loading" (onClick)="page(-1)" />
+          <p-button type="button" severity="secondary" label="Next" [disabled]="to1 >= total || loading" (onClick)="page(1)" />
+        </span>
+      </div>
+    } @else if (!loadError && !loading) {
+      <div class="rl-empty">
+        @if (filtered) {
+          <p class="rl-empty-title">No returns match</p>
+          <p class="rl-hint">Clear the filters to see every return.</p>
+          <p-button type="button" label="Clear filters" severity="secondary" (onClick)="clearFilters()" />
+        } @else {
+          <p class="rl-empty-title">No returns yet</p>
+          <p class="rl-hint">A return appears here once items are taken back against a bill.</p>
+        }
+      </div>
+    }
+  </section>
+</div>

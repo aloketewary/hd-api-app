@@ -1,0 +1,63 @@
+[
+  {
+    "icon": "view-dashboard",
+    "name": "SIDEBAR.MENU.DASHBOARD.TITLE",
+    "isShow": false,
+    "userRole": [
+      "ROLE_USER",
+      "ROLE_ADMIN"
+    ],
+    "href": "/home/dashboard",
+    "loginType": "adminapp",
+    "isChildAvailable": false,
+    "child": []
+  },
+  {
+    "icon": "account-cog-outline",
+    "name": "SIDEBAR.MENU.ADMIN.TITLE",
+    "isShow": false,
+    "userRole": [
+      "ROLE_ADMIN"
+    ],
+    "href": "/home/admin",
+    "loginType": "adminapp",
+    "isChildAvailable": true,
+    "child": [
+      {
+        "userRole": ["ROLE_ADMIN"],
+        "icon": "view-dashboard",
+        "name": "SIDEBAR.MENU.DASHBOARD.TITLE",
+        "href": "/home/admin/dashboard",
+        "loginType": "adminapp"
+      },
+      {
+        "userRole": ["ROLE_ADMIN"],
+        "icon": "tune-variant",
+        "name": "SIDEBAR.MENU.CONFIG.TITLE",
+        "href": "/home/admin/config",
+        "loginType": "adminapp"
+      },
+      {
+        "userRole": ["ROLE_ADMIN"],
+        "icon": "account-group",
+        "name": "SIDEBAR.MENU.USER.TITLE",
+        "href": "/home/admin/users",
+        "loginType": "adminapp"
+      },
+      {
+        "userRole": ["ROLE_ADMIN"],
+        "icon": "cash-multiple",
+        "name": "SIDEBAR.MENU.PRICE_LIST.TITLE",
+        "href": "/home/admin/price-list",
+        "loginType": "adminapp"
+      },
+      {
+        "userRole": ["ROLE_ADMIN"],
+        "icon": "ruler",
+        "name": "SIDEBAR.MENU.UNIT.TITLE",
+        "href": "/home/admin/product-units",
+        "loginType": "adminapp"
+      }
+    ]
+  }
+]

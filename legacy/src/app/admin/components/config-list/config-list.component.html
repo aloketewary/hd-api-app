@@ -1,0 +1,51 @@
+<div class="inner-sidenav-content">
+  <div class="p-b-0">
+    <div class="primary-info-div flex-full fx-layout-row fx-layoutalign-start-center">
+      <p-card styleClass="primary-info-card flex-full">
+        <p-toolbar styleClass="app-primary-toolbar">
+          <ng-template #start>
+            <div class="fx-layout-row fx-layoutalign-start-center fx-layoutgap-10px">
+              {{'ADMIN.CONFIG.HEADER.TITLE' | translate:locale.language}}
+            </div>
+          </ng-template>
+        </p-toolbar>
+        <div>
+          <ng-template #serviceData>
+            @if (configModelList.length > 0) {
+              <h4 class="m-l-10">Used For - APP</h4>
+              <ul class="app-nav-list">
+                @for (config of configModelList; track config) {
+                  <li class="app-nav-item">
+                    <div class="flex-full">
+                      <div>{{config.key}}</div>
+                      <p class="m-0">{{config.value}}</p>
+                    </div>
+                    <p-button [text]="true" [rounded]="true" (onClick)="manageConfigDialog(config)"
+                      [pTooltip]="'ADMIN.CONFIG.BUTTON.EDIT' | translate:locale.language:{name: config.key}"
+                      tooltipPosition="top" ariaLabel="Edit">
+                      <ng-template #icon><svg pIcon="pencil"></svg></ng-template>
+                    </p-button>
+                    <p-button [text]="true" [rounded]="true" severity="danger" (onClick)="deleteConfig(config)"
+                      [pTooltip]="'ADMIN.CONFIG.BUTTON.DELETE' | translate:locale.language:{name: config.key}"
+                      tooltipPosition="top" ariaLabel="Delete">
+                      <ng-template #icon><svg pIcon="trash"></svg></ng-template>
+                    </p-button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <app-no-data></app-no-data>
+            }
+          </ng-template>
+          <app-component-loading [type]="'circular'" [isLoading]="isLoading" [bodyTemplate]="serviceData"></app-component-loading>
+        </div>
+      </p-card>
+      <div class="fab-container">
+        <p-button [rounded]="true" [raised]="true" class="fab-toggler" pTooltip="Add new config" tooltipPosition="left"
+          (onClick)="manageConfigDialog()" ariaLabel="Add config">
+          <ng-template #icon><svg pIcon="plus"></svg></ng-template>
+        </p-button>
+      </div>
+    </div>
+  </div>
+</div>

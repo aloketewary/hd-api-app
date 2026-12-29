@@ -1,0 +1,13 @@
+.muted {
+  color: var(--p-text-muted-color);
+}
+
+.confirm-text {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

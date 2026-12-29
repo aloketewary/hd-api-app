@@ -1,0 +1,248 @@
+<div class="pc">
+  <a class="pc-back" [routerLink]="tenants.link('/home/credit')">All credit</a>
+  @if (loading) {
+    <p class="pc-hint" role="status">Loading.</p>
+  } @else if (loadError) {
+    <div class="pc-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  } @else if (notFound || !credit) {
+    <div class="pc-empty">
+      <p class="pc-empty-title">This customer was not found</p>
+      <p class="pc-hint">They may belong to another workspace, or you may not be allowed to see their credit.</p>
+    </div>
+  } @else {
+    <header class="pc-head">
+      <div>
+        <h1 class="pc-title">{{ credit.party.name }}</h1>
+        <p class="pc-lead">{{ [credit.party.phone, credit.party.city].filter(has).join(' · ') }}</p>
+      </div>
+      <p class="pc-owes" role="status">
+        <span class="pc-owes-label">{{ credit.outstanding > 0 ? 'Owes' : 'Owes nothing' }}</span>
+        @if (credit.outstanding > 0) {
+          <strong>{{ money(credit.outstanding) }}</strong>
+        }
+      </p>
+    </header>
+    @if (canCollect) {
+      <div class="pc-actions">
+        <p-button type="button" label="Collect a payment" [disabled]="credit.outstanding <= 0" (onClick)="openCollect()" />
+        <p-button type="button" [label]="credit.openingBalance > 0 ? 'Change opening balance' : 'Add an opening balance'" severity="secondary" (onClick)="openOpening()" />
+      </div>
+    }
+    @if (credit.openingBalance > 0) {
+      <p class="pc-hint">
+        Opening balance {{ money(credit.openingBalance) }}{{ credit.openingAsOf ? ' as of ' + credit.openingAsOf : '' }}.
+        {{ money(credit.openingOpen) }} of it is still unpaid.
+      </p>
+    }
+    <section class="pc-section" aria-labelledby="pcOpen">
+      <h2 id="pcOpen" class="pc-section-title">Unpaid bills</h2>
+      @if (credit.openBills.length === 0) {
+        <p class="pc-hint">No unpaid bills.{{ credit.openingOpen > 0 ? ' What is owed is the opening balance.' : '' }}</p>
+      } @else {
+        <div class="pc-scroll">
+          <table class="pc-table">
+            <thead>
+              <tr>
+                <th scope="col">Bill</th>
+                <th scope="col">Location</th>
+                <th scope="col" class="pc-num">Total</th>
+                <th scope="col" class="pc-num">Paid</th>
+                <th scope="col" class="pc-num">Owes</th>
+                <th scope="col"><span class="pc-visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (bill of credit.openBills; track bill.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="tenants.link('/home/bills/' + bill.id)">{{ bill.number }}</a>
+                    <span class="pc-sub">{{ stamp(bill.createdAt) }}</span>
+                  </td>
+                  <td data-label="Location">{{ bill.location }}</td>
+                  <td class="pc-num" data-label="Total">{{ money(bill.grandTotal) }}</td>
+                  <td class="pc-num" data-label="Paid">{{ money(bill.paidTotal) }}</td>
+                  <td class="pc-num pc-strong" data-label="Owes">{{ money(bill.balance) }}</td>
+                  <td class="pc-row-actions">
+                    @if (canCollect) {
+                      <p-button type="button" label="Pay this bill" severity="secondary" size="small" [attr.aria-label]="'Pay bill ' + bill.number" (onClick)="openCollect(bill)" />
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+    <section class="pc-section" aria-labelledby="pcStatement">
+      <h2 id="pcStatement" class="pc-section-title">Statement</h2>
+      @if (statement.length === 0) {
+        <p class="pc-hint">Nothing on credit yet.</p>
+      } @else {
+        <div class="pc-scroll">
+          <table class="pc-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Entry</th>
+                <th scope="col" class="pc-num">Added</th>
+                <th scope="col" class="pc-num">Paid</th>
+                <th scope="col" class="pc-num">Owed after</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of statement; track $index) {
+                <tr>
+                  <td>{{ stamp(line.at) }}</td>
+                  <td data-label="Entry">
+                    @if (line.billId) {
+                      <a [routerLink]="tenants.link('/home/bills/' + line.billId)">Bill {{ line.label }}</a>
+                    } @else {
+                      {{ line.label }}{{ line.mode ? ' (' + modeLabel(line.mode) + ')' : '' }}
+                    }
+                  </td>
+                  <td class="pc-num" data-label="Added">{{ line.debit > 0 ? money(line.debit) : '-' }}</td>
+                  <td class="pc-num" data-label="Paid">{{ line.credit > 0 ? money(line.credit) : '-' }}</td>
+                  <td class="pc-num pc-strong" data-label="Owed after">{{ money(line.balance) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+    <section class="pc-section" aria-labelledby="pcPaid">
+      <h2 id="pcPaid" class="pc-section-title">Payments received</h2>
+      @if (credit.collections.length === 0) {
+        <p class="pc-hint">No payments recorded yet.</p>
+      } @else {
+        <ul class="pc-list">
+          @for (row of credit.collections; track row.id) {
+            <li class="pc-item" [class.is-void]="row.status === 'voided'">
+              <span class="pc-item-main">
+                <strong>{{ money(row.amount) }}</strong>
+                <span>{{ modeLabel(row.mode) }}{{ row.reference ? ' (' + row.reference + ')' : '' }}</span>
+                <span class="pc-sub">{{ stamp(row.receivedAt) }} · {{ row.location }}{{ row.receivedBy ? ' · ' + row.receivedBy : '' }}</span>
+                @if (row.note) {
+                  <span class="pc-sub">{{ row.note }}</span>
+                }
+                @if (row.status === 'voided') {
+                  <span class="pc-sub pc-void">Void: {{ row.voidReason }}</span>
+                }
+              </span>
+              @if (canCollect && row.status === 'final') {
+                <p-button type="button" label="Void" severity="secondary" size="small" [attr.aria-label]="'Void payment of ' + money(row.amount)" (onClick)="openVoid(row)" />
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>
+<p-dialog header="Collect a payment" [modal]="true" [draggable]="false" [(visible)]="collectOpen"
+  [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!working" [closeOnEscape]="!working">
+  @if (credit) {
+    @if (collectError) {
+      <div class="pc-banner" role="alert">{{ collectError }}</div>
+    }
+    <p>{{ credit.party.name }} owes <strong>{{ money(credit.outstanding) }}</strong>. The payment goes to the oldest credit first unless you choose a bill.</p>
+    <div class="pc-form">
+      <div class="pc-field">
+        <label for="pcAmount">Amount</label>
+        <input pInputText id="pcAmount" type="number" inputmode="decimal" min="0" step="any" [value]="amount ?? ''" (input)="setAmount($any($event.target).value)" />
+      </div>
+      <div class="pc-field">
+        <label for="pcMode">Paid by</label>
+        <select id="pcMode" class="pc-select" [(ngModel)]="mode">
+          @for (option of modes; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+      @if (mode !== 'cash') {
+        <div class="pc-field">
+          <label for="pcRef">Reference (optional)</label>
+          <input pInputText id="pcRef" [(ngModel)]="reference" maxlength="60" autocomplete="off" />
+        </div>
+      }
+      @if (locations.length > 1) {
+        <div class="pc-field">
+          <label for="pcLocation">Received at</label>
+          <select id="pcLocation" class="pc-select" [(ngModel)]="locationId">
+            @for (location of locations; track location.id) {
+              <option [value]="location.id">{{ location.name }}</option>
+            }
+          </select>
+        </div>
+      }
+      @if (credit.openBills.length > 0) {
+        <div class="pc-field">
+          <label for="pcApply">Pay</label>
+          <select id="pcApply" class="pc-select" [(ngModel)]="applyTo" (ngModelChange)="onApplyChange()">
+            <option value="">The oldest credit first</option>
+            @for (bill of credit.openBills; track bill.id) {
+              <option [value]="bill.id">Only bill {{ bill.number }} (owes {{ money(bill.balance) }})</option>
+            }
+          </select>
+        </div>
+      }
+      <div class="pc-field">
+        <label for="pcNote">Note (optional)</label>
+        <input pInputText id="pcNote" [(ngModel)]="note" maxlength="300" autocomplete="off" />
+      </div>
+    </div>
+    @if (collectProblems.length > 0) {
+      <ul class="pc-problems" role="alert">
+        @for (problem of collectProblems; track problem) {
+          <li>{{ problem }}</li>
+        }
+      </ul>
+    }
+  }
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="collectOpen = false" />
+    <p-button type="button" [label]="working ? 'Saving...' : 'Save payment'" [disabled]="working || collectProblems.length > 0" (onClick)="confirmCollect()" />
+  </ng-template>
+</p-dialog>
+<p-dialog header="Void this payment" [modal]="true" [draggable]="false" [visible]="voiding !== null" (visibleChange)="$event ? null : voiding = null"
+  [style]="{ width: '26rem', maxWidth: '95vw' }" [closable]="!working" [closeOnEscape]="!working">
+  @if (voiding) {
+    @if (voidError) {
+      <div class="pc-banner" role="alert">{{ voidError }}</div>
+    }
+    <p>The {{ money(voiding.amount) }} payment is taken off, and the credit goes back on the account.</p>
+    <div class="pc-field">
+      <label for="pcVoidReason">Reason</label>
+      <input pInputText id="pcVoidReason" [(ngModel)]="voidReason" maxlength="300" autocomplete="off" (keydown.enter)="confirmVoid()" />
+    </div>
+  }
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="voiding = null" />
+    <p-button type="button" [label]="working ? 'Saving...' : 'Void payment'" severity="danger" [disabled]="working" (onClick)="confirmVoid()" />
+  </ng-template>
+</p-dialog>
+<p-dialog header="Opening balance" [modal]="true" [draggable]="false" [(visible)]="openingOpen"
+  [style]="{ width: '26rem', maxWidth: '95vw' }" [closable]="!working" [closeOnEscape]="!working">
+  @if (openingError) {
+    <div class="pc-banner" role="alert">{{ openingError }}</div>
+  }
+  <p>What this customer owed before you started using the app. It is paid off first, before their bills.</p>
+  <div class="pc-form">
+    <div class="pc-field">
+      <label for="pcOpening">Amount owed</label>
+      <input pInputText id="pcOpening" type="number" inputmode="decimal" min="0" step="any" [(ngModel)]="openingAmount" />
+    </div>
+    <div class="pc-field">
+      <label for="pcOpeningDate">As of (optional)</label>
+      <input pInputText id="pcOpeningDate" type="date" [(ngModel)]="openingDate" />
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="openingOpen = false" />
+    <p-button type="button" [label]="working ? 'Saving...' : 'Save'" [disabled]="working" (onClick)="confirmOpening()" />
+  </ng-template>
+</p-dialog>

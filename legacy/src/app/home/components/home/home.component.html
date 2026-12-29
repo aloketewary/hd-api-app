@@ -1,0 +1,136 @@
+<div class="app-root-style">
+  <div class="sidenav-root-container">
+    <p-drawer [(visible)]="sidenavVisible" [modal]="isMobileView" [dismissible]="isMobileView" [closeOnEscape]="isMobileView" [showCloseIcon]="false" [blockScroll]="isMobileView" position="left" styleClass="sidenav-main">
+      <p-toolbar styleClass="app-primary-toolbar">
+        <ng-template #start>
+          <div class="p-l-0 ellipsis fx-layout-column fx-layoutalign-center-start">
+            <a [routerLink]="rootLogoUrl"
+            class="no-underline cursor-pointer valign-center p-r-20 col-accent">HardwareDash</a>
+          </div>
+        </ng-template>
+      </p-toolbar>
+      <div class="p-l-10 p-t-10 p-b-10 fx-layout-column fx-layoutalign-center-start fx-layoutgap-10px">
+        <img class="profile-icon-dark" [src]="'../assets/images/custom/avatar_circle_grey_64dp.png'"
+          onerror="this.src='../assets/images/custom/avatar_circle_grey_64dp.png';this.onerror='';"
+          [alt]="$safeNavigationMigration(userProfile?.email)">
+        <!-- <span class="school-font size-14 weight-500">{{userProfile?.email}}</span> -->
+        <div class="fx-layout-row fx-layoutalign-start-center">
+          <span class="school-font size-12 weight-400 m-t--5 ellipsis">{{userProfile?.email}}</span>
+          <span class="spacer"></span>
+          <p-button class="profile-menu" [text]="true" [rounded]="true" ariaLabel="Profile menu"
+            (onClick)="profileMenu.toggle($event)">
+            <ng-template #icon><svg pIcon="chevron-down"></svg></ng-template>
+          </p-button>
+        </div>
+      </div>
+      <p-divider />
+      <ul class="app-nav-list" style="overflow-y: auto; height: 70.5vh; overflow-x: clip;">
+        @for (link of dataHandler.sidenavMenu; track link) {
+          <li [@slideInOut]="link.show ? 'out' : 'in'">
+            @if (checkUrlAccessibleOrNot($safeNavigationMigration(link?.userRole), $safeNavigationMigration(link?.loginType))) {
+              <div>
+                @if (link.isChildAvailable) {
+                  <div class="app-nav-item" role="link" #links [ngClass]="{'bg-route-gradient': routeIsActive($safeNavigationMigration(link?.href))}"
+                    (click)="showHideNavMenu(link)">
+                    <app-svg-icon class="component-viewer-nav" [name]="link.icon"></app-svg-icon>
+                    <span class="ellipsis" [pTooltip]="link.name | translate:locale.language" tooltipPosition="right">
+                    {{ link.name | translate:locale.language}}</span>
+                    @if (!link.isShow) {
+                      <svg pIcon="plus"></svg>
+                    }
+                    @if (link.isShow) {
+                      <svg pIcon="minus"></svg>
+                    }
+                  </div>
+                  <p-divider />
+                  @if (link.isShow) {
+                    <div>
+                      @for (clink of link.child; track clink; let last = $last) {
+                        <div>
+                          @if (checkUrlAccessibleOrNot($safeNavigationMigration(clink?.userRole), $safeNavigationMigration(link?.loginType))) {
+                            <a class="app-nav-item p-l-10" role="link" #links
+                              routerLinkActive="bg-route-gradient" [routerLink]="tenants.link(clink.href)" (click)="onLinkClick()">
+                              <app-svg-icon class="component-viewer-nav" [name]="clink.icon"></app-svg-icon>
+                              <span class="ellipsis" [pTooltip]="clink.name | translate:locale.language" tooltipPosition="right">
+                              {{ clink.name | translate:locale.language}}</span>
+                            </a>
+                          }
+                          <p-divider />
+                        </div>
+                      }
+                    </div>
+                  }
+                } @else {
+                  <a class="app-nav-item" role="link" #links routerLinkActive="active-link" [routerLink]="tenants.link(link.href)"
+                    (click)="onLinkClick()">
+                    <app-svg-icon class="component-viewer-nav" [name]="link.icon"></app-svg-icon>
+                    <span class="ellipsis" [pTooltip]="link.name | translate:locale.language" tooltipPosition="right">
+                    {{ link.name  | translate:locale.language}}</span>
+                  </a>
+                  <p-divider />
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </p-drawer>
+
+    <div class="my-content" id="header-editor-panel" [class.sidenav-docked]="!isMobileView">
+      <p-toolbar styleClass="app-primary-toolbar" [style]="{ minHeight: '64px' }">
+        <ng-template #start>
+          @if (isMobileView) {
+            <p-button type="button" [text]="true" [rounded]="true" ariaLabel="Open menu" (onClick)="sidenavVisible = true">
+              <ng-template #icon><svg pIcon="bars"></svg></ng-template>
+            </p-button>
+          }
+          @if (isMobileView) {
+            <div class="p-l-10 ellipsis fx-layout-column fx-layoutalign-center-start">
+              <a [routerLink]="rootLogoUrl"
+              class="no-underline cursor-pointer valign-center p-r-20 col-accent">{{userProfile}}</a>
+              <span class="school-font size-11 weight-400 m-t--10 col-accent">{{userProfile}}</span>
+            </div>
+          }
+        </ng-template>
+        <ng-template #end>
+          <p-button [text]="true" [rounded]="true" [pTooltip]="'APP.CHANGE_LANGUAGE' | translate:locale.language"
+            tooltipPosition="left" ariaLabel="Language menu" (onClick)="langMenu.toggle($event)">
+            <ng-template #icon><svg pIcon="globe"></svg></ng-template>
+          </p-button>
+          <p-button [text]="true" [rounded]="true" [pTooltip]="'APP.SETTINGS.THEME.BUTTON.TEXT' | translate:locale.language"
+            tooltipPosition="left" [ariaLabel]="'APP.SETTINGS.THEME.BUTTON.TEXT' | translate:locale.language" (onClick)="handleDarkMode()">
+            <ng-template #icon><svg [pIcon]="dataHandler.isDarkMode ? 'moon' : 'sun'"></svg></ng-template>
+          </p-button>
+          @if (isAdmin()) {
+            <p-button [text]="true" [rounded]="true" [pTooltip]="'APP.GOTO_DASHBOARD' | translate:locale.language"
+              tooltipPosition="left" ariaLabel="Dashboard" [routerLink]="tenants.link('/home/admin/dashboard')">
+              <ng-template #icon><svg pIcon="th-large"></svg></ng-template>
+            </p-button>
+          }
+        </ng-template>
+      </p-toolbar>
+      <router-outlet />
+    </div>
+  </div>
+
+  <p-menu #profileMenu [model]="profileMenuItems" [popup]="true" appendTo="body">
+    <ng-template #item let-item>
+      <button type="button" class="app-menu-item" [routerLink]="item.routerLink"
+        (click)="item.command?.({ originalEvent: $event, item: item }); profileMenu.hide()">
+        <svg [pIcon]="item.icon"></svg>
+        <span>{{ item.label | translate:locale.language }}</span>
+      </button>
+    </ng-template>
+  </p-menu>
+
+  <p-menu #langMenu [model]="languageMenuItems" [popup]="true" appendTo="body">
+    <ng-template #item let-item>
+      <button type="button" class="app-menu-item" (click)="switchLanguage(item.locale); langMenu.hide()">
+        @if (item.locale.language === locale.language) {
+          <svg pIcon="check"></svg>
+        }
+        <span>{{ item.label | translate:locale.language }}</span>
+      </button>
+    </ng-template>
+  </p-menu>
+</div>

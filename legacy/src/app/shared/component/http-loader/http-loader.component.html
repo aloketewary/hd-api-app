@@ -1,0 +1,9 @@
+<div [class.loader-hidden]="!show">
+  <div class="loader-overlay">
+    <div>
+      @if (show) {
+        <p-progressbar mode="indeterminate" styleClass="app-warn-progress" [style]="{ height: '4px' }" />
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,84 @@
+// Leaves room under the last row so the floating action button never covers it.
+:host {
+  display: block;
+  padding-block-end: 5.5rem;
+}
+.parties-filters {
+  align-items: flex-end;
+}
+.parties-search {
+  flex: 1 1 16rem;
+  max-inline-size: 24rem;
+}
+:host ::ng-deep .parties-select {
+  min-inline-size: 11rem;
+}
+.parties-include {
+  min-block-size: 2.5rem;
+}
+.parties-scroll {
+  overflow-x: auto;
+}
+.parties-name {
+  font-weight: 500;
+}
+.is-inactive .parties-name {
+  color: var(--p-text-muted-color);
+}
+.parties-kinds {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.parties-actions {
+  white-space: nowrap;
+  text-align: end;
+  p-button + p-button {
+    margin-inline-start: 0.375rem;
+  }
+}
+.parties-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0 0.25rem;
+}
+.parties-pager {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+.parties-kind-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+/* On a phone each row becomes a small card, so Edit and Deactivate are never hidden behind a sideways scroll. */
+@media (max-width: 639.98px) {
+  :host ::ng-deep .parties-table {
+    thead {
+      display: none;
+    }
+    tbody tr {
+      display: grid;
+      gap: 0.25rem;
+      padding: 0.75rem 0.5rem;
+      border-block-end: 1px solid var(--platform-border);
+    }
+    tbody td {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    tbody td[data-label]::before {
+      content: attr(data-label) ': ';
+      color: var(--p-text-muted-color);
+      font-size: 0.8125rem;
+    }
+    tbody td.parties-actions {
+      margin-block-start: 0.5rem;
+      text-align: start;
+    }
+  }
+}

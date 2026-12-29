@@ -1,0 +1,65 @@
+<app-platform-page-header eyebrow="Workspace" heading="Branding" intro="The name, colour and logo people see on the sign-in page and in the header of your workspace." />
+<section class="settings">
+  @if (loadError) {
+    <div class="pf-banner" role="alert">{{ loadError }}</div>
+  }
+  @if (saveError) {
+    <div class="pf-banner" role="alert">{{ saveError }}</div>
+  }
+
+  @if (loading) {
+    <p class="pf-hint is-tight" role="status">Loading.</p>
+  } @else {
+    <form class="settings-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="settings-field">
+        <label for="appName">Display name</label>
+        <input pInputText id="appName" formControlName="appName" autocomplete="off" placeholder="Leave empty to use the company name"
+          [attr.aria-invalid]="form.controls['appName'].invalid ? 'true' : null" />
+        @if (form.controls['appName'].invalid && form.controls['appName'].touched) {
+          <small class="pf-error">Use 60 characters at most.</small>
+        }
+      </div>
+
+      <fieldset class="settings-field settings-color">
+        <legend>Primary colour</legend>
+        <label class="settings-check">
+          <input type="checkbox" formControlName="useDefaultColor" />
+          <span>Use the default colour</span>
+        </label>
+        <div class="settings-color-row">
+          <input type="color" id="primaryColor" formControlName="primaryColor" aria-label="Primary colour" />
+          <code>{{ form.controls['useDefaultColor'].value ? 'default' : form.controls['primaryColor'].value }}</code>
+        </div>
+      </fieldset>
+
+      <div class="settings-field">
+        <span id="logo-label">Logo</span>
+        <div class="settings-logo" aria-labelledby="logo-label">
+          @if (shownLogo; as logo) {
+            <img class="settings-logo-image" [src]="logo" alt="Current logo" />
+          } @else {
+            <span class="pf-hint is-tight">No logo.</span>
+          }
+        </div>
+        <div class="settings-actions">
+          <label class="settings-file">
+            <span class="settings-file-button">Choose image</span>
+            <input #logoInput class="settings-file-input" type="file" accept="image/png,image/jpeg,image/webp"
+              aria-label="Choose a logo image" (change)="onLogoChosen(logoInput)" />
+          </label>
+          @if (shownLogo) {
+            <p-button type="button" label="Remove logo" severity="secondary" [outlined]="true" (onClick)="clearLogo()" />
+          }
+        </div>
+        <small class="pf-hint is-tight">PNG, JPEG or WebP, 1 MB at most.</small>
+        @if (logoError) {
+          <small class="pf-error" role="alert">{{ logoError }}</small>
+        }
+      </div>
+
+      <div class="settings-actions">
+        <p-button type="submit" [label]="saving ? 'Saving...' : 'Save branding'" [disabled]="saving" />
+      </div>
+    </form>
+  }
+</section>

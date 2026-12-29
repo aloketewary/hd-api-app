@@ -1,0 +1,265 @@
+// Colours: primary comes from Optimus CSS variables (--p-primary-N); accent and warn come from
+// the custom properties declared in variables/_palettes.scss (--app-accent-N, --app-warn-N).
+// Literal Sass maps are used only where lightness() needs a real colour value.
+@mixin app-sidemenu() {
+  $outer: var(--p-primary-400);
+  $outer-light: var(--p-primary-300);
+  .active-link {
+    background-color: var(--app-accent-500) !important;
+    color: set-text-color(rgba($color: #ffffff, $alpha: 1)) !important;
+    border-bottom: 2px thin var(--p-primary-600);
+    border-top: 2px thin var(--p-primary-600);
+  }
+  .bg {
+    &-route {
+      &-gradient {
+        background: gradient(var(--app-accent-500), var(--app-accent-700));
+        color: gradient-color(map-get($accent-palette, 500));
+      }
+    }
+  }
+  $colors: (
+    50,
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900,
+    A100,
+    A200,
+    A400,
+    A700
+  );
+  $primary-shades: (
+    50,
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900,
+    950
+  );
+  @each $color in $colors {
+    .col {
+      &-accent-#{$color} {
+        color: var(--app-accent-#{$color}) !important;
+      }
+      &-warn-#{$color} {
+        color: var(--app-warn-#{$color}) !important;
+      }
+    }
+    .bg {
+      &-accent-#{$color} {
+        background: var(--app-accent-#{$color}) !important;
+        color: set-text-color(map-get($accent-palette, $color)) !important;
+      }
+      &-warn-#{$color} {
+        background: var(--app-warn-#{$color}) !important;
+        color: set-text-color(map-get($warn-palette, $color)) !important;
+      }
+    }
+  }
+  @each $color in $primary-shades {
+    .col-primary-#{$color} {
+      color: var(--p-primary-#{$color}) !important;
+    }
+    .bg-primary-#{$color} {
+      background: var(--p-primary-#{$color}) !important;
+      color: set-text-color(map-get($primary-palette, $color)) !important;
+    }
+  }
+  .col {
+    &-primary {
+      color: var(--app-text-primary) !important;
+    }
+    &-accent {
+      color: var(--app-accent-500) !important;
+    }
+  }
+  .bg {
+    &-primary {
+      background: var(--p-primary-500) !important;
+      &-light {
+        background: var(--p-primary-500) !important;
+        color: #ffffff !important;
+      }
+      &-dark {
+        background: var(--p-primary-500) !important;
+        color: #000000 !important;
+      }
+    }
+    &-accent {
+      &-light {
+        background: var(--app-accent-A200) !important;
+        color: #ffffff !important;
+      }
+      &-dark {
+        background: var(--app-accent-300) !important;
+        color: #000000 !important;
+      }
+      &-new {
+        background: var(--app-accent-A100);
+        color: #000000;
+      }
+      &-border {
+        border-color: var(--app-accent-A200) !important;
+      }
+    }
+    &-warn {
+      background: var(--app-warn-500) !important;
+      color: #ffffff !important;
+    }
+  }
+  .pagination .pagination-number.current-number {
+    background: var(--p-primary-500) !important;
+    color: #fff;
+  }
+  #outer .out,
+  .out-sm {
+    .avatar,
+    .message {
+      background-color: $outer;
+      color: white;
+    }
+    .message:before {
+      border-color: $outer transparent transparent transparent;
+    }
+  }
+  .active-chat {
+    background: $outer;
+    color: white;
+    &:hover {
+      background: $outer-light;
+      color: white;
+    }
+  }
+  .error-header {
+    text-align: center;
+    font-size: 15em;
+    font-weight: 100;
+    text-shadow: var(--p-primary-900) 1px 1px,
+      var(--p-primary-900) 2px 2px, var(--p-primary-900) 3px 3px,
+      var(--p-primary-800) 4px 4px, var(--p-primary-800) 5px 5px,
+      var(--p-primary-800) 6px 6px, var(--p-primary-800) 7px 7px,
+      var(--p-primary-700) 8px 8px, var(--p-primary-700) 9px 9px,
+      var(--p-primary-700) 10px 10px, var(--p-primary-700) 11px 11px,
+      var(--p-primary-600) 12px 12px, var(--p-primary-600) 13px 13px,
+      var(--p-primary-600) 14px 14px, var(--p-primary-600) 15px 15px,
+      var(--p-primary-500) 16px 16px, var(--p-primary-500) 17px 17px,
+      var(--p-primary-500) 18px 18px, var(--p-primary-500) 19px 19px;
+  }
+  .inner-login-sidenav-content {
+    overflow: auto;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: 0;
+    background: linear-gradient(
+      to bottom,
+      var(--p-primary-700),
+      var(--p-primary-900)
+    );
+  }
+  .logo-font {
+    color: var(--app-accent-A700);
+    -ms-transform: scale(4, 4);
+    -webkit-transform: scale(4, 4);
+    transform: scale(4, 4);
+  }
+  .my-profile-image {
+    width: 140px;
+    height: 137px;
+    border: 1px solid var(--p-primary-800);
+    position: relative;
+    left: 16px;
+    border-radius: 50%;
+  }
+  .info-header {
+    font-size: 17px !important;
+  }
+  .hrline {
+    border: 1px solid #ccc;
+    margin: 0px 10px 0px 10px;
+  }
+  // .demo2 {
+  //   __<<ngThemingMigrationEscapedComment0>>__
+  // }
+  .special-date {
+    background-color: green;
+  }
+  .marginTop {
+    margin-top: 10px;
+  }
+  .matlineheight {
+    height: 35px !important;
+  }
+  .myview-profile-image {
+    width: 160px;
+    height: 160px;
+    border: 1px solid var(--p-primary-800);
+    position: relative;
+    left: 16px;
+    border-radius: 50%;
+    margin-top: 20px;
+  }
+  .card-view {
+    background: transparent;
+  }
+  .formfieldview {
+    width: 100%;
+  }
+  .container1 {
+    background: white;
+    margin: 5px;
+  }
+  #lab-camera {
+    border-radius: 12px;
+    font-size: 27px;
+    position: relative;
+    top: 64px;
+    left: -30px;
+    background-color: #ffffff;
+    color: var(--app-accent-A200);
+    cursor: pointer;
+  }
+  .loading-slide .slide {
+    position: absolute;
+    width: 25%;
+    height: 5px;
+    background: var(--app-accent-A200);
+    animation: slide 2s infinite;
+  }
+  .card-two {
+    header {
+      background-color: var(--app-accent-A200);
+    }
+    .contacts {
+      a {
+        color: var(--app-accent-A200);
+      }
+      .fa {
+        border: 2px solid var(--app-accent-A200);
+        &::after {
+          background: var(--app-accent-A200);
+        }
+      }
+    }
+  }
+}
+
+@function set-text-color($color) {
+  @if (lightness($color) > 50) {
+    @return #000000; // Lighter backgorund, return dark color
+  } @else {
+    @return #ffffff; // Darker background, return light color
+  }
+}

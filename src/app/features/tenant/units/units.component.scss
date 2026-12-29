@@ -1,0 +1,37 @@
+.units {
+  display: grid;
+  grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+
+  &.is-read-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+:host ::ng-deep .units-select {
+  width: 100%;
+}
+
+.units-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.units-row-actions {
+  text-align: right;
+  white-space: nowrap;
+  p-button + p-button {
+    margin-inline-start: 0.375rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .units {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.units-local {
+  color: var(--p-text-muted-color);
+}

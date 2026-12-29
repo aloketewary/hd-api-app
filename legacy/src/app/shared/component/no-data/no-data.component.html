@@ -1,0 +1,10 @@
+<div class="fx-layout-column fx-layoutalign-center-center">
+  <span class="school-font size-35">
+    @if (icon) {
+      <svg [pIcon]="icon" class="big-icon"></svg>
+    }
+  </span>
+  <div class="flex-full school-font size-20 weight-500 fx-layout-row fx-layoutalign-center-center">
+    {{!transMessage ? message : message | translate:locale.language}}
+  </div>
+</div>

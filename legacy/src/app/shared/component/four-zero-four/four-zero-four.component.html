@@ -1,0 +1,11 @@
+<div class="inner-error-sidenav-content col-accent">
+    <div class="p-b-1em">
+        <div class="fx-layout-column fx-layoutalign-center-center">
+            <span class="error-header">{{errorCode}}</span>
+            <p class="col-primary">{{errorMessage}}</p>
+            <p-button severity="primary" (onClick)="navigateTo()" label="Go back in initial page, is better.">
+              <ng-template #icon><svg pIcon="home"></svg></ng-template>
+            </p-button>
+        </div>
+    </div>
+</div>

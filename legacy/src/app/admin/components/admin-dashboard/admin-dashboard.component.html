@@ -1,0 +1,62 @@
+<div class="inner-sidenav-content">
+  <div class="p-b-0">
+    <div class="dashboard-info-div fx-layout-row fx-layout-xs-column fx-layoutalign-lt-lg-space-evenly fx-layoutalign-start fx-layoutwrap-on" cdkDropList (cdkDropListDropped)="drop($event)">
+      @for (dInfo of dashboardDataList; track dInfo) {
+        @if (dInfo.isEnable) {
+          <p-card [@flipState]="dInfo.flip"
+            [ngClass]="{'box':true, 'dashboard-info-card': isMobileView, 'dashboard-info-card-gt-xs': !isMobileView}"
+            (click)="redirectTo(dInfo)" cdkDrag class="fx-flex-90 fx-flex-gt-xs-46 fx-flex-gt-sm-30 fx-flex-gt-md-23">
+            <div *cdkDragPreview [innerHtml]="dInfo.name | translate:locale.language"> </div>
+            @if (dInfo.flip === 'inactive') {
+              <div class="box-side box-front fx-layout-row fx-layoutalign-start-center">
+                <span class="spacer"></span>
+                <p-button [text]="true" [rounded]="true" (onClick)="$event.stopPropagation();toggleFlip(dInfo)">
+                  <ng-template #icon><svg pIcon="ellipsis-v"></svg></ng-template>
+                </p-button>
+              </div>
+            }
+            @if (dInfo.flip === 'inactive') {
+              <div class="box-side box-front">
+                <div class="fx-layout-column fx-layoutalign-center-center">
+                  @if (dInfo.icon) {
+                    <div class="icon-gt-xs m-t-20">
+                      <app-svg-icon [name]="dInfo.icon" class="dash-icon-gt-xs m-b-10 col-accent"></app-svg-icon>
+                    </div>
+                  }
+                  @if ((!dInfo.icon && dInfo.imageUrl)) {
+                    <div class="icon-gt-xs m-t-10 dashboard-icon-dark">
+                      <img onerror="this.src='../assets/images/custom/avatar_circle_grey_64dp.png';this.onerror='';"
+                        [src]="getImgUrl(dInfo.imageUrl)" alt="dInfo?.name" />
+                    </div>
+                  }
+                  <div class="content ellipsis flex-full">
+                    <div class="number-gt-xs ellipsis">{{getTheDataToBeShown($safeNavigationMigration(dInfo?.processName))}}</div>
+                  </div>
+                </div>
+              </div>
+            }
+            <p-divider />
+            @if (dInfo.flip === 'inactive') {
+              <div class="p-t--10 p-r-10 p-b-10 p-l-25 box-side box-front">
+                <span [innerHtml]="dInfo.name | translate:locale.language"></span>
+              </div>
+            }
+            @if (dInfo.flip === 'active') {
+              <div class="box-side box-back fx-layout-row fx-layoutalign-start-center">
+                <span class="spacer"></span>
+                <p-button [text]="true" [rounded]="true" (onClick)="$event.stopPropagation();toggleFlip(dInfo)">
+                  <ng-template #icon><svg pIcon="times"></svg></ng-template>
+                </p-button>
+              </div>
+            }
+            @if (dInfo.flip === 'active') {
+              <div class="box-side box-back m-l-10 m-r-10 m-b-10 m-t-10">
+                <span class="font-nor-14-500" [innerHtml]="dInfo.info"></span>
+              </div>
+            }
+          </p-card>
+        }
+      }
+    </div>
+  </div>
+</div>

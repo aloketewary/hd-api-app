@@ -1,0 +1,74 @@
+.platform-login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.platform-login-card {
+  width: min(100%, 24rem);
+}
+
+.platform-login-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.platform-login-header {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+}
+
+.platform-login-logo {
+  width: 2rem;
+  height: 2rem;
+}
+
+.platform-login-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.platform-login-lead {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.platform-field {
+  display: grid;
+  gap: 0.5rem;
+
+  input {
+    width: 100%;
+  }
+}
+
+.platform-password {
+  width: 100%;
+}
+
+.platform-toggle {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  display: inline-flex;
+}
+
+.platform-banner {
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  color: var(--p-red-600, #c0262d);
+}
+
+.platform-error {
+  color: var(--p-red-600, #c0262d);
+}
+
+:host ::ng-deep .platform-submit {
+  width: 100%;
+}

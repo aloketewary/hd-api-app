@@ -1,0 +1,122 @@
+<div class="rt">
+  @if (bill) {
+    <a class="rt-back" [routerLink]="tenants.link('/home/bills/' + bill.id)">Back to {{ bill.number }}</a>
+  } @else {
+    <a class="rt-back" [routerLink]="tenants.link('/home/bills')">All bills</a>
+  }
+  @if (loading) {
+    <p class="rt-hint" role="status">Loading the bill.</p>
+  } @else if (loadError) {
+    <div class="rt-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  } @else if (notFound || !bill) {
+    <div class="rt-empty">
+      <p class="rt-empty-title">This bill was not found</p>
+      <p class="rt-hint">It may belong to another location, or you may not be allowed to see it.</p>
+    </div>
+  } @else if (bill.status !== 'final') {
+    <div class="rt-empty">
+      <p class="rt-empty-title">A void bill cannot take returns</p>
+    </div>
+  } @else if (!open) {
+    <div class="rt-empty">
+      <p class="rt-empty-title">Everything on {{ bill.number }} has already been returned</p>
+    </div>
+  } @else {
+    <header>
+      <h1 class="rt-title">Return items from {{ bill.number }}</h1>
+      <p class="rt-hint">
+        {{ bill.party ? bill.party.name : 'Walk-in customer' }}. Each item goes back at the price it was sold for, with its share of the discount and tax.
+      </p>
+    </header>
+    @if (saveError) {
+      <div class="rt-banner" role="alert">{{ saveError }}</div>
+    }
+    <section class="rt-panel" aria-label="Items to return">
+      <div class="rt-bar">
+        <p-button type="button" label="Return everything left" severity="secondary" size="small" (onClick)="fillAll()" />
+        <p-button type="button" label="Clear" severity="secondary" size="small" (onClick)="clear()" />
+      </div>
+      <div class="rt-scroll">
+        <table class="rt-table">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col" class="rt-num">Sold</th>
+              <th scope="col" class="rt-num">Returned</th>
+              <th scope="col">Return</th>
+              <th scope="col">Back on the shelf</th>
+              <th scope="col" class="rt-num">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows; track row.item.lineNo; let i = $index) {
+              <tr [class.is-done]="row.left === 0">
+                <td>{{ row.item.productName }}{{ row.item.variantName ? ' ' + row.item.variantName : '' }}</td>
+                <td class="rt-num" data-label="Sold">{{ qtyText(row.item.quantity) }} {{ row.item.unitSymbol }}</td>
+                <td class="rt-num" data-label="Returned">{{ row.item.returnedQuantity > 0 ? qtyText(row.item.returnedQuantity) : '-' }}</td>
+                <td data-label="Return">
+                  @if (row.left > 0) {
+                    <input pInputText class="rt-qty" type="text" inputmode="decimal" autocomplete="off" [id]="'rtQty' + i"
+                      [(ngModel)]="row.qty" [attr.aria-label]="'Quantity to return of ' + row.item.productName"
+                      [attr.aria-invalid]="rowError(row) ? 'true' : null" [attr.aria-describedby]="rowError(row) ? 'rtErr' + i : null" />
+                    <span class="rt-left">of {{ qtyText(row.left) }} {{ row.item.unitSymbol }}</span>
+                    @if (rowError(row); as error) {
+                      <small class="rt-error" [id]="'rtErr' + i">{{ error }}</small>
+                    }
+                  } @else {
+                    <span class="rt-left">All returned</span>
+                  }
+                </td>
+                <td data-label="Back on the shelf">
+                  @if (row.left > 0) {
+                    <label class="rt-check">
+                      <input type="checkbox" [(ngModel)]="row.restock" [attr.aria-label]="'Put ' + row.item.productName + ' back in stock'" />
+                      <span>Put back in stock</span>
+                    </label>
+                  }
+                </td>
+                <td class="rt-num" data-label="Value">{{ amounts(row).total > 0 ? money(amounts(row).total) : '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="rt-panel rt-sum" aria-label="Summary">
+      <div class="rt-field">
+        <label for="rtReason">Reason</label>
+        <input pInputText id="rtReason" [(ngModel)]="reason" maxlength="300" autocomplete="off"
+          [attr.aria-invalid]="reasonError ? 'true' : null" [attr.aria-describedby]="reasonError ? 'rtReason-error' : null" />
+        @if (reasonError; as error) {
+          <small class="rt-error" id="rtReason-error">{{ error }}</small>
+        }
+      </div>
+      <dl class="rt-totals">
+        <div class="rt-grand"><dt>Value of the items</dt><dd>{{ money(value) }}</dd></div>
+        @if (split.applied > 0) {
+          <div><dt>Cancels credit the customer owed</dt><dd>{{ money(split.applied) }}</dd></div>
+        }
+        @if (split.refund > 0) {
+          <div><dt>Paid back to the customer</dt><dd>{{ money(split.refund) }}</dd></div>
+        }
+      </dl>
+      @if (split.refund > 0) {
+        <div class="rt-field">
+          <label for="rtMode">Refund paid by</label>
+          <select id="rtMode" class="rt-select" [(ngModel)]="refundMode">
+            @for (mode of modes; track mode.value) {
+              <option [ngValue]="mode.value">{{ mode.label }}</option>
+            }
+          </select>
+        </div>
+      }
+      <p class="rt-hint">A return cannot be undone, and the bill can no longer be voided once it has one.</p>
+      <div class="rt-actions">
+        <p-button type="button" [label]="saving ? 'Saving...' : 'Make the return'" [disabled]="saving || value <= 0" (onClick)="save()" />
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,39 @@
+<p-dialog [header]="'Subscription: ' + (subscription()?.name ?? '')" [modal]="true" [draggable]="false"
+  [(visible)]="visible" [style]="{ width: '30rem', maxWidth: '95vw' }" [closable]="!saving">
+  @if (error) {
+    <div class="banner" role="alert">{{ error }}</div>
+  }
+  <form class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="subPlan">Plan</label>
+      <p-select inputId="subPlan" formControlName="planCode" [options]="planOptions" optionLabel="label"
+        optionValue="value" appendTo="body" styleClass="w-full" />
+    </div>
+    <div class="field">
+      <label for="subStatus">Status</label>
+      <p-select inputId="subStatus" formControlName="status" [options]="statusOptions" optionLabel="label"
+        optionValue="value" appendTo="body" styleClass="w-full" />
+    </div>
+    <div class="dates">
+      <div class="field">
+        <label for="subTrialEnd">Trial ends</label>
+        <input pInputText id="subTrialEnd" type="date" formControlName="trialEndsAt" />
+      </div>
+      <div class="field">
+        <label for="subPeriodEnd">Paid until</label>
+        <input pInputText id="subPeriodEnd" type="date" formControlName="currentPeriodEnd" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="subNotes">Note</label>
+      <textarea pInputText id="subNotes" rows="3" formControlName="notes" maxlength="500"
+        placeholder="For example: paid by bank transfer"></textarea>
+      <small class="hint">Only platform admins see this. Nothing here bills the workspace.</small>
+    </div>
+    <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+  </form>
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Cancel" severity="secondary" [disabled]="saving" (onClick)="visible.set(false)" />
+    <p-button type="button" [label]="saving ? 'Saving...' : 'Save'" [disabled]="saving" (onClick)="save()" />
+  </ng-template>
+</p-dialog>

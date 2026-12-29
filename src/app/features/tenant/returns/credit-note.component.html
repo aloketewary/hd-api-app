@@ -1,0 +1,95 @@
+<div class="cn">
+  <a class="cn-back bd-noprint" [routerLink]="tenants.link('/home/returns')">All returns</a>
+  @if (loading) {
+    <p class="cn-hint" role="status">Loading the credit note.</p>
+  } @else if (loadError) {
+    <div class="cn-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  } @else if (notFound || !note) {
+    <div class="cn-empty">
+      <p class="cn-empty-title">This credit note was not found</p>
+      <p class="cn-hint">It may belong to another location, or you may not be allowed to see it.</p>
+    </div>
+  } @else {
+    <div class="cn-actions bd-noprint">
+      <p-button type="button" label="Print A4" severity="secondary" (onClick)="print('a4')" />
+      <p-button type="button" label="Print receipt" severity="secondary" (onClick)="print('receipt')" />
+      <a class="cn-link" [routerLink]="tenants.link('/home/bills/' + note.bill.id)">Open bill {{ note.bill.number }}</a>
+    </div>
+    <article class="bill-sheet" aria-label="Credit note">
+      <header class="bs-head">
+        <div>
+          @if (note.workspace.name) {
+            <p class="bs-strong">{{ note.workspace.name }}</p>
+          }
+          @if (note.workspace.gstin) {
+            <p class="bs-line">GSTIN {{ note.workspace.gstin }}</p>
+          }
+          <p class="bs-label">Credit note</p>
+          <h1 class="bs-number">{{ note.number }}</h1>
+          <p class="bs-line">{{ stamp(note.createdAt) }}{{ note.createdBy ? ' · ' + note.createdBy : '' }}</p>
+          <p class="bs-line">Against bill {{ note.bill.number }}</p>
+          <p class="bs-line">{{ place() }}</p>
+        </div>
+        @if (note.party) {
+          <div class="bs-party">
+            <p class="bs-label">Credited to</p>
+            <p class="bs-strong">{{ note.party.name }}</p>
+            @if (note.party.phone) {
+              <p class="bs-line">{{ note.party.phone }}</p>
+            }
+            @if (partyAddress()) {
+              <p class="bs-line">{{ partyAddress() }}</p>
+            }
+            @if (note.party.gstin) {
+              <p class="bs-line">GSTIN {{ note.party.gstin }}</p>
+            }
+          </div>
+        }
+      </header>
+      <p class="bs-line">Reason: {{ note.reason }}</p>
+      <table class="bs-items">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col" class="bs-num">Qty</th>
+            <th scope="col" class="bs-num">Value</th>
+            <th scope="col" class="bs-num">Tax</th>
+            <th scope="col" class="bs-num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of note.items; track item.lineNo) {
+            <tr>
+              <td>
+                {{ item.productName }}{{ item.variantName ? ' ' + item.variantName : '' }}
+                @if (!item.restock) {
+                  <span class="bs-label bd-noprint">Not put back in stock</span>
+                }
+              </td>
+              <td class="bs-num">{{ qty(item.quantity) }} {{ item.unitSymbol }}</td>
+              <td class="bs-num">{{ money(item.lineNet) }}</td>
+              <td class="bs-num">{{ item.lineTax > 0 ? money(item.lineTax) + ' (' + item.taxRatePct + '%)' : '-' }}</td>
+              <td class="bs-num">{{ money(item.lineTotal) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <dl class="bs-totals">
+        <div><dt>Items</dt><dd>{{ money(note.subtotal) }}</dd></div>
+        @if (note.taxTotal > 0) {
+          <div><dt>Tax</dt><dd>{{ money(note.taxTotal) }}</dd></div>
+        }
+        <div class="bs-grand"><dt>Credit note total</dt><dd>{{ money(note.grandTotal) }}</dd></div>
+        @if (note.appliedAmount > 0) {
+          <div><dt>Cancelled what the customer owed</dt><dd>{{ money(note.appliedAmount) }}</dd></div>
+        }
+        @if (note.refundAmount > 0) {
+          <div><dt>Paid back ({{ modeLabel(note.refundMode) }})</dt><dd>{{ money(note.refundAmount) }}</dd></div>
+        }
+      </dl>
+    </article>
+  }
+</div>

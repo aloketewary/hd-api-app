@@ -1,0 +1,115 @@
+.platform-page {
+  min-height: 100dvh;
+}
+
+.platform-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--p-content-border-color, rgba(128, 128, 128, 0.3));
+}
+
+.platform-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.platform-brand-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.platform-heading {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.platform-content {
+  display: grid;
+  grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.platform-section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.platform-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.platform-section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.platform-hint {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.platform-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.platform-field {
+  display: grid;
+  gap: 0.375rem;
+
+  input {
+    width: 100%;
+  }
+}
+
+.platform-error {
+  color: var(--p-red-600, #c0262d);
+}
+
+.platform-banner {
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  color: var(--p-red-600, #c0262d);
+}
+
+.platform-status {
+  font-weight: 500;
+
+  &.is-suspended {
+    color: var(--p-red-600, #c0262d);
+  }
+}
+
+.platform-row-actions {
+  text-align: right;
+}
+
+.platform-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .platform-content {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+}

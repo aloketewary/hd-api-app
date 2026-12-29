@@ -1,0 +1,105 @@
+@use 'app/features/platform/platform-ui';
+@use 'app/features/auth-ui';
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--p-content-background, #ffffff);
+  color: var(--p-text-color, #18181b);
+}
+
+// Dark mode is a class on <html>, set by ThemeService. Optimus reads it through darkModeSelector.
+:root {
+  color-scheme: light;
+  // Shared by the platform pages and their dialogs (dialogs may render outside the page element).
+  --platform-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --platform-border: var(--p-content-border-color, rgba(128, 128, 128, 0.3));
+  --platform-card: var(--p-content-background, #fff);
+  --platform-hover: var(--p-content-hover-background, rgba(128, 128, 128, 0.12));
+  // Text on the page background: primary shade 800 in light mode (6.4:1), 400 in dark mode. Shade 500 is 1.8:1 on white.
+  // Secondary text that sits directly on the grey canvas (cards are white, where the theme muted color is fine).
+  --platform-muted: light-dark(#5b5b66, var(--p-text-muted-color, #a1a1aa));
+  --platform-canvas: light-dark(#f4f5f7, #0c0c0e);
+  --platform-tone-good: light-dark(#15803d, #4ade80);
+  --platform-tone-warn: light-dark(#b45309, #fbbf24);
+  --platform-tone-bad: light-dark(#c0262d, #f87171);
+  --platform-tone-neutral: light-dark(#9ca3af, #6b7280);
+  --platform-accent: light-dark(var(--p-primary-800, #7f5700), var(--p-primary-400, #fbc530));
+  // Shape and elevation. Components use these, not literal values, so one edit restyles every surface.
+  --platform-radius-sm: 10px;
+  --platform-radius-md: 14px;
+  --platform-radius-lg: 20px;
+  --platform-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -18px rgba(15, 23, 42, 0.18);
+  --platform-shadow-float: 0 12px 28px -10px rgba(15, 23, 42, 0.5);
+  --platform-shadow-overlay: 0 24px 60px -24px rgba(15, 23, 42, 0.45);
+}
+
+:root.app-dark-theme {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+// Printing a bill: the page shows the bill sheet only. The bill page adds print-bill (and print-a4 or print-receipt)
+// to <body> while printing, and sets the paper size with an @page rule.
+@media print {
+  body.print-bill {
+    background: #fff;
+    color: #000;
+    app-tenant-shell .bar,
+    app-tenant-shell .side,
+    app-tenant-shell .skip-link,
+    .bd-noprint,
+    .p-toast,
+    .p-drawer,
+    .p-dialog-mask {
+      display: none !important;
+    }
+    app-tenant-shell .shell {
+      position: static !important;
+      display: block !important;
+      overflow: visible !important;
+    }
+    app-tenant-shell .content {
+      overflow: visible !important;
+      background: #fff !important;
+    }
+    .pf-page {
+      max-inline-size: none;
+      padding: 0;
+    }
+    .pf-card {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .bill-sheet {
+      border: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      color: #000 !important;
+      overflow: visible !important;
+      * {
+        color: #000 !important;
+      }
+    }
+  }
+  body.print-receipt .bill-sheet {
+    max-inline-size: 74mm;
+    font-size: 11px;
+    .bs-items th:nth-child(3),
+    .bs-items td:nth-child(3),
+    .bs-items th:nth-child(4),
+    .bs-items td:nth-child(4) {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,224 @@
+<div class="stock">
+  <header class="stock-head">
+    <div>
+      <h1 class="stock-title">Stock</h1>
+      <p class="stock-lead">
+        @if (summary) {
+          {{ summary.variants }} {{ summary.variants === 1 ? 'item' : 'items' }} in {{ summary.locations }}
+          {{ summary.locations === 1 ? 'location' : 'locations' }}.
+        }
+        Rows that need attention are listed first.
+      </p>
+    </div>
+  </header>
+
+  <section class="stock-panel" aria-label="Stock list">
+    <div class="stock-toolbar">
+      <div class="stock-field stock-search">
+        <label for="stockSearch">Search</label>
+        <input pInputText id="stockSearch" type="search" autocomplete="off" placeholder="Name, variant or code"
+          [value]="search" (input)="onSearch($any($event.target).value)" />
+      </div>
+      <div class="stock-field">
+        <label for="stockLocation">Location</label>
+        <p-select inputId="stockLocation" [options]="locationOptions" optionLabel="name" optionValue="id"
+          [ngModel]="locationId" (ngModelChange)="setLocation($event)" [ngModelOptions]="{ standalone: true }"
+          appendTo="body" styleClass="stock-select" />
+      </div>
+    </div>
+
+    <div class="stock-chips" role="group" aria-label="Show">
+      @for (filter of filters; track filter.value) {
+        <button type="button" class="stock-chip" [class.is-alert]="filter.value !== 'all'"
+          [attr.aria-pressed]="status === filter.value" (click)="setStatus(filter.value)">
+          {{ filter.label }}
+          @if (summary && filter.value === 'out') {
+            <span class="stock-chip-count">{{ summary.outVariants }}</span>
+          }
+          @if (summary && filter.value === 'low') {
+            <span class="stock-chip-count">{{ summary.lowVariants }}</span>
+          }
+        </button>
+      }
+    </div>
+    @if (summaryError) {
+      <p class="stock-hint" role="status">The counts above could not be loaded. The list still works.</p>
+    }
+
+    @if (loadError) {
+      <div class="stock-banner" role="alert">
+        <span>{{ loadError }}</span>
+        <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+      </div>
+    }
+
+    @if (loading) {
+      <p class="stock-hint" role="status">Loading stock.</p>
+    } @else if (rows.length > 0) {
+      <div class="stock-scroll">
+        <p-table [value]="rows" dataKey="variantId" styleClass="stock-table">
+          <ng-template pTemplate="header">
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Where</th>
+              <th scope="col" class="stock-num">In stock</th>
+              <th scope="col" class="stock-num">Reorder at</th>
+              <th scope="col">Status</th>
+              @if (canManage) {
+                <th scope="col"><span class="stock-visually-hidden">Actions</span></th>
+              }
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-row>
+            <tr>
+              <td>
+                <span class="stock-name">{{ itemName(row) }}</span>
+                @if (row.localName) {
+                  <span class="stock-local">({{ row.localName }})</span>
+                }
+                @if (row.code) {
+                  <span class="stock-code">{{ row.code }}</span>
+                }
+              </td>
+              <td>
+                {{ row.locationName }}
+                <span class="stock-kind">{{ row.locationKind === 'warehouse' ? 'Warehouse' : 'Store' }}</span>
+              </td>
+              <td class="stock-num">{{ quantity(row.quantity) }} {{ row.unitSymbol }}</td>
+              <td class="stock-num">
+                @if (row.reorderLevel > 0) {
+                  {{ quantity(row.reorderLevel) }} {{ row.unitSymbol }}
+                } @else {
+                  <span class="stock-muted">Not tracked</span>
+                }
+              </td>
+              <td>
+                <span class="stock-badge" [class.is-out]="row.status === 'out'" [class.is-low]="row.status === 'low'">
+                  {{ statusLabel(row.status) }}
+                </span>
+                @if (statusNote(row.status, row.quantity, row.reorderLevel); as note) {
+                  <span class="stock-note">{{ note }}</span>
+                }
+              </td>
+              @if (canManage) {
+                <td class="stock-actions">
+                  <p-button type="button" severity="secondary" label="Count" [attr.aria-label]="'Count ' + itemName(row) + ' at ' + row.locationName"
+                    (onClick)="openCount(row)" />
+                  <p-button type="button" severity="secondary" label="Move" [disabled]="row.quantity <= 0"
+                    [attr.aria-label]="'Move ' + itemName(row) + ' out of ' + row.locationName" (onClick)="openMove(row)" />
+                </td>
+              }
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <nav class="stock-pager" aria-label="Pages of stock">
+        <span class="stock-hint" aria-live="polite">Showing {{ from }} to {{ to }} of {{ total }}</span>
+        <div class="stock-pager-buttons">
+          <p-button type="button" severity="secondary" label="Previous" [disabled]="offset === 0" (onClick)="page(-1)" />
+          <p-button type="button" severity="secondary" label="Next" [disabled]="to >= total" (onClick)="page(1)" />
+        </div>
+      </nav>
+    } @else if (!loadError) {
+      <div class="stock-empty">
+        @if (filtersApplied) {
+          <p class="stock-empty-title">Nothing matches these filters.</p>
+          <p class="stock-hint">Clear the search or choose "All stock".</p>
+        } @else {
+          <p class="stock-empty-title">No stock yet.</p>
+          <p class="stock-hint">Add products on the Products page. Opening stock goes to your first location.</p>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<p-dialog [header]="countRow ? 'Count ' + itemName(countRow) : 'Count'" [modal]="true" [draggable]="false"
+  [(visible)]="countOpen" [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!countSaving" [closeOnEscape]="!countSaving">
+  @if (countRow) {
+    <form id="count-form" class="stock-form" [formGroup]="countForm" (ngSubmit)="saveCount()" novalidate>
+      <p class="stock-hint">
+        {{ countRow.locationName }} holds {{ quantity(countRow.quantity) }} {{ countRow.unitSymbol }} now.
+        Enter what you counted. To shift stock to another location, use Move.
+      </p>
+      @if (countFailure) {
+        <div class="stock-banner" role="alert">{{ countFailure }}</div>
+      }
+      <div class="stock-field">
+        <label for="countQuantity">Counted here ({{ countRow.unitSymbol }})</label>
+        <input pInputText id="countQuantity" type="number" min="0" step="any" inputmode="decimal" formControlName="quantity"
+          [attr.aria-invalid]="countSubmitted && countQuantityError() ? 'true' : null"
+          [attr.aria-describedby]="countSubmitted && countQuantityError() ? 'countQuantity-error' : null" />
+        @if (countSubmitted && countQuantityError(); as error) {
+          <small id="countQuantity-error" class="stock-error">{{ error }}</small>
+        }
+      </div>
+      <div class="stock-field">
+        <label for="countReorder">Reorder at ({{ countRow.unitSymbol }})</label>
+        <input pInputText id="countReorder" type="number" min="0" step="any" inputmode="decimal" formControlName="reorderLevel"
+          [attr.aria-invalid]="countSubmitted && countLevelError() ? 'true' : null"
+          aria-describedby="countReorder-hint countReorder-error" />
+        <small id="countReorder-hint" class="stock-hint">Flags this location as low when the count falls to this number. 0 means not tracked.</small>
+        @if (countSubmitted && countLevelError(); as error) {
+          <small id="countReorder-error" class="stock-error">{{ error }}</small>
+        }
+      </div>
+      <div class="stock-field">
+        <label for="countNote">Note (optional)</label>
+        <input pInputText id="countNote" formControlName="note" autocomplete="off" />
+      </div>
+      <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+    </form>
+  }
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Cancel" severity="secondary" [disabled]="countSaving" (onClick)="countOpen = false" />
+    <p-button type="button" [label]="countSaving ? 'Saving...' : 'Save count'" [disabled]="countSaving" (onClick)="saveCount()" />
+  </ng-template>
+</p-dialog>
+
+<p-dialog [header]="moveRow ? 'Move ' + itemName(moveRow) : 'Move'" [modal]="true" [draggable]="false"
+  [(visible)]="moveOpen" [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!moveSaving" [closeOnEscape]="!moveSaving">
+  @if (moveRow) {
+    <form id="move-form" class="stock-form" [formGroup]="moveForm" (ngSubmit)="saveMove()" novalidate>
+      <p class="stock-hint">
+        {{ moveRow.locationName }} holds {{ quantity(moveRow.quantity) }} {{ moveRow.unitSymbol }}.
+      </p>
+      @if (moveFailure) {
+        <div class="stock-banner" role="alert">{{ moveFailure }}</div>
+      }
+      @if (moveTargets.length === 0) {
+        <p class="stock-hint" role="status">There is no other active location. Add a store or warehouse first.</p>
+      } @else {
+        <div class="stock-field">
+          <label for="moveTo">Move to</label>
+          <p-select inputId="moveTo" formControlName="toLocationId" [options]="moveTargets" optionLabel="name" optionValue="id"
+            placeholder="Choose a location" appendTo="body" styleClass="stock-select"
+            [attr.aria-invalid]="moveSubmitted && !moveForm.controls['toLocationId'].value ? 'true' : null" />
+          @if (moveSubmitted && !moveForm.controls['toLocationId'].value) {
+            <small class="stock-error">Choose where the stock goes.</small>
+          }
+        </div>
+        <div class="stock-field">
+          <label for="moveQuantity">Quantity to move ({{ moveRow.unitSymbol }})</label>
+          <input pInputText id="moveQuantity" type="number" min="0" step="any" inputmode="decimal" formControlName="quantity"
+            [attr.aria-invalid]="moveSubmitted && moveQuantityError() ? 'true' : null"
+            [attr.aria-describedby]="moveSubmitted && moveQuantityError() ? 'moveQuantity-error' : null" />
+          @if (moveSubmitted && moveQuantityError(); as error) {
+            <small id="moveQuantity-error" class="stock-error">{{ error }}</small>
+          }
+        </div>
+        <div class="stock-field">
+          <label for="moveNote">Note (optional)</label>
+          <input pInputText id="moveNote" formControlName="note" autocomplete="off" />
+        </div>
+      }
+      <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+    </form>
+  }
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Cancel" severity="secondary" [disabled]="moveSaving" (onClick)="moveOpen = false" />
+    @if (moveTargets.length > 0) {
+      <p-button type="button" [label]="moveSaving ? 'Moving...' : 'Move stock'" [disabled]="moveSaving" (onClick)="saveMove()" />
+    }
+  </ng-template>
+</p-dialog>

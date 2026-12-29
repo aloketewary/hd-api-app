@@ -1,0 +1,134 @@
+<div class="rp">
+  <a class="rp-back" [routerLink]="tenants.link('/home/referrals')">All referrals</a>
+  @if (loading) {
+    <p class="rp-hint" role="status">Loading.</p>
+  } @else if (loadError) {
+    <div class="rp-banner" role="alert">
+      <span>{{ loadError }}</span>
+      <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
+    </div>
+  } @else if (notFound || !data) {
+    <div class="rp-empty">
+      <p class="rp-empty-title">This contractor was not found</p>
+      <p class="rp-hint">They may belong to another workspace, or you may not be allowed to see referral fees.</p>
+    </div>
+  } @else {
+    <header class="rp-head">
+      <div>
+        <h1 class="rp-title">{{ data.party.name }}</h1>
+        <p class="rp-lead">{{ [data.party.phone, data.party.city].filter(has).join(' · ') }}</p>
+      </div>
+      <p class="rp-owes" role="status">
+        <span class="rp-owes-label">{{ data.owed > 0 ? 'Owed' : 'Nothing owed' }}</span>
+        @if (data.owed > 0) {
+          <strong>{{ money(data.owed) }}</strong>
+        }
+      </p>
+    </header>
+    @if (canPay) {
+      <div class="rp-actions">
+        <p-button type="button" label="Pay out" [disabled]="data.owed <= 0" (onClick)="openPay()" />
+      </div>
+    }
+    <p class="rp-hint">Paid so far {{ money(data.paid) }}.{{ data.overpaid > 0 ? ' Returns later took back ' + money(data.overpaid) + ' of what was already paid.' : '' }}</p>
+    <section class="rp-section" aria-labelledby="rpFees">
+      <h2 id="rpFees" class="rp-section-title">Fees by bill</h2>
+      @if (data.fees.length === 0) {
+        <p class="rp-hint">No fees yet.</p>
+      } @else {
+        <div class="rp-scroll">
+          <table class="rp-table">
+            <thead>
+              <tr>
+                <th scope="col">Bill</th>
+                <th scope="col">Location</th>
+                <th scope="col" class="rp-num">Fee</th>
+                <th scope="col" class="rp-num">Paid</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fee of data.fees; track fee.id) {
+                <tr [class.is-void]="fee.status === 'cancelled'">
+                  <td>
+                    <a [routerLink]="tenants.link('/home/bills/' + fee.billId)">{{ fee.billNumber }}</a>
+                    <span class="rp-sub">{{ stamp(fee.billedAt) }}</span>
+                  </td>
+                  <td data-label="Location">{{ fee.location }}</td>
+                  <td class="rp-num" data-label="Fee">{{ money(fee.amount) }}</td>
+                  <td class="rp-num" data-label="Paid">{{ fee.paid > 0 ? money(fee.paid) : '-' }}</td>
+                  <td data-label="Status">{{ statusLabel(fee.status) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+    <section class="rp-section" aria-labelledby="rpPaid">
+      <h2 id="rpPaid" class="rp-section-title">Payouts</h2>
+      @if (data.payouts.length === 0) {
+        <p class="rp-hint">Nothing has been paid out yet.</p>
+      } @else {
+        <ul class="rp-list">
+          @for (row of data.payouts; track row.id) {
+            <li class="rp-item">
+              <span class="rp-item-main">
+                <strong>{{ money(row.amount) }}</strong>
+                <span>{{ modeLabel(row.mode) }}{{ row.reference ? ' (' + row.reference + ')' : '' }}</span>
+                <span class="rp-sub">{{ stamp(row.at) }}{{ row.paidBy ? ' · ' + row.paidBy : '' }}</span>
+                @if (row.note) {
+                  <span class="rp-sub">{{ row.note }}</span>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>
+<p-dialog header="Pay out" [modal]="true" [draggable]="false" [(visible)]="payOpen"
+  [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!working" [closeOnEscape]="!working">
+  @if (data) {
+    @if (payError) {
+      <div class="rp-banner" role="alert">{{ payError }}</div>
+    }
+    <p>{{ data.party.name }} is owed <strong>{{ money(data.owed) }}</strong>. The payout goes to the oldest bills first.</p>
+    <div class="rp-form">
+      <div class="rp-field">
+        <label for="rpAmount">Amount</label>
+        <input pInputText id="rpAmount" type="number" inputmode="decimal" min="0" step="any" [value]="amount ?? ''" (input)="setAmount($any($event.target).value)" />
+      </div>
+      <div class="rp-field">
+        <label for="rpMode">Paid by</label>
+        <select id="rpMode" class="rp-select" [(ngModel)]="mode">
+          @for (option of modes; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+      @if (mode !== 'cash') {
+        <div class="rp-field">
+          <label for="rpRef">Reference (optional)</label>
+          <input pInputText id="rpRef" [(ngModel)]="reference" maxlength="60" autocomplete="off" />
+        </div>
+      }
+      <div class="rp-field">
+        <label for="rpNote">Note (optional)</label>
+        <input pInputText id="rpNote" [(ngModel)]="note" maxlength="300" autocomplete="off" />
+      </div>
+    </div>
+    @if (payProblems.length > 0) {
+      <ul class="rp-problems" role="alert">
+        @for (problem of payProblems; track problem) {
+          <li>{{ problem }}</li>
+        }
+      </ul>
+    }
+  }
+  <ng-template pTemplate="footer">
+    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="payOpen = false" />
+    <p-button type="button" [label]="working ? 'Saving...' : 'Save payout'" [disabled]="working || payProblems.length > 0" (onClick)="confirmPay()" />
+  </ng-template>
+</p-dialog>

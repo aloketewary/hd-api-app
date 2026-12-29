@@ -1,0 +1,456 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Delete the root Spring/Kotlin API files: `src/main/kotlin` (and the root `src/` tree), `pom.xml`, `mvnw`, `mvnw.cmd`, `gradle/`, `gradlew`, `gradlew.bat`, `lib/`, `resources/`, `target/`, `HELP.md`, and `test/`. Keep `.agents/`, `.idea/`, `e2e/`, and `server.js`.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620229
+      },
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141635996
+      },
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141668779
+      },
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141723272
+      },
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141795054
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142213541
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142305240
+      }
+    ],
+    "1.2 Move the contents of `ui/` to the repository root. Delete the generated folders `ui/dist`, `ui/.angular`, and `ui/node_modules`. Merge `ui/.gitignore` into the root `.gitignore`.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620277
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142246225
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142305747
+      }
+    ],
+    "1.3 Update `angular.json` and any `tsconfig` paths that assumed `ui/`. Run `yarn install`, then `ng build` and `ng test`, to confirm the baseline.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620312
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142314989
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142414402
+      },
+      {
+        "executionId": "0f0cb42d-b2ce-4b24-a9d6-6eef2c9351f2",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142494915
+      },
+      {
+        "executionId": "0f0cb42d-b2ce-4b24-a9d6-6eef2c9351f2",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142614583
+      }
+    ],
+    "1.4 Checkpoint: the build and tests pass, and the existing login and dashboard load against the current Supabase project.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620343
+      },
+      {
+        "executionId": "0f0cb42d-b2ce-4b24-a9d6-6eef2c9351f2",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142783101
+      }
+    ],
+    "2.2 Create `supabase/migrations/<timestamp>_first_run_setup.sql`. Its first statement drops `users.password`, because that `not null` column blocks every insert. Then add the `app_settings` table, its singleton row, RLS enabled, and an `authenticated` select policy. Store only the Setup Code hash.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620376
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142319083
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142412781
+      },
+      {
+        "executionId": "55bb771e-3c0d-460f-be00-cf02429a99bd",
+        "chatSessionId": "sess_176466c9-bb90-4dfc-8d4f-b5949ecf2bbd",
+        "timestamp": 1798144279318
+      },
+      {
+        "executionId": "55bb771e-3c0d-460f-be00-cf02429a99bd",
+        "chatSessionId": "sess_176466c9-bb90-4dfc-8d4f-b5949ecf2bbd",
+        "timestamp": 1798144356110
+      }
+    ],
+    "2.3 Add `generate_setup_code()` and `get_setup_status()` as `security definer` functions with `set search_path = ''`. Revoke execute on `generate_setup_code` from `public`, `anon`, and `authenticated`. Grant `get_setup_status` to `anon` and `authenticated`. `get_setup_status` returns only the boolean.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620402
+      },
+      {
+        "executionId": "0f0cb42d-b2ce-4b24-a9d6-6eef2c9351f2",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142630787
+      },
+      {
+        "executionId": "0f0cb42d-b2ce-4b24-a9d6-6eef2c9351f2",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142696484
+      }
+    ],
+    "2.4 Add `begin_setup(p_setup_code, p_company_name, p_admin_fullname, p_admin_email)`. Raise when setup is complete or when the code hash does not match. Validate input lengths and the email format. Store the company name and the Pending Setup.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620428
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143523324
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143583274
+      }
+    ],
+    "2.5 Add `complete_setup()`. Lock the singleton row with `for update`. Raise when setup is complete, when the caller has no session, or when no Pending Setup matches the session email. Otherwise insert into `users` with `id = auth.uid()::text`, insert into `user_roles` with `user_id = auth.uid()::text` and the `roles.id` found by `name = 'ROLE_ADMIN'`, set `setup_completed`, and clear the Pending Setup, all in one transaction.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620457
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143601443
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143686258
+      }
+    ],
+    "2.6 Make `complete_setup()` raise and change nothing when no `roles` row named `ROLE_ADMIN` exists, so an admin is never created without a role.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620485
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143694652
+      }
+    ],
+    "2.7 Write `supabase/tests/first_run_setup_checks.sql`. It covers the access rules and Property 1 (completed setup is immutable). It uses fixed examples, not a property-based library.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620516
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143772135
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143998943
+      }
+    ],
+    "2.8 Checkpoint: run the migration on a non-production Supabase project, then run the checks script. Every check passes.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620544
+      }
+    ],
+    "3.1 Add `APP_BASE_URL` to `src/environments/environment.ts` with the value `http://localhost:4200`. Add the same key to `environment.prod.ts` with an empty string, so the production build still compiles and holds no URL.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620571
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142321704
+      },
+      {
+        "executionId": "cc70451e-abfb-4471-b05a-7f65a82f09aa",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142413601
+      }
+    ],
+    "3.2 Create `src/app/setup/service/setup.service.ts`. Implement `getStatus()`, which caches only a `true` result. Implement `beginSetup()`, `signUpAdmin()` with `emailRedirectTo` set from `APP_BASE_URL`, `signInAdmin()`, `completeSetup()`, and `markCompleted()`. The service must not write the password to any table.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620600
+      },
+      {
+        "executionId": "0f0cb42d-b2ce-4b24-a9d6-6eef2c9351f2",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142636135
+      },
+      {
+        "executionId": "0f0cb42d-b2ce-4b24-a9d6-6eef2c9351f2",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142697454
+      }
+    ],
+    "3.4 Create `SetupRequiredGuard` (redirects to `/setup` when the status is false, and to the status error route when the status cannot be read) and `SetupCompleteGuard` (redirects to `/auth/login` when the status is true) in `src/app/shared/guard/`.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620627
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143527461
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143583631
+      }
+    ],
+    "3.5 Create `StatusErrorComponent` in `src/app/shared/component/`, with a message and a retry button.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620654
+      },
+      {
+        "executionId": "0f0cb42d-b2ce-4b24-a9d6-6eef2c9351f2",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142639730
+      },
+      {
+        "executionId": "0f0cb42d-b2ce-4b24-a9d6-6eef2c9351f2",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798142698057
+      }
+    ],
+    "3.6 Wire the routes in `app-routing.module.ts`: a lazy `setup` route guarded by `SetupCompleteGuard`, a `status-error` route, and `SetupRequiredGuard` placed before the existing guards on the `home` and `auth` routes.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620699
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143606332
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143687168
+      }
+    ],
+    "3.7 Add guard unit tests for each status and error case.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620725
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143610704
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143687683
+      }
+    ],
+    "4.1 Create `SetupModule`, its routing module, and a `SetupWizardComponent` shell in `src/app/setup/`.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620754
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143700135
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143758662
+      }
+    ],
+    "4.2 Build a reactive form with required-field, email, minimum-8-character password, and password-mismatch validators. Show an inline error for each field, using the OpenNG (Optimus UI) form components.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620787
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143777725
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143999459
+      }
+    ],
+    "4.3 On valid submit, first check that `APP_BASE_URL` is not empty, and show \"App base URL is not configured\" if it is. Then call `beginSetup()`, then `signUpAdmin()`. Show the confirm-email state. Map the wrong-code and already-complete errors to fixed messages. Do not call `signUpAdmin()` when `beginSetup()` fails.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620815
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798144023577
+      },
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798144117046
+      }
+    ],
+    "4.4 Handle the already-registered case by showing the sign-in form for that email. Also handle the link opened in a browser with no session: the sign-in form calls `signInAdmin()`, then `completeSetup()`.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620843
+      }
+    ],
+    "4.5 When the wizard opens with a session and Setup Status is false, call `completeSetup()`.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620869
+      }
+    ],
+    "4.6 On success, sign out and navigate to the Login Page. On error, keep the entered values and show the message. For an unconfirmed email at sign-in, show \"Confirm your email first, then try again.\"": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620899
+      }
+    ],
+    "4.8 Checkpoint: on `http://localhost:4200/setup` against the test project, validation and state transitions behave as the design describes.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620926
+      }
+    ],
+    "5.1 Run the full flow on a fresh project from localhost: run the migration, generate a Setup Code, complete the wizard, click the confirmation link, see the Login Page, and sign in as the admin.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620953
+      }
+    ],
+    "5.2 After setup completes, open `/setup` (it redirects to login), then confirm that `begin_setup` and `complete_setup` reject calls.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141620984
+      }
+    ],
+    "5.3 Simulate a failing `get_setup_status` call. Confirm the status error screen with retry appears, and that neither the wizard nor the login page shows.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141621019
+      }
+    ],
+    "5.4 Open the confirmation link in a second browser with no session. Confirm the sign-in form appears and completes setup.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141621053
+      }
+    ],
+    "5.5 Regression: on a completed install, login and the dashboard work. `ng build` and `ng test` pass.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141621103
+      }
+    ],
+    "5.6 Add a README section with the manual Supabase steps: set the Site URL, add the redirect URLs, turn off public sign-up after the first run, and generate the Setup Code with `select public.generate_setup_code();`.": [
+      {
+        "executionId": "b8a3347e-7bb0-47a1-a23f-b3f3b9db8898",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798141621138
+      }
+    ],
+    "1.4 Checkpoint: the build and tests pass, and the dev server serves the app and its login page. The Supabase project is fresh with no users, so login and the dashboard are checked after setup in 5.5.": [
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143512828
+      }
+    ],
+    "1. Move the UI to the repository root and remove the API": [
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143512878
+      }
+    ],
+    "3. Add the setup service, environment key, and guards": [
+      {
+        "executionId": "fed46601-2ee9-4548-97ae-cfba7b351a04",
+        "chatSessionId": "sess_c6038f32-1946-4675-86dc-1bc0b3164aa6",
+        "timestamp": 1798143687700
+      }
+    ]
+  }
+}

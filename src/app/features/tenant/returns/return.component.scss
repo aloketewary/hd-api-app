@@ -1,0 +1,171 @@
+.rt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  max-inline-size: 60rem;
+}
+.rt-back {
+  justify-self: start;
+  color: inherit;
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+}
+.rt-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.rt-hint {
+  margin: 0.25rem 0 0;
+  color: var(--p-text-muted-color);
+}
+.rt-banner {
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  color: var(--platform-tone-bad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.rt-empty-title {
+  margin: 0;
+  font-weight: 600;
+}
+.rt-panel {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--platform-border);
+  border-radius: 12px;
+  background: var(--platform-card);
+}
+.rt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.rt-scroll {
+  overflow-x: auto;
+}
+.rt-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  th,
+  td {
+    padding: 0.5rem;
+    border-block-end: 1px solid var(--platform-border);
+    text-align: start;
+    vertical-align: top;
+  }
+  th {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--p-text-muted-color);
+  }
+}
+.is-done td {
+  color: var(--p-text-muted-color);
+}
+.rt-num {
+  text-align: end !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rt-qty {
+  inline-size: 6rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.rt-left {
+  margin-inline-start: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color);
+}
+.rt-error {
+  display: block;
+  margin-block-start: 0.25rem;
+  color: var(--platform-tone-bad);
+}
+.rt-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.25rem;
+}
+.rt-field {
+  display: grid;
+  gap: 0.375rem;
+  input,
+  select {
+    inline-size: 100%;
+  }
+}
+.rt-select {
+  min-block-size: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--platform-border);
+  border-radius: 8px;
+  background: var(--platform-card);
+  color: inherit;
+  font: inherit;
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+}
+.rt-totals {
+  display: grid;
+  gap: 0.25rem;
+  justify-self: end;
+  inline-size: min(100%, 24rem);
+  margin: 0;
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.rt-grand {
+  padding-block: 0.375rem;
+  border-block: 1px solid var(--platform-border);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.rt-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+/* On a phone each item becomes a small card. */
+@media (max-width: 639.98px) {
+  .rt-table {
+    thead {
+      display: none;
+    }
+    tbody tr {
+      display: grid;
+      gap: 0.25rem;
+      padding: 0.75rem 0;
+      border-block-end: 1px solid var(--platform-border);
+    }
+    tbody td {
+      display: block;
+      padding: 0;
+      border: 0;
+      text-align: start !important;
+    }
+    tbody td[data-label]::before {
+      content: attr(data-label) ': ';
+      color: var(--p-text-muted-color);
+      font-size: 0.8125rem;
+    }
+  }
+}

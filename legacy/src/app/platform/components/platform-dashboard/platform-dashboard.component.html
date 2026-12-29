@@ -1,0 +1,117 @@
+<div class="platform-page">
+  <header class="platform-bar">
+    <div class="platform-brand">
+      <svg pIcon="wrench" class="platform-brand-icon" aria-hidden="true"></svg>
+      <h1 class="platform-heading">HardwareDash platform</h1>
+    </div>
+    <p-button type="button" label="Sign out" severity="secondary" (onClick)="signOut()" />
+  </header>
+
+  <main class="platform-content">
+    <section class="platform-section" aria-labelledby="create-title">
+      <h2 id="create-title" class="platform-section-title">Create a workspace</h2>
+      <p class="platform-hint">The admin gets an email invitation and sets their own password.</p>
+
+      @if (createError) {
+        <div class="platform-banner" role="alert">{{ createError }}</div>
+      }
+
+      <form class="platform-form" [formGroup]="createForm" (ngSubmit)="createTenant()" novalidate>
+        <div class="platform-field">
+          <label for="tenantName">Company name</label>
+          <input pInputText id="tenantName" formControlName="name" autocomplete="off" required
+            [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('name') ? 'tenantName-error' : null" />
+          @if (fieldError('name'); as error) {
+            <small id="tenantName-error" class="platform-error">{{ error }}</small>
+          }
+        </div>
+
+        <div class="platform-field">
+          <label for="tenantSlug">Workspace address</label>
+          <input pInputText id="tenantSlug" formControlName="slug" autocomplete="off" autocapitalize="none"
+            spellcheck="false" required (input)="onSlugInput()"
+            [attr.aria-invalid]="fieldError('slug') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('slug') ? 'tenantSlug-error tenantSlug-hint' : 'tenantSlug-hint'" />
+          <small id="tenantSlug-hint" class="platform-hint">{{ baseUrl }}/{{ slug || 'company-name' }}</small>
+          @if (fieldError('slug'); as error) {
+            <small id="tenantSlug-error" class="platform-error">{{ error }}</small>
+          }
+        </div>
+
+        <div class="platform-field">
+          <label for="adminFullName">Admin full name</label>
+          <input pInputText id="adminFullName" formControlName="adminFullName" autocomplete="off" required
+            [attr.aria-invalid]="fieldError('adminFullName') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('adminFullName') ? 'adminFullName-error' : null" />
+          @if (fieldError('adminFullName'); as error) {
+            <small id="adminFullName-error" class="platform-error">{{ error }}</small>
+          }
+        </div>
+
+        <div class="platform-field">
+          <label for="adminEmail">Admin email</label>
+          <input pInputText id="adminEmail" type="email" formControlName="adminEmail" autocomplete="off" required
+            [attr.aria-invalid]="fieldError('adminEmail') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('adminEmail') ? 'adminEmail-error' : null" />
+          @if (fieldError('adminEmail'); as error) {
+            <small id="adminEmail-error" class="platform-error">{{ error }}</small>
+          }
+        </div>
+
+        <div class="platform-actions">
+          <p-button type="submit" [label]="creating ? 'Creating...' : 'Create workspace'" [disabled]="creating" />
+        </div>
+      </form>
+    </section>
+
+    <section class="platform-section" aria-labelledby="tenants-title">
+      <div class="platform-section-head">
+        <h2 id="tenants-title" class="platform-section-title">Workspaces</h2>
+        <p-button type="button" label="Refresh" severity="secondary" [disabled]="loading" (onClick)="load()" />
+      </div>
+
+      @if (loadError) {
+        <div class="platform-banner" role="alert">{{ loadError }}</div>
+      }
+
+      @if (loading) {
+        <p class="platform-hint" role="status">Loading workspaces.</p>
+      } @else if (tenants.length === 0 && !loadError) {
+        <p class="platform-hint">No workspaces yet. Create the first one above.</p>
+      } @else if (tenants.length > 0) {
+        <p-table [value]="tenants" dataKey="id" styleClass="flex-full">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Company</th>
+              <th>Address</th>
+              <th>Admin</th>
+              <th>Users</th>
+              <th>Status</th>
+              <th><span class="platform-visually-hidden">Actions</span></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-tenant>
+            <tr>
+              <td>{{ tenant.name }}</td>
+              <td><a [href]="'/' + tenant.slug" target="_blank" rel="noopener">/{{ tenant.slug }}</a></td>
+              <td>{{ tenant.adminEmail || 'None' }}</td>
+              <td>{{ tenant.userCount }}</td>
+              <td>
+                <span class="platform-status" [class.is-suspended]="tenant.status === 'suspended'">
+                  {{ tenant.status === 'active' ? 'Active' : 'Suspended' }}
+                </span>
+              </td>
+              <td class="platform-row-actions">
+                <p-button type="button" severity="secondary"
+                  [label]="tenant.status === 'active' ? 'Suspend' : 'Activate'"
+                  [attr.aria-label]="(tenant.status === 'active' ? 'Suspend ' : 'Activate ') + tenant.name"
+                  [disabled]="changing.has(tenant.slug)" (onClick)="toggleStatus(tenant)" />
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    </section>
+  </main>
+</div>
