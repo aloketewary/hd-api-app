@@ -45,6 +45,12 @@ Inventory for hardware shops, as a multi-tenant SaaS. Angular (standalone compon
 
 - `yarn ng test --watch=false --browsers=ChromeHeadless` runs the unit tests.
 - `node --test scripts/create-platform-admin.test.mjs` tests the platform admin script.
-- `supabase/tests/tenant_checks.sql` runs in the SQL editor. No error means it passed.
-- `supabase/tests/foundation_checks.sql` runs after it: role seeds and permissions, plan limits, location access and buy price visibility.
-  Run both on a scratch database only. Each rolls back, but both take locks on the tenant tables while they run.
+- `scripts/sql-checks.sh` runs every migration and every SQL check on a throwaway local Postgres (14 or later on your PATH),
+  then deletes it. It never touches your Supabase project. `scripts/sql-checks.sh billing` runs only the checks whose
+  file name contains "billing". Use it before you apply a migration to a real project.
+- The check files (`tenant_checks`, `foundation_checks`, `dashboard_checks`, `parties_checks`, `billing_checks`, `sales_checks`)
+  build their own fixtures and expect an empty database. On a project that already has workspaces or a platform admin they
+  fail for that reason, not because the migrations are wrong. Each rolls back, but run them on a scratch database only.
+- `supabase/tests/smoke_checks.sql` is the one to run on a real project, in the SQL editor, after applying migrations. It is
+  read only. It lists every missing table, function, column or permission, and any grant that is too wide, or ends with
+  "smoke checks passed".

@@ -15,7 +15,7 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Forgot password.** The sign-in page has no reset link.
 
 ## Billing
-- [ ] **Run the billing migrations on the real project.** `20270103000000_parties.sql` to `20270106000000_sales_metrics.sql`, then `parties_checks.sql`, `billing_checks.sql`, `sales_checks.sql`, and the updated `tenant_checks.sql` and `foundation_checks.sql`. They ran only on a local Postgres with stubs.
+- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270106000000_sales_metrics.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
 - [ ] **Discount limit per role in the UI.** `roles.max_discount_pct` and `set_role_max_discount` exist, but the Roles page has no field for them. Seeded limits: Billing 5, Sales 5, Store Manager 20 (the Store Manager role also holds `discounts.override`, so its limit does not bind).
 - [ ] **Tax rate on a product.** `product_variants.tax_rate_pct` exists (default 0, added on top of the price) but Products has no field for it, and import does not read it.
 - [ ] **Workspace billing settings in the UI.** `tenants.gstin`, `fy_start_month` (default April) and `timezone` (default Asia/Kolkata) have no settings page yet. The timezone decides "today" and the financial year.
