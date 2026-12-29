@@ -553,6 +553,21 @@ app-tenant-shell .shell {
   }
 }
 
+// Selects match text inputs: same height, same 14px text. The select's own label carries the padding.
+app-tenant-shell .pf-toolbar .p-select,
+app-tenant-shell .pf-panel .p-select,
+.tenant-dialog .p-select {
+  align-items: center;
+  min-block-size: 2.25rem;
+  font-size: 0.875rem;
+
+  .p-select-label {
+    padding: 0.4375rem 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}
+
 // Destructive buttons keep a readable red in both themes.
 .tenant-dialog .p-button.p-button-danger:not(.p-button-outlined):not(.p-button-text) {
   border-color: var(--platform-tone-bad);
