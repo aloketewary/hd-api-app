@@ -23,7 +23,7 @@ describe('dashboard layouts', () => {
     const result = resolveDashboard(admin);
     expect(result.layout.id).toBe('overview');
     expect(result.widgets.map(widget => widget.id)).toEqual([
-      'kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-low-stock', 'chart-sales', 'top-products',
+      'kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-low-stock', 'chart-sales', 'gauge-sales-target', 'top-products',
       'panel-quotes', 'panel-attention', 'chart-movements', 'list-activity'
     ]);
   });
@@ -59,16 +59,16 @@ describe('dashboard layouts', () => {
   it('gives finance roles the finance page, with only what they may see', () => {
     const accountant = holding('khata.view', 'khata.collect', 'products.view', 'products.cost.view', 'reports.margin.view', 'bills.view');
     expect(resolveDashboard(accountant).layout.id).toBe('finance');
-    expect(ids(accountant)).toEqual(['kpi-sales-today', 'kpi-credit', 'kpi-products', 'chart-sales', 'top-products', 'soon-finance']);
+    expect(ids(accountant)).toEqual(['kpi-sales-today', 'kpi-credit', 'kpi-products', 'chart-sales', 'gauge-sales-target', 'top-products', 'soon-finance']);
     const auditor = holding('khata.view', 'products.view', 'products.cost.view', 'stock.view', 'bills.view');
     expect(ids(auditor)).toEqual([
-      'kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-products', 'chart-sales', 'top-products', 'soon-finance', 'chart-movements'
+      'kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-products', 'chart-sales', 'gauge-sales-target', 'top-products', 'soon-finance', 'chart-movements'
     ]);
   });
 
   it('hides every sales widget from someone who cannot read bills', () => {
     const noBills = holding('users.manage', 'stock.view', 'products.view');
-    for (const id of ['kpi-sales-today', 'kpi-credit', 'chart-sales', 'top-products']) {
+    for (const id of ['kpi-sales-today', 'kpi-credit', 'chart-sales', 'gauge-sales-target', 'top-products']) {
       expect(ids(noBills)).not.toContain(id);
     }
     expect(sourcesOf(resolveDashboard(noBills).widgets)).not.toContain('salesSummary');
@@ -92,7 +92,7 @@ describe('dashboard layouts', () => {
     const widgets = resolveDashboard(holding('users.manage', 'stock.view', 'products.view')).widgets;
     expect(sourcesOf(widgets)).toEqual(['kpis', 'movements', 'activity']);
     const withBills = resolveDashboard(holding('users.manage', 'stock.view', 'bills.view')).widgets;
-    expect(sourcesOf(withBills)).toEqual(['salesSummary', 'kpis', 'salesSeries', 'topProducts', 'movements', 'activity']);
+    expect(sourcesOf(withBills)).toEqual(['salesSummary', 'kpis', 'salesSeries', 'salesTarget', 'topProducts', 'movements', 'activity']);
     expect(sourcesOf([])).toEqual([]);
   });
 });

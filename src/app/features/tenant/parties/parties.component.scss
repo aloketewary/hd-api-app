@@ -1,5 +1,6 @@
 .pt {
   display: grid;
+  padding-block-end: 5.5rem;
   /* minmax(0, 1fr): an auto column grows to the table's width and pushes the page past the screen on a phone. */
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;

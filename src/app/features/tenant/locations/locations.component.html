@@ -1,12 +1,12 @@
+@if (canManage) {
+  <app-fab-actions primaryLabel="Add location" (primary)="openNew()" />
+}
 <div class="loc">
   <header class="loc-head">
     <div>
       <h1 class="loc-title">Locations</h1>
       <p class="loc-lead">The stores and warehouses where you keep stock. Move stock between them on the Stock page.</p>
     </div>
-    @if (canManage) {
-      <p-button type="button" label="Add location" (onClick)="openNew()" />
-    }
   </header>
   @if (loadError) {
     <div class="loc-banner" role="alert">

@@ -43,7 +43,7 @@ describe('TenantDashboardComponent', () => {
   const flush = () => new Promise(resolve => setTimeout(resolve));
 
   beforeEach(() => {
-    data = jasmine.createSpyObj<DashboardService>('DashboardService', ['kpis', 'stockCostValue', 'movementSeries', 'recentActivity', 'salesSummary', 'salesSeries', 'topProducts']);
+    data = jasmine.createSpyObj<DashboardService>('DashboardService', ['kpis', 'stockCostValue', 'movementSeries', 'recentActivity', 'salesSummary', 'salesSeries', 'topProducts', 'salesTarget']);
     quotes = jasmine.createSpyObj<QuotesService>('QuotesService', ['summary']);
     quotes.summary.and.resolveTo({ pendingCount: 2, pendingValue: 1500, approvedCount: 1, approvedValue: 1000 });
     data.kpis.and.resolveTo(kpis);
@@ -52,6 +52,7 @@ describe('TenantDashboardComponent', () => {
     data.recentActivity.and.resolveTo([]);
     data.salesSummary.and.resolveTo({ billsToday: 3, salesToday: 230, collectedToday: 200, salesYesterday: 100, creditOutstanding: 30 });
     data.salesSeries.and.resolveTo([{ day: '2027-01-01', sales: 100, bills: 1 }, { day: '2027-01-02', sales: 230, bills: 3 }]);
+    data.salesTarget.and.resolveTo({ target: 1000, salesMonth: 713, dayOfMonth: 20, daysInMonth: 30 });
     data.topProducts.and.resolveTo([{ variantId: 'v1', productName: 'Bolt', variantName: '8 mm', unitSymbol: 'pc', quantity: 3, revenue: 180, bills: 2 }]);
   });
 
@@ -111,6 +112,23 @@ describe('TenantDashboardComponent', () => {
     expect(text).not.toContain('once billing is available');
   });
 
+  it('shows the monthly target gauge to people who read bills, and asks for it once', async () => {
+    const host = await render(['quotes.approve', 'bills.view', 'products.view']);
+    expect(host.textContent).toContain('Monthly target');
+    expect(host.textContent).toContain('71.3%');
+    expect(host.textContent).toContain('ahead of pace');
+    expect(host.querySelector('svg[role="img"]')?.getAttribute('aria-label')).toContain('71.3% of the monthly target');
+    expect(data.salesTarget).toHaveBeenCalledTimes(1);
+  });
+  it('hides the gauge when no target is shown to someone who cannot set one, and offers the link to someone who can', async () => {
+    data.salesTarget.and.resolveTo({ target: null, salesMonth: 0, dayOfMonth: 1, daysInMonth: 30 });
+    const host = await render(['quotes.approve', 'bills.view', 'products.view']);
+    expect(host.textContent).not.toContain('Monthly target');
+    TestBed.resetTestingModule();
+    const manager = await render(['bills.view', 'products.view', 'settings.manage']);
+    expect(manager.textContent).toContain('No monthly sales target to show.');
+    expect(manager.querySelector<HTMLAnchorElement>('a[href="/acme/home/billing-settings"]')).not.toBeNull();
+  });
   it('shows the sales person quotations waiting and approved, with links to those lists', async () => {
     const host = await render(['quotes.create', 'products.view', 'stock.view']);
     const labels = Array.from(host.querySelectorAll('.metric dt')).map(item => item.textContent?.trim());

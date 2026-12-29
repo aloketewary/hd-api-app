@@ -9,7 +9,7 @@ import {
 
 const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
-/** Billing settings: the workspace GST number, the month the financial year starts, and the time zone. */
+/** Billing settings: the workspace GST number, the month the financial year starts, the time zone and the monthly sales target. */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-billing-settings',
@@ -25,7 +25,8 @@ export class BillingSettingsComponent implements OnInit {
   readonly form: UntypedFormGroup = inject(UntypedFormBuilder).group({
     gstin: ['', [Validators.pattern(GSTIN)]],
     fyStartMonth: [4, [Validators.required]],
-    timezone: ['', [Validators.required, Validators.maxLength(60)]]
+    timezone: ['', [Validators.required, Validators.maxLength(60)]],
+    monthlySalesTarget: [null, [Validators.min(0), Validators.max(9999999999999)]]
   });
   current: BillingSettings | null = null;
   loading = true;
@@ -53,7 +54,7 @@ export class BillingSettingsComponent implements OnInit {
     return !!this.current && Number(this.form.controls['fyStartMonth'].value) !== this.current.fyStartMonth;
   }
 
-  fieldError(name: 'gstin' | 'timezone'): string | null {
+  fieldError(name: 'gstin' | 'timezone' | 'monthlySalesTarget'): string | null {
     const control = this.form.controls[name];
     if (!control.touched && !this.submitted) {
       return null;
@@ -63,6 +64,9 @@ export class BillingSettingsComponent implements OnInit {
     }
     if (control.hasError('pattern')) {
       return 'A GSTIN has 15 letters and digits, for example 27AAPFU0939F1ZV.';
+    }
+    if (control.hasError('min') || control.hasError('max')) {
+      return 'Use an amount of 0 or more. Leave it blank for no target.';
     }
     if (control.hasError('maxlength')) {
       return 'Use 60 characters at most.';
@@ -98,7 +102,8 @@ export class BillingSettingsComponent implements OnInit {
     this.saving = true;
     try {
       const value = this.form.getRawValue();
-      const next: BillingSettings = { gstin: value.gstin, fyStartMonth: Number(value.fyStartMonth), timezone: value.timezone };
+      const target = value.monthlySalesTarget === null || value.monthlySalesTarget === '' ? null : Number(value.monthlySalesTarget);
+      const next: BillingSettings = { gstin: value.gstin, fyStartMonth: Number(value.fyStartMonth), timezone: value.timezone, monthlySalesTarget: target };
       await this.settings.save(next);
       this.notifier.info('The billing settings were saved.');
       this.apply(next);
@@ -113,6 +118,6 @@ export class BillingSettingsComponent implements OnInit {
   private apply(settings: BillingSettings): void {
     this.current = settings;
     this.submitted = false;
-    this.form.reset({ gstin: settings.gstin, fyStartMonth: settings.fyStartMonth, timezone: settings.timezone });
+    this.form.reset({ gstin: settings.gstin, fyStartMonth: settings.fyStartMonth, timezone: settings.timezone, monthlySalesTarget: settings.monthlySalesTarget });
   }
 }

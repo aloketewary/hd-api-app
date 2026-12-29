@@ -74,4 +74,11 @@ describe('DashboardService', () => {
     expect(await service.topProducts(30, 5)).toEqual([{ variantId: 'v1', productName: 'Bolt', variantName: '', unitSymbol: 'pc', quantity: 3, revenue: 180, bills: 2 }]);
     expect(supabase.rpc).toHaveBeenCalledWith('top_products', { p_days: 30, p_limit: 5 });
   });
+  it('reads this month\'s sales and the target, with no target as null', async () => {
+    supabase.rpc.and.resolveTo({ data: [{ target: '100000.00', sales_month: '71300', day_of_month: 12, days_in_month: 31 }], error: null } as any);
+    expect(await service.salesTarget()).toEqual({ target: 100000, salesMonth: 71300, dayOfMonth: 12, daysInMonth: 31 });
+    expect(supabase.rpc).toHaveBeenCalledWith('sales_target_progress');
+    supabase.rpc.and.resolveTo({ data: [{ target: null, sales_month: 0, day_of_month: 1, days_in_month: 30 }], error: null } as any);
+    expect((await service.salesTarget()).target).toBeNull();
+  });
 });

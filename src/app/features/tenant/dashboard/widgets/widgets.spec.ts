@@ -8,6 +8,7 @@ import { KpiCard, KpiCardComponent } from './kpi-card.component';
 import { MovementChartComponent } from './movement-chart.component';
 import { QuotesPanelComponent } from './quotes-panel.component';
 import { SalesChartComponent } from './sales-chart.component';
+import { TargetGaugeComponent } from './target-gauge.component';
 import { TopProductsComponent } from './top-products.component';
 
 describe('dashboard widgets', () => {
@@ -139,6 +140,45 @@ describe('dashboard widgets', () => {
       expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2027, 2, 5]);
       expect(shortDay('2027-03-05')).toMatch(/5/);
       expect(longDay('2027-03-05')).toMatch(/5/);
+    });
+  });
+
+  describe('TargetGaugeComponent', () => {
+    function render(sales: any, link: string | null = null): HTMLElement {
+      const fixture = TestBed.createComponent(TargetGaugeComponent);
+      fixture.componentRef.setInput('sales', sales);
+      fixture.componentRef.setInput('settingsLink', link);
+      fixture.detectChanges();
+      return fixture.nativeElement;
+    }
+    it('shows the percent, the amounts, and how far ahead of pace the month is', () => {
+      const host = render({ target: 100_000, salesMonth: 71_300, dayOfMonth: 20, daysInMonth: 30 });
+      expect(host.querySelector('.percent')?.textContent).toBe('71.3%');
+      expect(host.querySelector('dl')?.textContent).toContain('71,300.00');
+      expect(host.querySelector('dl')?.textContent).toMatch(/Target\s*100k/i);
+      expect(host.querySelector('.pace')?.textContent).toContain('ahead of pace');
+      expect(host.querySelector('.pace')?.textContent).toContain('a day for the 11 days left');
+      expect(host.querySelector('.fill')?.getAttribute('stroke-dasharray')).toBe('71.3 100');
+    });
+    it('warns when behind pace, and says reached once the target is met, capping the arc at full', () => {
+      const behind = render({ target: 100_000, salesMonth: 20_000, dayOfMonth: 15, daysInMonth: 30 });
+      expect(behind.querySelector('.pace')?.classList).toContain('is-warn');
+      expect(behind.querySelector('.pace')?.textContent).toContain('behind pace');
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter([])] });
+      const done = render({ target: 50_000, salesMonth: 60_000, dayOfMonth: 10, daysInMonth: 31 });
+      expect(done.querySelector('.percent')?.textContent).toBe('120.0%');
+      expect(done.querySelector('.fill')?.getAttribute('stroke-dasharray')).toBe('100 100');
+      expect(done.querySelector('.pace')?.textContent).toContain('Target reached.');
+      expect(done.querySelector('.need')).toBeNull();
+    });
+    it('says there is no target, with a link to set one only when given', () => {
+      expect(render({ target: null, salesMonth: 5, dayOfMonth: 1, daysInMonth: 30 }).querySelector('a')).toBeNull();
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter([])] });
+      const host = render({ target: null, salesMonth: 5, dayOfMonth: 1, daysInMonth: 30 }, '/acme/home/billing-settings');
+      expect(host.textContent).toContain('No monthly sales target to show.');
+      expect(host.querySelector('a')?.getAttribute('href')).toBe('/acme/home/billing-settings');
     });
   });
 

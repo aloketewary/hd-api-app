@@ -31,7 +31,7 @@ begin
     'get_billing_settings', 'save_billing_settings', 'set_variant_tax_rate', 'create_quote', 'approve_quote', 'reject_quote',
     'cancel_quote', 'bill_from_quote', 'list_quotes', 'get_quote', 'quotes_summary', 'quote_shown_status', 'person_name',
     'set_party_opening_balance', 'collect_payment', 'void_collection', 'list_credit_parties', 'get_party_credit',
-    'workspace_header', 'set_location_bill_prefix'] loop
+    'workspace_header', 'set_location_bill_prefix', 'workspace_sales_target', 'sales_target_progress'] loop
     if not exists (select 1 from pg_proc as p join pg_namespace as n on n.oid = p.pronamespace
                     where n.nspname = 'public' and p.proname = v_name) then
       v_problems := v_problems || ('function ' || v_name || ' is missing');
@@ -57,7 +57,7 @@ begin
   end if;
   -- Columns.
   for v_name, v_code in
-    select * from (values ('tenants', 'gstin'), ('tenants', 'fy_start_month'), ('tenants', 'timezone'),
+    select * from (values ('tenants', 'gstin'), ('tenants', 'fy_start_month'), ('tenants', 'timezone'), ('tenants', 'monthly_sales_target'), ('locations', 'bill_prefix'),
       ('product_variants', 'tax_rate_pct'), ('roles', 'max_discount_pct'), ('stock_movements', 'bill_id'), ('bills', 'quote_id'), ('parties', 'opening_balance'), ('parties', 'opening_open'), ('parties', 'opening_as_of'),
       ('bill_items', 'unit_cost')) as x (t, c)
   loop

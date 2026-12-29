@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
-import { ActivityItem, DashboardKpis, DashboardService, MovementPoint, SalesPoint, SalesSummary, TopProduct } from '../../../core/dashboard/dashboard.service';
+import { ActivityItem, DashboardKpis, DashboardService, MovementPoint, SalesPoint, SalesSummary, SalesTarget, TopProduct } from '../../../core/dashboard/dashboard.service';
 import { DashboardSource, KpiMetric, WidgetDef, resolveDashboard, sourcesOf } from '../../../core/dashboard/dashboard-layout';
 import { availableNav } from '../../../core/nav/tenant-nav';
 import { TenantService } from '../../../core/tenant/tenant.service';
@@ -15,6 +15,7 @@ import { KpiCard, KpiCardComponent } from './widgets/kpi-card.component';
 import { QuotesPanelComponent } from './widgets/quotes-panel.component';
 import { MovementChartComponent } from './widgets/movement-chart.component';
 import { SalesChartComponent } from './widgets/sales-chart.component';
+import { TargetGaugeComponent } from './widgets/target-gauge.component';
 import { TopProductsComponent } from './widgets/top-products.component';
 
 /** What one data source is doing. A failed source only affects the widgets that read it. */
@@ -33,7 +34,7 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
   selector: 'app-tenant-dashboard',
   imports: [
     RouterLink, PlatformPageHeaderComponent, KpiCardComponent, MovementChartComponent, ActivityListComponent,
-    AttentionPanelComponent, SalesChartComponent, TopProductsComponent, QuotesPanelComponent, ...UI
+    AttentionPanelComponent, SalesChartComponent, TopProductsComponent, QuotesPanelComponent, TargetGaugeComponent, ...UI
   ],
   template: `
     <div class="hero">
@@ -89,6 +90,22 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                     <p class="pf-hint" role="status">{{ topProducts().status === 'error' ? 'Top products could not be loaded.' : 'Loading top products.' }}</p>
                   }
                 </section>
+              }
+              @case ('target') {
+                @if (salesTarget().status !== 'ready' || salesTarget().data?.target || auth.can('settings.manage')) {
+                  <section class="panel" [attr.aria-labelledby]="widget.id">
+                    <div>
+                      <h2 class="panel-title" [id]="widget.id">{{ widget.title }}</h2>
+                      <p class="panel-sub">Sales this month against your target, bills that are not void.</p>
+                    </div>
+                    @if (salesTarget().data; as progress) {
+                      <app-target-gauge [sales]="progress"
+                        [settingsLink]="auth.can('settings.manage') ? tenants.link('/home/billing-settings') : null" />
+                    } @else {
+                      <p class="pf-hint" role="status">{{ salesTarget().status === 'error' ? 'The target could not be loaded.' : 'Loading the target.' }}</p>
+                    }
+                  </section>
+                }
               }
               @case ('quotes') {
                 <section class="panel" [attr.aria-labelledby]="widget.id">
@@ -360,6 +377,7 @@ export class TenantDashboardComponent implements OnInit {
   readonly salesSummary = signal<Loadable<SalesSummary>>(loading());
   readonly salesSeries = signal<Loadable<SalesPoint[]>>(loading());
   readonly topProducts = signal<Loadable<TopProduct[]>>(loading());
+  readonly salesTarget = signal<Loadable<SalesTarget>>(loading());
   readonly quotesSummary = signal<Loadable<QuotesSummary>>(loading());
   readonly salesRangeOptions = [7, 14, 30] as const;
   readonly salesDays = signal<number>(14);
@@ -422,6 +440,8 @@ export class TenantDashboardComponent implements OnInit {
         return this.run(this.salesSummary, () => this.dashboardData.salesSummary());
       case 'salesSeries':
         return this.run(this.salesSeries, () => this.dashboardData.salesSeries(this.salesDays()));
+      case 'salesTarget':
+        return this.run(this.salesTarget, () => this.dashboardData.salesTarget());
       case 'quotesSummary':
         return this.run(this.quotesSummary, () => this.quotes.summary());
       case 'topProducts':

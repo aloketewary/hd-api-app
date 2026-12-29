@@ -1,5 +1,5 @@
 <app-platform-page-header eyebrow="Workspace" heading="Billing"
-  intro="Your GST number, when your financial year starts, and the time zone that decides what today is." />
+  intro="Your GST number, when your financial year starts, the time zone that decides what today is, and a monthly sales target." />
 <section class="bs">
   @if (loadError) {
     <div class="pf-banner" role="alert">
@@ -49,6 +49,17 @@
           <small id="bsZone-error" class="pf-error">{{ error }}</small>
         } @else {
           <small id="bsZone-hint" class="pf-hint is-tight">For example Asia/Kolkata. Start typing to see the list.</small>
+        }
+      </div>
+      <div class="bs-field">
+        <label for="bsTarget">Monthly sales target (optional)</label>
+        <input pInputText id="bsTarget" type="number" min="0" step="0.01" inputmode="decimal" formControlName="monthlySalesTarget"
+          [attr.aria-invalid]="fieldError('monthlySalesTarget') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('monthlySalesTarget') ? 'bsTarget-error' : 'bsTarget-hint'" />
+        @if (fieldError('monthlySalesTarget'); as error) {
+          <small id="bsTarget-error" class="pf-error">{{ error }}</small>
+        } @else {
+          <small id="bsTarget-hint" class="pf-hint is-tight">Shown as a gauge on the dashboard for people who see all locations. Leave blank for none.</small>
         }
       </div>
       <div class="bs-actions">

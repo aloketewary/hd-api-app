@@ -704,4 +704,45 @@ begin
   if exists (select 1 from public.product_variants where code in ('RV-1', 'RV-2')) then raise exception 'FAIL B16.4: a failed import left rows behind'; end if;
   reset role;
 end $$;
+-- B17 the monthly sales target and the progress towards it (migration 20270113000000_sales_target.sql).
+do $$
+declare
+  r record;
+  v_sum numeric;
+begin
+  select coalesce(sum(b.grand_total), 0) into v_sum from public.bills as b
+   where b.status = 'final' and b.tenant_id = (select tenant_id from public.locations where id = pg_temp.fx('main'));
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  if (select monthly_sales_target from public.get_billing_settings()) is not null then raise exception 'FAIL B17.1: a target exists before one is set'; end if;
+  if (select target from public.sales_target_progress()) is not null then raise exception 'FAIL B17.2: progress shows a target before one is set'; end if;
+  perform public.save_billing_settings(null, 4, 'Asia/Kolkata', 50000);
+  if (select monthly_sales_target from public.get_billing_settings()) <> 50000 then raise exception 'FAIL B17.3: the target was not saved'; end if;
+  select * into r from public.sales_target_progress();
+  if r.target <> 50000 or r.sales_month <> v_sum or r.day_of_month not between 1 and 31 or r.days_in_month not between 28 and 31 or r.day_of_month > r.days_in_month then
+    raise exception 'FAIL B17.4: progress is % / % / % / % (sales this month should be %)', r.target, r.sales_month, r.day_of_month, r.days_in_month, v_sum;
+  end if;
+  if v_sum <= 0 then raise exception 'FAIL B17.5: the fixtures made no sales to measure'; end if;
+  -- Others see the target only when they can see every location's bills.
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a004');
+  if (select target from public.sales_target_progress()) <> 50000 then raise exception 'FAIL B17.6: the auditor cannot see the target'; end if;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a005');
+  if (select target from public.sales_target_progress()) is not null then raise exception 'FAIL B17.7: a person with no bill access sees the target'; end if;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a007');
+  if (select target from public.sales_target_progress()) is not null then raise exception 'FAIL B17.8: a location-scoped person sees a workspace-wide target'; end if;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000b001');
+  if (select target from public.sales_target_progress()) is not null then raise exception 'FAIL B17.9: another workspace sees the target'; end if;
+  -- Changing it: settings.manage only, no negative, 0 or blank clears.
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a002');
+  perform pg_temp.expect_fail('B17.10', $q$select public.save_billing_settings(null, 4, 'Asia/Kolkata', 1)$q$, 'You are not allowed to change settings.');
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  perform pg_temp.expect_fail('B17.11', $q$select public.save_billing_settings(null, 4, 'Asia/Kolkata', -5)$q$, 'The monthly sales target must be 0 or more%');
+  perform public.save_billing_settings(null, 4, 'Asia/Kolkata', 0);
+  if (select monthly_sales_target from public.get_billing_settings()) is not null then raise exception 'FAIL B17.12: 0 did not clear the target'; end if;
+  perform public.save_billing_settings(null, 4, 'Asia/Kolkata', 123456.789);
+  if (select monthly_sales_target from public.get_billing_settings()) <> 123456.79 then raise exception 'FAIL B17.13: the target was not rounded to paise'; end if;
+  perform public.save_billing_settings(null, 4, 'Asia/Kolkata');
+  if (select monthly_sales_target from public.get_billing_settings()) is not null then raise exception 'FAIL B17.14: saving without a target kept the old one'; end if;
+  reset role;
+end $$;
 rollback;

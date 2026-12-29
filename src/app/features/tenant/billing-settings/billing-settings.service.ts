@@ -6,6 +6,8 @@ export interface BillingSettings {
   /** 1 to 12. The financial year starts on the first day of this month. */
   fyStartMonth: number;
   timezone: string;
+  /** Sales wanted each month, or null for none. */
+  monthlySalesTarget: number | null;
 }
 
 /** The GST number, financial year start and time zone of the workspace. Read and changed with settings.manage. */
@@ -19,14 +21,16 @@ export class BillingSettingsService {
       throw error;
     }
     const row = (Array.isArray(data) ? data[0] : data) ?? {};
-    return { gstin: row.gstin ?? '', fyStartMonth: Number(row.fy_start_month ?? 4), timezone: row.timezone ?? 'Asia/Kolkata' };
+    return { gstin: row.gstin ?? '', fyStartMonth: Number(row.fy_start_month ?? 4), timezone: row.timezone ?? 'Asia/Kolkata',
+      monthlySalesTarget: row.monthly_sales_target === null || row.monthly_sales_target === undefined ? null : Number(row.monthly_sales_target) };
   }
 
   async save(settings: BillingSettings): Promise<void> {
     const { error } = await this.supabase.rpc('save_billing_settings', {
       p_gstin: settings.gstin,
       p_fy_start_month: settings.fyStartMonth,
-      p_timezone: settings.timezone
+      p_timezone: settings.timezone,
+      p_monthly_sales_target: settings.monthlySalesTarget
     });
     if (error) {
       throw error;

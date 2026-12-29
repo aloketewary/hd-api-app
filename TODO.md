@@ -15,7 +15,7 @@ Things deliberately left for later. Each item says why it is not done yet.
 - [ ] **Forgot password.** The sign-in page has no reset link.
 
 ## Billing
-- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270112000000_import_tax_rate.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
+- [ ] **Apply the billing migrations on the real project and run `supabase/tests/smoke_checks.sql`.** Migrations `20270102000000_dashboard_metrics.sql` to `20270113000000_sales_target.sql`. The other check files only pass on an empty database, so they run through `scripts/sql-checks.sh`, not on the real project.
 - [x] **Discount limit per role in the UI.** Done on the Roles page (shown for roles that can apply discounts). Seeded limits: Billing 5, Sales 5, Store Manager 20 (the Store Manager role also holds `discounts.override`, so its limit does not bind).
 - [x] **Tax rate on a product.** Done: a Tax (%) field on the Products form. The Excel import reads a "Tax %" column too (migration `20270112000000_import_tax_rate.sql`); a blank cell means 0.
 - [x] **Workspace billing settings in the UI.** Done: Workspace > Billing (GST number, financial year start, time zone).
@@ -32,7 +32,7 @@ Things deliberately left for later. Each item says why it is not done yet.
 
 ## Dashboard
 - [x] **Sales widgets.** Done: sales today, credit, a daily sales chart and top products on the Overview, Counter and Finance dashboards.
-- [ ] **Sales target gauge.** The mockup's "71.3% of goal" needs a sales target setting per workspace. Not built.
+- [x] **Sales target gauge.** Done: Workspace > Billing has a Monthly sales target; the Overview and Finance dashboards show a gauge with pace (migration `20270113000000_sales_target.sql`). People limited to some locations do not see it, because the target is for the whole workspace.
 - [ ] **Pending orders on the dashboard.** The mockup shows "Pending orders". There are no orders yet, only finished bills. This needs quotations or order status.
 - [ ] **Finance placeholder.** `soon-finance` (referrals and margins) still shows text only. Search `TODO(referrals)` in `dashboard-layout.ts`.
 - [ ] **Credit collected today.** Collections now exist (`party_collections`), but the dashboard has no "collected today" figure yet.

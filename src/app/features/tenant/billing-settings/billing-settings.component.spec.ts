@@ -7,7 +7,7 @@ describe('BillingSettingsComponent', () => {
   let service: jasmine.SpyObj<BillingSettingsService>;
   let notifier: jasmine.SpyObj<Notifier>;
   let component: BillingSettingsComponent;
-  const stored: BillingSettings = { gstin: '', fyStartMonth: 4, timezone: 'Asia/Kolkata' };
+  const stored: BillingSettings = { gstin: '', fyStartMonth: 4, timezone: 'Asia/Kolkata', monthlySalesTarget: null };
 
   beforeEach(async () => {
     service = jasmine.createSpyObj<BillingSettingsService>('BillingSettingsService', ['load', 'save']);
@@ -20,7 +20,7 @@ describe('BillingSettingsComponent', () => {
   });
 
   it('loads the stored settings into the form', () => {
-    expect(component.form.value).toEqual({ gstin: '', fyStartMonth: 4, timezone: 'Asia/Kolkata' });
+    expect(component.form.value).toEqual({ gstin: '', fyStartMonth: 4, timezone: 'Asia/Kolkata', monthlySalesTarget: null });
     expect(component.loading).toBeFalse();
   });
 
@@ -34,9 +34,23 @@ describe('BillingSettingsComponent', () => {
   it('saves a GSTIN in upper case, a month and a time zone, trimmed', async () => {
     component.form.patchValue({ gstin: ' 27aapfu0939f1zv ', fyStartMonth: '1', timezone: ' Asia/Dubai ' });
     await component.save();
-    expect(service.save).toHaveBeenCalledOnceWith({ gstin: '27AAPFU0939F1ZV', fyStartMonth: 1, timezone: 'Asia/Dubai' });
+    expect(service.save).toHaveBeenCalledOnceWith({ gstin: '27AAPFU0939F1ZV', fyStartMonth: 1, timezone: 'Asia/Dubai', monthlySalesTarget: null });
     expect(notifier.info).toHaveBeenCalledWith('The billing settings were saved.');
-    expect(component.current).toEqual({ gstin: '27AAPFU0939F1ZV', fyStartMonth: 1, timezone: 'Asia/Dubai' });
+    expect(component.current).toEqual({ gstin: '27AAPFU0939F1ZV', fyStartMonth: 1, timezone: 'Asia/Dubai', monthlySalesTarget: null });
+  });
+  it('saves a monthly sales target as a number, and a blank as none', async () => {
+    component.form.patchValue({ monthlySalesTarget: '250000' });
+    await component.save();
+    expect(service.save.calls.mostRecent().args[0].monthlySalesTarget).toBe(250000);
+    component.form.patchValue({ monthlySalesTarget: null });
+    await component.save();
+    expect(service.save.calls.mostRecent().args[0].monthlySalesTarget).toBeNull();
+  });
+  it('does not save a negative target', async () => {
+    component.form.patchValue({ monthlySalesTarget: -1 });
+    await component.save();
+    expect(component.fieldError('monthlySalesTarget')).toBe('Use an amount of 0 or more. Leave it blank for no target.');
+    expect(service.save).not.toHaveBeenCalled();
   });
 
   it('does not save a bad GSTIN or an empty time zone', async () => {

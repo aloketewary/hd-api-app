@@ -6,8 +6,8 @@
  * A layout is an ordered list of widget ids. The layout is chosen from permissions, not from role names, because roles
  * are editable. Widgets the person may not see are dropped from the chosen layout.
  */
-export type DashboardSource = 'kpis' | 'costValue' | 'movements' | 'activity' | 'salesSummary' | 'salesSeries' | 'topProducts' | 'quotesSummary';
-export type WidgetType = 'kpi' | 'movements' | 'activity' | 'attention' | 'sales' | 'top' | 'quotes' | 'soon';
+export type DashboardSource = 'kpis' | 'costValue' | 'movements' | 'activity' | 'salesSummary' | 'salesSeries' | 'topProducts' | 'quotesSummary' | 'salesTarget';
+export type WidgetType = 'kpi' | 'movements' | 'activity' | 'attention' | 'sales' | 'top' | 'quotes' | 'target' | 'soon';
 export type KpiMetric = 'products' | 'stockValue' | 'costValue' | 'lowStock' | 'outStock' | 'variants' | 'locations' | 'salesToday' | 'credit' | 'quotesPending' | 'quotesApproved';
 
 export interface WidgetDef {
@@ -47,6 +47,7 @@ export const WIDGETS: readonly WidgetDef[] = [
   { id: 'kpi-sales-today', type: 'kpi', title: 'Sales today', source: 'salesSummary', metric: 'salesToday', span: 1, permissions: BILLS },
   { id: 'kpi-credit', type: 'kpi', title: 'On credit', source: 'salesSummary', metric: 'credit', span: 1, permissions: BILLS },
   { id: 'chart-sales', type: 'sales', title: 'Sales', source: 'salesSeries', span: 2, permissions: BILLS },
+  { id: 'gauge-sales-target', type: 'target', title: 'Monthly target', source: 'salesTarget', span: 2, permissions: BILLS },
   { id: 'top-products', type: 'top', title: 'Top products', source: 'topProducts', span: 2, permissions: BILLS },
   { id: 'kpi-quotes-pending', type: 'kpi', title: 'Waiting for approval', source: 'quotesSummary', metric: 'quotesPending', span: 1, permissions: QUOTES },
   { id: 'kpi-quotes-approved', type: 'kpi', title: 'Ready to bill', source: 'quotesSummary', metric: 'quotesApproved', span: 1,
@@ -70,7 +71,7 @@ export interface DashboardLayout {
 /** Checked in order. The first layout that matches wins. */
 export const LAYOUTS: readonly DashboardLayout[] = [
   { id: 'overview', label: 'Business overview', matches: ['users.manage', 'roles.manage', 'settings.manage', 'quotes.approve'],
-    widgets: ['kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-low-stock', 'chart-sales', 'top-products',
+    widgets: ['kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-low-stock', 'chart-sales', 'gauge-sales-target', 'top-products',
       'panel-quotes', 'panel-attention', 'chart-movements', 'list-activity'] },
   { id: 'warehouse', label: 'Stock room', matches: ['stock.manage'],
     widgets: ['kpi-out-stock', 'kpi-low-stock', 'kpi-variants', 'kpi-locations', 'chart-movements', 'list-activity',
@@ -80,7 +81,7 @@ export const LAYOUTS: readonly DashboardLayout[] = [
   { id: 'sales', label: 'Sales', matches: ['quotes.create'],
     widgets: ['kpi-quotes-pending', 'kpi-quotes-approved', 'kpi-products', 'kpi-low-stock', 'panel-quotes', 'panel-attention'] },
   { id: 'finance', label: 'Finance', matches: ['khata.view', 'reports.margin.view'],
-    widgets: ['kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-products', 'chart-sales', 'top-products',
+    widgets: ['kpi-sales-today', 'kpi-credit', 'kpi-stock-value', 'kpi-cost-value', 'kpi-products', 'chart-sales', 'gauge-sales-target', 'top-products',
       'soon-finance', 'chart-movements'] },
   { id: 'basic', label: 'Overview', matches: [],
     widgets: ['kpi-products', 'kpi-low-stock', 'kpi-out-stock', 'panel-attention'] }

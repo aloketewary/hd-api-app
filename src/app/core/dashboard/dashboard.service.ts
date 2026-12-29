@@ -44,6 +44,13 @@ export interface SalesSummary {
   creditOutstanding: number;
 }
 
+/** This month's sales next to the workspace's monthly target. `target` is null when none is set or the caller may not see it. */
+export interface SalesTarget {
+  target: number | null;
+  salesMonth: number;
+  dayOfMonth: number;
+  daysInMonth: number;
+}
 /** One day of sales. `day` is YYYY-MM-DD in the workspace time zone. */
 export interface SalesPoint {
   day: string;
@@ -144,6 +151,19 @@ export class DashboardService {
     };
   }
 
+  async salesTarget(): Promise<SalesTarget> {
+    const { data, error } = await this.supabase.rpc('sales_target_progress');
+    if (error) {
+      throw error;
+    }
+    const row = (Array.isArray(data) ? data[0] : data) ?? {};
+    return {
+      target: nullableNumber(row.target),
+      salesMonth: Number(row.sales_month ?? 0),
+      dayOfMonth: Number(row.day_of_month ?? 1),
+      daysInMonth: Number(row.days_in_month ?? 30)
+    };
+  }
   async salesSeries(days = 14): Promise<SalesPoint[]> {
     const { data, error } = await this.supabase.rpc('sales_series', { p_days: days });
     if (error) {
