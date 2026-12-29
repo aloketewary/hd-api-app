@@ -2,6 +2,16 @@
 
 Things deliberately left for later. Each item says why it is not done yet.
 
+## Public pages
+- [ ] **P1: set the real contact email.** `CONTACT_EMAIL` in `src/environments/environment.ts` and `environment.prod.ts` is the placeholder
+  `hello@hardwaredash.example`. It is shown on /contact and is where the form's email goes.
+- [ ] **P1: legal review of /privacy and /terms.** Both describe what the app does today in plain words. Have them checked against the
+  law that applies to your shops (data protection, tax, consumer terms) before launch. They carry no company name, address or date yet.
+- [ ] **Apply the reserved-words migration.** `supabase/migrations/20270123000000_reserve_public_page_slugs.sql` stops a workspace from taking
+  /about, /contact, /privacy or /terms. Check first that no existing workspace already uses one of those addresses.
+- [ ] **The contact form opens the visitor's mail app** (mailto:). There is no inbox in the product yet. A stored form with a platform
+  inbox would need a table, an insert-only policy and a platform page.
+
 ## Product
 - [ ] **Stock movements.** Stock is a plain number on each variant today. Selling, receiving and adjusting stock, with a history, comes later.
 - [ ] **Resend invitation.** An invited person who lost the email cannot get a new link from the app yet. (Supabase Auth can resend it.)

@@ -1,0 +1,50 @@
+<div class="pub-wrap">
+  <a class="pub-skip" href="#pub-main">Skip to content</a>
+  <header class="pub-nav">
+    <a class="pub-brand" routerLink="/" aria-label="HardwareDash home">
+      <span class="pub-mark" aria-hidden="true"><svg pIcon="wrench"></svg></span>
+      <span>HardwareDash</span>
+    </a>
+    <nav class="pub-links" aria-label="Main">
+      <a routerLink="/" fragment="features">Features</a>
+      <a routerLink="/about" routerLinkActive="is-active" ariaCurrentWhenActive="page">About</a>
+      <a routerLink="/contact" routerLinkActive="is-active" ariaCurrentWhenActive="page">Contact</a>
+    </nav>
+    <div class="pub-nav-end">
+      <button type="button" class="pub-icon-button"
+        [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
+        <svg [pIcon]="theme.dark() ? 'sun' : 'moon'" aria-hidden="true"></svg>
+      </button>
+      <a class="pub-platform" routerLink="/platform/login">Platform</a>
+    </div>
+  </header>
+  <main id="pub-main" tabindex="-1">
+    <ng-content />
+  </main>
+  <footer class="pub-footer">
+    <div class="pub-footer-brand">
+      <a class="pub-brand" routerLink="/">
+        <span class="pub-mark" aria-hidden="true"><svg pIcon="wrench"></svg></span>
+        <span>HardwareDash</span>
+      </a>
+      <p>Billing, stock and credit for hardware shops.</p>
+    </div>
+    <nav class="pub-footer-col" aria-label="Product">
+      <h2>Product</h2>
+      <a routerLink="/" fragment="features">Features</a>
+      <a routerLink="/" fragment="address">Your shop address</a>
+    </nav>
+    <nav class="pub-footer-col" aria-label="Company">
+      <h2>Company</h2>
+      <a routerLink="/about">About</a>
+      <a routerLink="/contact">Contact</a>
+    </nav>
+    <nav class="pub-footer-col" aria-label="Legal">
+      <h2>Legal</h2>
+      <a routerLink="/privacy">Privacy</a>
+      <a routerLink="/terms">Terms</a>
+    </nav>
+    <p class="pub-copy">&copy; {{ year }} HardwareDash</p>
+  </footer>
+</div>

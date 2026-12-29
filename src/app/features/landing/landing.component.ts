@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { UI } from '../../core/ui';
 import { SalesTarget, TopProduct } from '../../core/dashboard/dashboard.service';
-import { ThemeService } from '../../core/theme/theme.service';
 import { isValidTenantSlug, normalizeTenantSlug } from '../../core/tenant/tenant-slug';
+import { PublicShellComponent } from '../public/public-shell/public-shell.component';
 import { KpiCard, KpiCardComponent } from '../tenant/dashboard/widgets/kpi-card.component';
 import { TargetGaugeComponent } from '../tenant/dashboard/widgets/target-gauge.component';
 import { TopProductsComponent } from '../tenant/dashboard/widgets/top-products.component';
@@ -18,10 +18,9 @@ import { TopProductsComponent } from '../tenant/dashboard/widgets/top-products.c
   selector: 'app-landing',
   templateUrl: './landing.component.html',
   styleUrls: ['./landing.component.scss'],
-  imports: [FormsModule, RouterLink, KpiCardComponent, TargetGaugeComponent, TopProductsComponent, ...UI]
+  imports: [FormsModule, PublicShellComponent, KpiCardComponent, TargetGaugeComponent, TopProductsComponent, ...UI]
 })
 export class LandingComponent {
-  readonly theme = inject(ThemeService);
   address = '';
   errorMessage: string | null = null;
   readonly host = typeof location === 'undefined' ? '' : location.host;

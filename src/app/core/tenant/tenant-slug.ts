@@ -4,7 +4,8 @@
  */
 export const RESERVED_TENANT_SLUGS: readonly string[] = [
   'platform', 'status-error', 'auth', 'home', 'admin', 'set-password',
-  'api', 'assets', 'login', 'logout', 'null', 'undefined'
+  'api', 'assets', 'login', 'logout', 'null', 'undefined',
+  'about', 'contact', 'privacy', 'terms'
 ];
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;

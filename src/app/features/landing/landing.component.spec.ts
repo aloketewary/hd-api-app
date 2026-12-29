@@ -32,7 +32,7 @@ describe('LandingComponent', () => {
   it('links the Platform button to the platform login page', () => {
     const fixture = TestBed.createComponent(LandingComponent);
     fixture.detectChanges();
-    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a.landing-platform');
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a.pub-platform');
     expect(link.textContent.trim()).toBe('Platform');
     expect(link.getAttribute('href')).toBe('/platform/login');
   });
