@@ -1,19 +1,10 @@
 <div class="nb">
-  <header class="nb-head">
-    <div>
-      <h1 class="nb-title">{{ isQuote ? 'New quotation' : 'New bill' }}</h1>
-      <p class="nb-lead">
-        @if (isQuote) {
-          Add items by name or code. Prices come from your catalogue. A quotation holds no stock, and an approver must approve it before it can be billed.
-        } @else {
-          Add items by name or code. Prices come from your catalogue.
-        }
-      </p>
-    </div>
+  <app-platform-page-header eyebrow="Sales" [heading]="isQuote ? 'New quotation' : 'New bill'"
+    [intro]="isQuote ? 'Add items by name or code. Prices come from your catalogue. A quotation holds no stock, and an approver must approve it before it can be billed.' : 'Add items by name or code. Prices come from your catalogue.'">
     @if (lines.length > 0) {
-      <p-button type="button" [label]="isQuote ? 'Clear quotation' : 'Clear bill'" severity="secondary" [disabled]="saving" (onClick)="clearBill()" />
+      <p-button type="button" [label]="isQuote ? 'Clear quotation' : 'Clear bill'" severity="secondary" [outlined]="true" size="small" [disabled]="saving" (onClick)="clearBill()" />
     }
-  </header>
+  </app-platform-page-header>
   @if (locationError) {
     <div class="nb-banner" role="alert">
       <span>{{ locationError }}</span>
@@ -21,27 +12,17 @@
     </div>
   }
   @if (loadingLocations) {
-    <p class="nb-hint" role="status">Loading.</p>
+    <app-skeleton kind="lines" [rows]="3" label="Loading." />
   } @else if (locations.length === 0 && !locationError) {
     <div class="nb-banner" role="alert">You have no store to sell from. Ask an administrator to give you a location.</div>
   } @else if (locations.length > 0) {
     <div class="nb-grid">
       <section class="nb-main" aria-label="Items">
-        @if (locations.length > 1) {
-          <div class="nb-field">
-            <label for="nbLocation">{{ isQuote ? 'Quoting from' : 'Selling from' }}</label>
-            <select id="nbLocation" class="nb-select" [ngModel]="locationId" (ngModelChange)="changeLocation($event)" [disabled]="lines.length > 0 || saving">
-              @for (location of locations; track location.id) {
-                <option [value]="location.id">{{ location.name }}</option>
-              }
-            </select>
-            @if (lines.length > 0) {
-              <small class="nb-hint">Clear the {{ isQuote ? 'quotation' : 'bill' }} to change the location.</small>
-            }
-          </div>
-        } @else {
-          <p class="nb-where">{{ isQuote ? 'Quoting from' : 'Selling from' }} <strong>{{ locations[0].name }}</strong></p>
-        }
+        <p class="nb-where">{{ isQuote ? 'Quoting from' : 'Selling from' }} <strong>{{ locationName }}</strong>
+          @if (locationContext.hasChoice()) {
+            <small class="nb-hint">Change it with the location switcher in the header.</small>
+          }
+        </p>
         <div class="nb-field">
           <label for="nbSearch">Find an item</label>
           <input #searchBox pInputText id="nbSearch" type="search" autocomplete="off" inputmode="search" enterkeyhint="done"
@@ -59,7 +40,7 @@
           } @else {
             <ul class="nb-result-list">
               @for (item of results; track item.variantId) {
-                <li>
+                <li class="nb-result-row">
                   <button type="button" class="nb-result" [disabled]="!canPick(item)" (click)="add(item)">
                     <span class="nb-result-name">
                       {{ itemName(item) }}
@@ -72,9 +53,18 @@
                       @if (item.onSale) {
                         <span class="nb-sale">On sale</span>
                       }
-                      <span class="nb-stock" [class.is-out]="item.available <= 0">{{ pickHint(item) }}</span>
+                      <span class="nb-stock" [class.is-out]="item.available <= 0 && !allowNegative">{{ pickHint(item) }}</span>
                     </span>
                   </button>
+                  @if (showElsewhere(item)) {
+                    <button type="button" class="nb-elsewhere" aria-haspopup="dialog"
+                      [attr.aria-label]="itemName(item) + ' is out here but in stock at other locations. Show where.'"
+                      [attr.aria-expanded]="availability().openVariantId() === item.variantId"
+                      (click)="availability().open($event, item)">
+                      <svg pIcon="warehouse" aria-hidden="true"></svg>
+                      <span>{{ qty(item.elsewhere) }} elsewhere</span>
+                    </button>
+                  }
                 </li>
               }
             </ul>
@@ -123,11 +113,11 @@
           @if (party) {
             <div class="nb-party">
               <span><strong>{{ party.name }}</strong>@if (party.phone) { <span class="nb-hint"> {{ party.phone }}</span> }</span>
-              <p-button type="button" label="Change" severity="secondary" size="small" (onClick)="clearParty()" />
+              <p-button type="button" label="Change" severity="secondary" [outlined]="true" size="small" (onClick)="clearParty()" />
             </div>
           } @else {
             <div class="nb-field">
-              <label for="nbParty">{{ isQuote ? 'Find the customer' : 'Customer (optional)' }}</label>
+              <label for="nbParty" class="pf-visually-hidden">{{ isQuote ? 'Find the customer' : 'Customer (optional)' }}</label>
               <input pInputText id="nbParty" type="search" autocomplete="off" placeholder="Name, phone or city"
                 [value]="partyTerm" (input)="onPartySearch($any($event.target).value)" />
             </div>
@@ -154,11 +144,7 @@
             <h2 class="nb-section">Validity and note</h2>
             <div class="nb-field">
               <label for="nbValid">Valid for</label>
-              <select id="nbValid" class="nb-select" [(ngModel)]="validDays">
-                @for (days of validOptions; track days) {
-                  <option [ngValue]="days">{{ days }} days</option>
-                }
-              </select>
+              <p-select inputId="nbValid" [options]="validChoices" optionLabel="label" optionValue="value" [(ngModel)]="validDays" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="nb-select" />
             </div>
             <div class="nb-field">
               <label for="nbNote">Note (optional)</label>
@@ -172,11 +158,7 @@
             <div class="nb-payment">
               <div class="nb-field">
                 <label [for]="'nbMode' + i">Method</label>
-                <select [id]="'nbMode' + i" class="nb-select" [(ngModel)]="payment.mode">
-                  @for (mode of modes; track mode.value) {
-                    <option [value]="mode.value">{{ mode.label }}</option>
-                  }
-                </select>
+                <p-select [inputId]="'nbMode' + i" [options]="modes" optionLabel="label" optionValue="value" [(ngModel)]="payment.mode" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="nb-select" />
               </div>
               <div class="nb-field">
                 <label [for]="'nbAmount' + i">Amount</label>
@@ -195,8 +177,8 @@
             </div>
           }
           <div class="nb-pay-buttons">
-            <p-button type="button" label="Pay the rest in cash" severity="secondary" [disabled]="due <= 0 || lines.length === 0" (onClick)="payRest('cash')" />
-            <p-button type="button" label="Add a payment" severity="secondary" (onClick)="addPayment()" />
+            <p-button type="button" label="Pay the rest in cash" severity="secondary" [outlined]="true" [disabled]="due <= 0 || lines.length === 0" (onClick)="payRest('cash')" />
+            <p-button type="button" label="Add a payment" severity="secondary" [outlined]="true" (onClick)="addPayment()" />
           </div>
         </section>
         }
@@ -231,3 +213,4 @@
     </div>
   }
 </div>
+<app-item-availability />

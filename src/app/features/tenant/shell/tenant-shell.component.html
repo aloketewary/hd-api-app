@@ -1,4 +1,4 @@
-<div class="shell" [class.is-compact]="compact()">
+<div class="shell" [class.is-compact]="compact()" [class.has-location-choice]="location.hasChoice()">
   <a class="skip-link" href="#tenant-main" (click)="focusMain($event)">Skip to content</a>
   <header class="bar tenant-bar" role="banner">
     @if (compact()) {
@@ -14,7 +14,21 @@
       }
       <span class="brand-name">{{ name }}</span>
     </a>
+    <app-location-switcher />
     <span class="spacer"></span>
+    @if (compact()) {
+      <button type="button" class="icon-button" aria-label="Search" title="Search" aria-haspopup="dialog" (click)="searchService.open()">
+        <svg pIcon="search" aria-hidden="true"></svg>
+      </button>
+    } @else {
+      <button type="button" class="search-trigger" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
+        [attr.aria-label]="'Search pages, products, contacts and bills ' + shortcut" (click)="searchService.open()">
+        <svg pIcon="search" aria-hidden="true"></svg>
+        <span class="search-text">Search pages, products, contacts and bills</span>
+        <kbd class="shortcut" aria-hidden="true">{{ shortcut }}</kbd>
+      </button>
+      <span class="spacer"></span>
+    }
     @if (!compact() && canSettings) {
       <a class="icon-button" [routerLink]="tenants.link('/home/settings')" routerLinkActive="is-active"
         ariaCurrentWhenActive="page" aria-label="Workspace settings" title="Workspace settings">
@@ -22,8 +36,8 @@
       </a>
     }
     @if (!compact() && canSeeStock) {
-      <button type="button" class="icon-button bell" aria-haspopup="dialog" [attr.aria-label]="alertsLabel()"
-        [attr.title]="alertsLabel()" (click)="accountOpen.set(true)">
+      <button type="button" class="icon-button bell" aria-haspopup="dialog" [attr.aria-expanded]="notifications.opened()"
+        [attr.aria-label]="alertsLabel()" [attr.title]="alertsLabel()" (click)="notifications.toggle($event)">
         <svg pIcon="bell" aria-hidden="true"></svg>
         @if (attention.total() > 0) {
           <span class="badge" [class.is-bad]="(attention.counts()?.out ?? 0) > 0" aria-hidden="true">{{ badgeText() }}</span>
@@ -47,8 +61,8 @@
   </header>
   @if (!compact()) {
     <aside class="side tenant-sidebar" [class.is-collapsed]="!expanded()" aria-label="Workspace sections">
-      <nav class="side-nav">
-        @for (group of groups(); track group.id) {
+      <nav class="side-nav side-primary" aria-label="Main menu">
+        @for (group of menu().primary; track group.id) {
           @if (group.label) {
             @if (expanded()) {
               <p class="group-label">{{ group.label }}</p>
@@ -65,6 +79,22 @@
           }
         }
       </nav>
+      @if (secondaryItems().length > 0) {
+        <nav class="side-nav side-secondary" aria-label="Manage workspace">
+          @if (expanded()) {
+            <p class="group-label">Manage</p>
+          } @else {
+            <hr class="group-rule" aria-hidden="true" />
+          }
+          @for (item of secondaryItems(); track item.id) {
+            <a class="side-link" [routerLink]="tenants.link(item.path)" routerLinkActive="is-active"
+              ariaCurrentWhenActive="page" [attr.title]="expanded() ? null : item.label">
+              <svg [pIcon]="item.icon" aria-hidden="true"></svg>
+              <span class="side-label">{{ item.label }}</span>
+            </a>
+          }
+        </nav>
+      }
       <button type="button" class="side-link side-toggle" (click)="toggleSidebar()"
         [attr.title]="expanded() ? null : 'Expand sidebar'">
         <svg [pIcon]="expanded() ? 'chevron-left' : 'chevron-right'" aria-hidden="true"></svg>
@@ -72,8 +102,12 @@
       </button>
     </aside>
   }
+  @if (navigating()) {
+    <div class="route-progress" role="progressbar" aria-label="Loading page" aria-busy="true"><span></span></div>
+  }
   <main id="tenant-main" class="content tenant-content" tabindex="-1">
     <div class="pf-page" [class.pf-page--wide]="wide()">
+      <app-breadcrumbs [items]="crumbs()" />
       <div class="pf-card" [class.pf-card--bare]="wide()">
         <router-outlet />
       </div>
@@ -81,8 +115,8 @@
   </main>
 </div>
 <p-drawer [(visible)]="drawerOpen" position="left" [header]="name" styleClass="tenant-navigation-drawer">
-  <nav class="drawer-nav" aria-label="Workspace sections">
-    @for (group of groups(); track group.id) {
+  <nav class="drawer-nav" aria-label="Main menu">
+    @for (group of menu().primary; track group.id) {
       @if (group.label) {
         <p class="group-label">{{ group.label }}</p>
       }
@@ -95,5 +129,20 @@
       }
     }
   </nav>
+  @if (secondaryItems().length > 0) {
+    <nav class="drawer-nav drawer-secondary" aria-label="Manage workspace">
+      <p class="group-label">Manage</p>
+      @for (item of secondaryItems(); track item.id) {
+        <a class="side-link" [routerLink]="tenants.link(item.path)" routerLinkActive="is-active"
+          ariaCurrentWhenActive="page" (click)="drawerOpen = false">
+          <svg [pIcon]="item.icon" aria-hidden="true"></svg>
+          <span class="side-label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  }
 </p-drawer>
 <app-account-panel [(open)]="accountOpen" (signOut)="signOut()" />
+<app-notifications-menu #notifications />
+<app-confirm-dialog />
+<app-tenant-search />

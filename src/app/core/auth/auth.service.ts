@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { SupabaseService } from '../supabase.service';
+import { LocationContext } from '../tenant/location-context.service';
 import { TenantService } from '../tenant/tenant.service';
 import { passwordLinkError } from './password-link';
 
@@ -37,6 +38,7 @@ export class TenantMismatchError extends Error {
 export class AuthService {
   private readonly supabase = inject(SupabaseService);
   private readonly tenants = inject(TenantService);
+  private readonly locations = inject(LocationContext);
 
   readonly profile = signal<Profile | null>(null);
   readonly permissions = computed(() => new Set(this.profile()?.permissions ?? []));
@@ -185,6 +187,7 @@ export class AuthService {
 
   private clear(): void {
     this.profile.set(null);
+    this.locations.reset();
     this.loading = null;
   }
 }

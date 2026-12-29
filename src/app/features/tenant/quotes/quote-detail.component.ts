@@ -1,3 +1,4 @@
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -5,12 +6,15 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
+import { documentText, letterhead } from '../../../core/tenant/tenant-display';
 import { UI } from '../../../core/ui';
 import { PaymentInput, PaymentMode, billErrorMessage } from '../billing/bills.service';
 import { formatMoney, formatQty, formatStamp, round2 } from '../billing/money';
 import { printSheet } from '../billing/print-sheet';
 import { QuoteReferralComponent } from './quote-referral.component';
 import { QUOTE_STATUS_LABEL, QuoteDetail, QuotesService } from './quotes.service';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 interface PaymentRow {
   mode: PaymentMode;
@@ -26,15 +30,24 @@ type Closing = 'reject' | 'cancel';
   selector: 'app-quote-detail',
   templateUrl: './quote-detail.component.html',
   styleUrls: ['./quote-detail.component.scss'],
-  imports: [FormsModule, RouterLink, DialogModule, QuoteReferralComponent, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, FormsModule, RouterLink, DialogModule, QuoteReferralComponent, ...UI]
 })
 export class QuoteDetailComponent implements OnInit {
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly quotes = inject(QuotesService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly notifier = inject(Notifier);
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
+  /** What the business prints under its name, from the Business tab of Settings. */
+  get letterhead(): { address: string; contact: string } {
+    return letterhead(this.tenants.current()?.preferences);
+  }
+  /** The footer line and the terms from the Documents tab of Settings. */
+  get text(): { footer: string; terms: string } {
+    return documentText(this.tenants.current()?.preferences);
+  }
   readonly money = formatMoney;
   readonly qty = formatQty;
   readonly stamp = formatStamp;
@@ -120,6 +133,7 @@ export class QuoteDetailComponent implements OnInit {
     try {
       const quote = await this.quotes.get(this.route.snapshot.paramMap.get('id') ?? '');
       this.quote = quote;
+      this.breadcrumbs.setDetail(quote?.number ?? null);
       this.notFound = quote === null;
     } catch (error) {
       console.error('Could not load the quotation.', error);

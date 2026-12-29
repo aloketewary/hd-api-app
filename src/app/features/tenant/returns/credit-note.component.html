@@ -1,21 +1,18 @@
 <div class="cn">
-  <a class="cn-back bd-noprint" [routerLink]="tenants.link('/home/returns')">All returns</a>
+  <a class="cn-back bd-noprint" [routerLink]="tenants.link('/home/returns')">&larr; All returns</a>
   @if (loading) {
-    <p class="cn-hint" role="status">Loading the credit note.</p>
+    <app-skeleton kind="lines" [rows]="3" label="Loading the credit note." />
   } @else if (loadError) {
     <div class="cn-banner" role="alert">
       <span>{{ loadError }}</span>
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   } @else if (notFound || !note) {
-    <div class="cn-empty">
-      <p class="cn-empty-title">This credit note was not found</p>
-      <p class="cn-hint">It may belong to another location, or you may not be allowed to see it.</p>
-    </div>
+    <app-empty-state icon="search" tone="warn" heading="This credit note was not found" hint="It may belong to another location, or you may not be allowed to see it." />
   } @else {
     <div class="cn-actions bd-noprint">
-      <p-button type="button" label="Print A4" severity="secondary" (onClick)="print('a4')" />
-      <p-button type="button" label="Print receipt" severity="secondary" (onClick)="print('receipt')" />
+      <p-button type="button" label="Print A4" severity="secondary" [outlined]="true" size="small" (onClick)="print('a4')" />
+      <p-button type="button" label="Print receipt" severity="secondary" [outlined]="true" size="small" (onClick)="print('receipt')" />
       <a class="cn-link" [routerLink]="tenants.link('/home/bills/' + note.bill.id)">Open bill {{ note.bill.number }}</a>
     </div>
     <article class="bill-sheet" aria-label="Credit note">
@@ -26,6 +23,12 @@
           }
           @if (note.workspace.gstin) {
             <p class="bs-line">GSTIN {{ note.workspace.gstin }}</p>
+          }
+          @if (letterhead.address) {
+            <p class="bs-line bs-address">{{ letterhead.address }}</p>
+          }
+          @if (letterhead.contact) {
+            <p class="bs-line">{{ letterhead.contact }}</p>
           }
           <p class="bs-label">Credit note</p>
           <h1 class="bs-number">{{ note.number }}</h1>

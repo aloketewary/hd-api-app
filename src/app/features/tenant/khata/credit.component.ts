@@ -4,6 +4,9 @@ import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { formatMoney } from '../billing/money';
 import { CreditParty, KhataService, ageInDays } from './khata.service';
+import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const PAGE_SIZE = 25;
 
@@ -13,7 +16,7 @@ const PAGE_SIZE = 25;
   selector: 'app-credit',
   templateUrl: './credit.component.html',
   styleUrls: ['./credit.component.scss'],
-  imports: [RouterLink, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, RouterLink, ...UI]
 })
 export class CreditComponent implements OnInit, OnDestroy {
   private readonly khata = inject(KhataService);

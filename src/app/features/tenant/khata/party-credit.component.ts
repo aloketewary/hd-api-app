@@ -1,14 +1,19 @@
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
+import { LocationContext, LocationOption } from '../../../core/tenant/location-context.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
-import { BillsService, LocationOption, PaymentMode, billErrorMessage } from '../billing/bills.service';
+import { PaymentMode, billErrorMessage } from '../billing/bills.service';
 import { formatMoney, formatStamp, round2 } from '../billing/money';
 import { CollectionRow, KhataService, OpenBill, PartyCredit, StatementRow, withRunningBalance } from './khata.service';
+import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', upi: 'UPI', bank: 'Bank transfer' };
 
@@ -18,15 +23,23 @@ const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', up
   selector: 'app-party-credit',
   templateUrl: './party-credit.component.html',
   styleUrls: ['./party-credit.component.scss'],
-  imports: [FormsModule, RouterLink, DialogModule, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, DialogModule, ...UI]
 })
 export class PartyCreditComponent implements OnInit {
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly khata = inject(KhataService);
-  private readonly bills = inject(BillsService);
+  private readonly locationContext = inject(LocationContext);
   private readonly route = inject(ActivatedRoute);
   private readonly notifier = inject(Notifier);
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
+  /** The choices for what a payment is applied to. */
+  get applyOptions(): { value: string; label: string }[] {
+    return [
+      { value: '', label: 'The oldest credit first' },
+      ...(this.credit?.openBills ?? []).map(bill => ({ value: bill.id, label: `Only bill ${bill.number} (owes ${formatMoney(bill.balance)})` }))
+    ];
+  }
   readonly money = formatMoney;
   readonly stamp = formatStamp;
   readonly modes: { value: PaymentMode; label: string }[] = [
@@ -43,7 +56,9 @@ export class PartyCreditComponent implements OnInit {
   working = false;
   // Collecting.
   collectOpen = false;
-  locations: LocationOption[] = [];
+  get locations(): LocationOption[] {
+    return this.locationContext.locations();
+  }
   locationId = '';
   mode: PaymentMode = 'cash';
   amount: number | null = null;
@@ -108,6 +123,7 @@ export class PartyCreditComponent implements OnInit {
     try {
       const credit = await this.khata.getPartyCredit(this.route.snapshot.paramMap.get('id') ?? '');
       this.credit = credit;
+      this.breadcrumbs.setDetail(credit?.party.name ?? null);
       this.statement = credit ? withRunningBalance(credit.statement) : [];
       this.notFound = credit === null;
     } catch (error) {
@@ -129,18 +145,12 @@ export class PartyCreditComponent implements OnInit {
     this.reference = '';
     this.note = '';
     this.collectOpen = true;
-    if (this.locations.length === 0) {
-      try {
-        this.locations = await this.bills.listLocations();
-      } catch (error) {
-        console.error('Could not load locations.', error);
-        this.collectError = 'Your locations could not be loaded. Close this and try again.';
-      }
+    await this.locationContext.load();
+    if (this.locationContext.failed()) {
+      this.collectError = 'Your locations could not be loaded. Close this and try again.';
     }
-    const saved = localStorage.getItem('hd.bill-location');
-    this.locationId = this.locations.find(location => location.id === saved)?.id ?? this.locations[0]?.id ?? '';
+    this.locationId = this.locationContext.selectedId();
   }
-
   /** Changing the bill chosen resets the amount to what that bill owes. */
   onApplyChange(): void {
     this.amount = this.limit;

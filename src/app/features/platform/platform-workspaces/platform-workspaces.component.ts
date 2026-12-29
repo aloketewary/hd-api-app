@@ -3,23 +3,29 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
+import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { CreateWorkspaceDialogComponent } from '../create-workspace-dialog/create-workspace-dialog.component';
 import { PlatformPageHeaderComponent } from '../platform-page-header/platform-page-header.component';
 import { StatusFilter, avatarHue, filterTenants, initials, summarizeTenants } from '../platform-stats';
 import { PlatformService, PlatformTenant } from '../platform.service';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 /** All workspaces with search, a status filter, suspend and activate, and the create dialog. */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-platform-workspaces',
   templateUrl: './platform-workspaces.component.html',
-  imports: [FormsModule, DatePipe, PlatformPageHeaderComponent, CreateWorkspaceDialogComponent, ...UI]
+  styleUrls: ['./platform-workspaces.component.scss'],
+  imports: [FabActionsComponent, EmptyStateComponent, SkeletonComponent, FormsModule, DatePipe, PlatformPageHeaderComponent, CreateWorkspaceDialogComponent, ...UI]
 })
 export class PlatformWorkspacesComponent implements OnInit {
   private readonly platform = inject(PlatformService);
   private readonly notifier = inject(Notifier);
+  private readonly confirm = inject(ConfirmService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -83,6 +89,14 @@ export class PlatformWorkspacesComponent implements OnInit {
       return;
     }
     const next = tenant.status === 'active' ? 'suspended' : 'active';
+    const confirmed = await this.confirm.ask(
+      next === 'suspended'
+        ? { title: `Suspend ${tenant.name}?`, message: 'Its people are blocked from signing in until you activate it again.', confirmLabel: 'Suspend', danger: true }
+        : { title: `Activate ${tenant.name}?`, message: 'Its people can sign in again.', confirmLabel: 'Activate' }
+    );
+    if (!confirmed) {
+      return;
+    }
     this.markChanging(tenant.slug, true);
     try {
       await this.platform.setStatus(tenant.slug, next);

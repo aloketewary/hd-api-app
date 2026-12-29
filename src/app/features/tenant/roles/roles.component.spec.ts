@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { RolesComponent } from './roles.component';
 import { PermissionInfo, RoleRow, RolesService } from './roles.service';
@@ -110,7 +111,7 @@ describe('RolesComponent', () => {
 
   it('asks before deleting, and explains a role that is still in use', async () => {
     await component.load();
-    spyOn(window, 'confirm').and.returnValues(false, true);
+    spyOn(TestBed.inject(ConfirmService), 'ask').and.returnValues(Promise.resolve(false), Promise.resolve(true));
     await component.remove(staff);
     expect(rolesSpy.remove).not.toHaveBeenCalled();
 

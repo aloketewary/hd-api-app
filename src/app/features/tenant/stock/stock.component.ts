@@ -5,15 +5,33 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
+import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import {
   InventoryService,
   LocationRow,
+  ReceiptRow,
   StockRow,
   StockSummary,
   formatQuantity,
   inventoryErrorMessage
 } from '../inventory/inventory.service';
-import { STOCK_FILTERS, StockFilterStatus, countError, levelError, statusFromParam, statusReason, statusText } from './stock-view';
+import { formatMoney, formatStamp } from '../billing/money';
+import {
+  CostBasis,
+  STOCK_FILTERS,
+  StockFilterStatus,
+  averageCost,
+  countError,
+  levelError,
+  receiveCostError,
+  receiveQuantityError,
+  statusFromParam,
+  statusReason,
+  statusText,
+  unitCostFrom
+} from './stock-view';
 
 const PAGE_SIZE = 25;
 const ALL_LOCATIONS = '';
@@ -28,7 +46,7 @@ const ALL_LOCATIONS = '';
   selector: 'app-stock',
   templateUrl: './stock.component.html',
   styleUrls: ['./stock.component.scss'],
-  imports: [FormsModule, ReactiveFormsModule, DialogModule, ...UI]
+  imports: [EmptyStateComponent, FormsModule, ReactiveFormsModule, DialogModule, SkeletonComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class StockComponent implements OnInit, OnDestroy {
   private readonly inventory = inject(InventoryService);
@@ -41,6 +59,8 @@ export class StockComponent implements OnInit, OnDestroy {
   readonly statusLabel = statusText;
   readonly statusNote = statusReason;
   readonly quantity = formatQuantity;
+  readonly money = formatMoney;
+  readonly stamp = formatStamp;
 
   locations: LocationRow[] = [];
   /** The location filter's options: "All locations" first, then every location. */
@@ -80,10 +100,55 @@ export class StockComponent implements OnInit, OnDestroy {
     note: ['', [Validators.maxLength(300)]]
   });
 
+  receiveRow: StockRow | null = null;
+  receiveOpen = false;
+  receiveSaving = false;
+  receiveSubmitted = false;
+  receiveFailure: string | null = null;
+  /** Whether the cost typed is for the whole batch (what the supplier billed) or for one unit. */
+  receiveBasis: CostBasis = 'total';
+  /** Stock on hand across all locations and the buy price before this batch. The price is null without cost access. */
+  receiveBefore: { onHand: number; buyPrice: number | null } | null = null;
+  receipts: ReceiptRow[] = [];
+  readonly receiveForm: UntypedFormGroup = this.fb.group({
+    quantity: [null],
+    cost: [null],
+    sellingPrice: [null],
+    note: ['', [Validators.maxLength(300)]]
+  });
+  /** One line under the title: what the workspace holds, and that problem rows come first. */
+  get intro(): string {
+    const counts = this.summary
+      ? `${this.summary.variants} ${this.summary.variants === 1 ? 'item' : 'items'} in ${this.summary.locations} ${this.summary.locations === 1 ? 'location' : 'locations'}. `
+      : '';
+    return `${counts}Rows that need attention are listed first.`;
+  }
+
   get canManage(): boolean {
     return this.auth.can('stock.manage');
   }
 
+  get canSeeCost(): boolean {
+    return this.auth.can('products.cost.view');
+  }
+  get canSetPrice(): boolean {
+    return this.auth.can('products.manage');
+  }
+  /** The price of one unit for this batch, worked out from what was typed. Null until there is enough to work it out. */
+  get receiveUnitCost(): number | null {
+    const value = this.receiveForm.getRawValue();
+    return unitCostFrom(this.receiveBasis, value.cost, value.quantity);
+  }
+  /** The buy price once this batch is averaged in, or null while it cannot be worked out. */
+  get receiveAverage(): number | null {
+    const unitCost = this.receiveUnitCost;
+    const quantity = Number(this.receiveForm.getRawValue().quantity);
+    const before = this.receiveBefore;
+    if (unitCost === null || !before || before.buyPrice === null || !(quantity > 0)) {
+      return null;
+    }
+    return averageCost(before.onHand, before.buyPrice, quantity, unitCost);
+  }
   /** Locations a move may go to: every active location except the one the row is leaving. */
   get moveTargets(): LocationRow[] {
     return this.locations.filter(location => location.isActive && location.id !== this.moveRow?.locationId);
@@ -209,6 +274,71 @@ export class StockComponent implements OnInit, OnDestroy {
     }
   }
 
+  async openReceive(row: StockRow): Promise<void> {
+    this.receiveRow = row;
+    this.receiveSubmitted = false;
+    this.receiveFailure = null;
+    this.receiveBasis = 'total';
+    this.receiveBefore = null;
+    this.receipts = [];
+    this.receiveForm.reset({ quantity: null, cost: null, sellingPrice: null, note: '' });
+    this.receiveOpen = true;
+    // The dialog is usable at once. The history and the current price fill in when they arrive, and may fail on their own.
+    const [context, history] = await Promise.allSettled([
+      this.inventory.costContext(row.variantId, this.canSeeCost),
+      this.inventory.recentReceipts(row.variantId)
+    ]);
+    if (this.receiveRow !== row) {
+      return;
+    }
+    this.receiveBefore = context.status === 'fulfilled' ? context.value : null;
+    this.receipts = history.status === 'fulfilled' ? history.value : [];
+  }
+  setReceiveBasis(basis: CostBasis): void {
+    this.receiveBasis = basis;
+  }
+  receiveQuantityMessage(): string | null {
+    return receiveQuantityError(this.receiveForm.controls['quantity'].value);
+  }
+  receiveCostMessage(): string | null {
+    return receiveCostError(this.receiveForm.controls['cost'].value);
+  }
+  receivePriceMessage(): string | null {
+    return receiveCostError(this.receiveForm.controls['sellingPrice'].value);
+  }
+  async saveReceive(): Promise<void> {
+    if (this.receiveSaving || !this.receiveRow) {
+      return;
+    }
+    this.receiveSubmitted = true;
+    this.receiveFailure = null;
+    if (this.receiveQuantityMessage() || this.receiveCostMessage() || this.receivePriceMessage()) {
+      return;
+    }
+    const row = this.receiveRow;
+    const value = this.receiveForm.getRawValue();
+    const blank = (input: unknown) => input === null || input === undefined || String(input).trim() === '';
+    this.receiveSaving = true;
+    try {
+      const result = await this.inventory.receiveStock({
+        variantId: row.variantId,
+        locationId: row.locationId,
+        quantity: Number(value.quantity),
+        unitCost: this.canSeeCost ? this.receiveUnitCost : null,
+        sellingPrice: this.canSetPrice && !blank(value.sellingPrice) ? Number(value.sellingPrice) : null,
+        note: String(value.note ?? '').trim()
+      });
+      const price = result.buyPrice === null ? '' : ` Buy price is now ${formatMoney(result.buyPrice)} per ${row.unitSymbol}.`;
+      this.notifier.info(`${formatQuantity(Number(value.quantity))} ${row.unitSymbol} of ${this.itemName(row)} received at ${row.locationName}.${price}`);
+      this.receiveOpen = false;
+      await Promise.all([this.load(), this.loadSummary()]);
+    } catch (error) {
+      console.error('Receiving stock failed.', error);
+      this.receiveFailure = inventoryErrorMessage(error, 'The stock could not be received. Try again.');
+    } finally {
+      this.receiveSaving = false;
+    }
+  }
   openMove(row: StockRow): void {
     this.moveRow = row;
     this.moveSubmitted = false;

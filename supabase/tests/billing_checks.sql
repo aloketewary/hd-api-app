@@ -745,4 +745,90 @@ begin
   if (select monthly_sales_target from public.get_billing_settings()) is not null then raise exception 'FAIL B17.14: saving without a target kept the old one'; end if;
   reset role;
 end $$;
+-- B18 stock rules: selling below zero (optional), and a default reorder level for new stock rows.
+do $$
+declare
+  v_pc uuid;
+  v_washer uuid;
+  v_bill uuid;
+  v_t uuid;
+  v_n int;
+begin
+  select u.tenant_id into v_t from public.users as u where u.id = 'b1110000-0000-4000-8000-00000000a002';
+  select u.id into v_pc from public.product_units as u where u.symbol = 'pc';
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  v_washer := public.save_variant(null, 'Washer 18', null, 'WS-18', '', v_pc, 0, 1, 2, 3, false, 0);
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a002');
+  -- B18.1 off by default: the sale is refused, as before.
+  perform pg_temp.expect_fail('B18.1', format($q$select public.create_bill('18000000-0000-4000-8000-000000000001', %L, null,
+    jsonb_build_array(jsonb_build_object('variant_id', %L, 'quantity', 2)), jsonb_build_array(jsonb_build_object('mode', 'cash', 'amount', 6)))$q$,
+    pg_temp.fx('main'), v_washer), 'Not enough stock for: Washer 18 (0 pc here).');
+  reset role;
+  -- B18.2 a direct change below zero is refused while the rule is off.
+  begin
+    insert into public.stock_levels (tenant_id, variant_id, location_id, quantity) values (v_t, v_washer, pg_temp.fx('main'), -1);
+    raise exception 'FAIL B18.2: stock went below zero while the rule was off';
+  exception when check_violation then
+    if sqlerrm <> 'Stock cannot go below zero.' then raise; end if;
+  end;
+  -- B18.3 on: the sale goes through, the row is made, stock is -2, and the movement says so.
+  insert into public.configs (tenant_id, used_for, key, value) values (v_t, 'PREFERENCE', 'ALLOW_NEGATIVE_STOCK', 'yes');
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a002');
+  v_bill := public.create_bill('18000000-0000-4000-8000-000000000002', pg_temp.fx('main'), null,
+    jsonb_build_array(jsonb_build_object('variant_id', v_washer, 'quantity', 2)), jsonb_build_array(jsonb_build_object('mode', 'cash', 'amount', 6)));
+  reset role;
+  if (select quantity from public.stock_levels where variant_id = v_washer and location_id = pg_temp.fx('main')) <> -2 then
+    raise exception 'FAIL B18.3: stock is not -2 after selling ahead of the count';
+  end if;
+  if (select stock from public.product_variants where id = v_washer) <> -2 then raise exception 'FAIL B18.3: the variant total did not follow'; end if;
+  if (select quantity_after from public.stock_movements where bill_id = v_bill and variant_id = v_washer) <> -2 then
+    raise exception 'FAIL B18.3: the movement does not show -2';
+  end if;
+  -- B18.4 off again: nothing new can fall further, but the row can rise towards zero.
+  delete from public.configs where tenant_id = v_t and used_for = 'PREFERENCE' and key = 'ALLOW_NEGATIVE_STOCK';
+  begin
+    update public.stock_levels set quantity = -3 where variant_id = v_washer and location_id = pg_temp.fx('main');
+    raise exception 'FAIL B18.4: stock fell further below zero while the rule was off';
+  exception when check_violation then null; end;
+  update public.stock_levels set quantity = -1 where variant_id = v_washer and location_id = pg_temp.fx('main');
+  update public.stock_levels set quantity = 4 where variant_id = v_washer and location_id = pg_temp.fx('main');
+  -- B18.6 the default reorder level is given to new stock rows, and not to a row that was set on purpose.
+  insert into public.configs (tenant_id, used_for, key, value) values (v_t, 'PREFERENCE', 'DEFAULT_REORDER_LEVEL', '5');
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  perform public.set_stock(v_washer, pg_temp.fx('market'), 9, null, 'Count');
+  reset role;
+  if (select reorder_level from public.stock_levels where variant_id = v_washer and location_id = pg_temp.fx('market')) <> 5 then
+    raise exception 'FAIL B18.6: the new stock row did not get the default reorder level';
+  end if;
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  perform public.set_stock(v_washer, pg_temp.fx('market'), 9, 2, 'Count');
+  reset role;
+  if (select reorder_level from public.stock_levels where variant_id = v_washer and location_id = pg_temp.fx('market')) <> 2 then
+    raise exception 'FAIL B18.6: a level set on purpose was replaced by the default';
+  end if;
+  -- B18.7 applying the default fills rows with no level, leaves the others, and needs settings.manage.
+  update public.stock_levels set reorder_level = 0 where variant_id = v_washer and location_id = pg_temp.fx('main');
+  set local role authenticated;
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a002');
+  perform pg_temp.expect_fail('B18.7', 'select public.apply_default_reorder_level()', 'You are not allowed to change settings.');
+  perform pg_temp.act_as('b1110000-0000-4000-8000-00000000a001');
+  v_n := public.apply_default_reorder_level();
+  reset role;
+  if v_n < 1 then raise exception 'FAIL B18.7: no rows were given the default'; end if;
+  if (select reorder_level from public.stock_levels where variant_id = v_washer and location_id = pg_temp.fx('main')) <> 5
+     or (select reorder_level from public.stock_levels where variant_id = v_washer and location_id = pg_temp.fx('market')) <> 2 then
+    raise exception 'FAIL B18.7: the default was applied to the wrong rows';
+  end if;
+  -- B18.8 the values of the new keys are checked.
+  begin insert into public.configs (tenant_id, used_for, key, value) values (v_t, 'PREFERENCE', 'IDLE_SIGNOUT_MINUTES', '7'); raise exception 'FAIL B18.8: odd idle time stored';
+  exception when check_violation then null; end;
+  begin update public.configs set value = 'abc' where tenant_id = v_t and key = 'DEFAULT_REORDER_LEVEL'; raise exception 'FAIL B18.8: text stored as a level';
+  exception when check_violation then null; end;
+  begin insert into public.configs (tenant_id, used_for, key, value) values (v_t, 'PREFERENCE', 'ALLOW_NEGATIVE_STOCK', 'maybe'); raise exception 'FAIL B18.8: odd stock rule stored';
+  exception when check_violation then null; end;
+end $$;
 rollback;

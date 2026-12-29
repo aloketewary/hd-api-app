@@ -6,7 +6,9 @@
 }
 .cn-back {
   justify-self: start;
-  color: inherit;
+  color: var(--platform-muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
   &:focus-visible {
     outline: 2px solid var(--p-primary-color);
     outline-offset: 2px;
@@ -19,7 +21,7 @@
   gap: 0.625rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--platform-border);
-  border-radius: var(--tenant-radius, 14px);
+  border-radius: var(--platform-radius-md);
   background: var(--platform-card);
 }
 .cn-hint {
@@ -135,4 +137,14 @@
   .bill-sheet {
     overflow-x: auto;
   }
+}
+
+.bs-address,
+.bs-terms {
+  white-space: pre-line;
+}
+.bs-terms {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color);
 }

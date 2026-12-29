@@ -4,11 +4,6 @@ import { SupabaseService } from '../../../core/supabase.service';
 export type PaymentMode = 'cash' | 'card' | 'upi' | 'bank';
 export type BillStatus = 'final' | 'voided';
 
-export interface LocationOption {
-  id: string;
-  name: string;
-  kind: 'store' | 'warehouse';
-}
 
 /** What the counter needs to sell an item: the price the bill will use, the tax rate, and how much is here. */
 export interface SellableItem {
@@ -22,7 +17,18 @@ export interface SellableItem {
   listPrice: number;
   onSale: boolean;
   taxRatePct: number;
+  /** In stock at the location being sold from. */
   available: number;
+  /** In stock at the person's other active locations, added up. */
+  elsewhere: number;
+}
+
+/** One location that holds some of an item. */
+export interface ItemAvailability {
+  locationId: string;
+  locationName: string;
+  kind: 'store' | 'warehouse';
+  quantity: number;
 }
 
 export interface BillLineInput {
@@ -127,18 +133,6 @@ export interface BillDetail {
 export class BillsService {
   private readonly supabase = inject(SupabaseService);
 
-  async listLocations(): Promise<LocationOption[]> {
-    const { data, error } = await this.supabase.rpc('list_my_locations');
-    if (error) {
-      throw error;
-    }
-    return ((data ?? []) as any[]).map(row => ({
-      id: row.id,
-      name: row.name,
-      kind: row.kind === 'warehouse' ? 'warehouse' : 'store'
-    }));
-  }
-
   async searchItems(locationId: string, search: string, limit = 20): Promise<SellableItem[]> {
     const { data, error } = await this.supabase.rpc('search_sellable_items', {
       p_location_id: locationId,
@@ -159,7 +153,21 @@ export class BillsService {
       listPrice: Number(row.list_price),
       onSale: row.on_sale === true,
       taxRatePct: Number(row.tax_rate_pct),
-      available: Number(row.available)
+      available: Number(row.available),
+      elsewhere: Number(row.elsewhere ?? 0)
+    }));
+  }
+  /** Where an item is in stock, among the locations the person may use. Most stock first. */
+  async availability(variantId: string): Promise<ItemAvailability[]> {
+    const { data, error } = await this.supabase.rpc('item_availability', { p_variant_id: variantId });
+    if (error) {
+      throw error;
+    }
+    return ((data ?? []) as any[]).map(row => ({
+      locationId: row.location_id,
+      locationName: row.location_name,
+      kind: row.kind === 'warehouse' ? 'warehouse' : 'store',
+      quantity: Number(row.quantity)
     }));
   }
 

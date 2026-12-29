@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { PartiesComponent } from './parties.component';
 import { PartiesService, PartyPage, PartyRow } from './parties.service';
@@ -143,5 +144,14 @@ describe('PartiesComponent', () => {
     await component.setActive(row(), false);
     expect(notifier.error).toHaveBeenCalledWith('You are not allowed to change contacts.');
     expect(component.changing.size).toBe(0);
+  });
+  it('asks before making a contact inactive, and does nothing when the answer is no', async () => {
+    const ask = spyOn(TestBed.inject(ConfirmService), 'ask').and.returnValues(Promise.resolve(false), Promise.resolve(true));
+    await component.load();
+    await component.toggleActive(row());
+    expect(parties.save).not.toHaveBeenCalled();
+    await component.toggleActive(row());
+    expect(ask.calls.mostRecent().args[0].title).toBe('Make this contact inactive?');
+    expect(parties.save).toHaveBeenCalledWith('p1', jasmine.objectContaining({ isActive: false }));
   });
 });

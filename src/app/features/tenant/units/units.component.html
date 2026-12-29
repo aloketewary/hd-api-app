@@ -1,87 +1,17 @@
 <app-platform-page-header eyebrow="Catalog" heading="Units" intro="Kilograms, dozens and the words your customers use." />
-<div class="units" [class.is-read-only]="!canManage">
-  @if (canManage) {
-    <section class="pf-section" aria-labelledby="unit-form-title">
-      <h2 id="unit-form-title" class="pf-section-title">{{ editing ? 'Edit ' + editing.name : 'Add a unit' }}</h2>
-
-      @if (saveError) {
-        <div class="pf-banner" role="alert">{{ saveError }}</div>
-      }
-
-      <form class="pf-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <div class="pf-field">
-          <label for="unitName">Name</label>
-          <input pInputText id="unitName" formControlName="name" autocomplete="off" required
-            [attr.aria-invalid]="fieldError('name') ? 'true' : null"
-            [attr.aria-describedby]="fieldError('name') ? 'unitName-error' : null" />
-          @if (fieldError('name'); as error) {
-            <small id="unitName-error" class="pf-error">{{ error }}</small>
-          }
-        </div>
-
-        <div class="pf-field">
-          <label for="unitSymbol">Symbol</label>
-          <input pInputText id="unitSymbol" formControlName="symbol" autocomplete="off" required
-            [attr.aria-invalid]="fieldError('symbol') ? 'true' : null"
-            [attr.aria-describedby]="fieldError('symbol') ? 'unitSymbol-error unitSymbol-hint' : 'unitSymbol-hint'" />
-          <small id="unitSymbol-hint" class="pf-hint is-tight">Short form used in lists and in imports, such as kg.</small>
-          @if (fieldError('symbol'); as error) {
-            <small id="unitSymbol-error" class="pf-error">{{ error }}</small>
-          }
-        </div>
-
-        <div class="pf-field">
-          <label for="unitLocal">Name in your language (optional)</label>
-          <input pInputText id="unitLocal" formControlName="localName" autocomplete="off"
-            [attr.aria-invalid]="fieldError('localName') ? 'true' : null"
-            aria-describedby="unitLocal-hint" />
-          <small id="unitLocal-hint" class="pf-hint is-tight">Shown next to the name, for example the local word for dozen.</small>
-          @if (fieldError('localName'); as error) {
-            <small class="pf-error">{{ error }}</small>
-          }
-        </div>
-        <div class="pf-field">
-          <label for="unitBase">Defined as (optional)</label>
-          <p-select inputId="unitBase" formControlName="baseUnitId" [options]="baseOptions" optionLabel="name" optionValue="id"
-            [showClear]="true" placeholder="Not defined against another unit" appendTo="body" styleClass="units-select" />
-        </div>
-
-        @if (form.value.baseUnitId) {
-          <div class="pf-field">
-            <label for="unitFactor">How many of that unit in one {{ form.value.symbol || 'of this unit' }}</label>
-            <input pInputText id="unitFactor" type="number" min="0" step="any" formControlName="factor" inputmode="decimal"
-              [attr.aria-invalid]="fieldError('factor') ? 'true' : null"
-              [attr.aria-describedby]="fieldError('factor') ? 'unitFactor-error' : null" />
-            @if (fieldError('factor'); as error) {
-              <small id="unitFactor-error" class="pf-error">{{ error }}</small>
-            }
-          </div>
-        }
-
-        <div class="units-actions">
-          <p-button type="submit" [label]="saving ? 'Saving...' : (editing ? 'Save changes' : 'Add unit')" [disabled]="saving" />
-          @if (editing) {
-            <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" [disabled]="saving" (onClick)="startNew()" />
-          }
-        </div>
-      </form>
-    </section>
+<section class="pf-listcard" aria-label="Units">
+  <div class="pf-toolbar">
+    <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" size="small" [disabled]="loading" (onClick)="load()" />
+    @if (!loading) { <span class="pf-count">{{ rows.length }} {{ rows.length === 1 ? 'unit' : 'units' }}</span> }
+  </div>
+  @if (loadError) {
+    <div class="pf-banner pf-listcard-note" role="alert">{{ loadError }}</div>
   }
-
-  <section class="pf-section" aria-labelledby="pf-section-title">
-    <div class="pf-section-head">
-      <h2 id="pf-section-title" class="pf-section-title">Units</h2>
-      <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" [disabled]="loading" (onClick)="load()" />
-    </div>
-
-    @if (loadError) {
-      <div class="pf-banner" role="alert">{{ loadError }}</div>
-    }
-
-    @if (loading) {
-      <p class="pf-hint is-tight" role="status">Loading units.</p>
-    } @else if (rows.length > 0) {
-      <p-table [value]="rows" dataKey="id" styleClass="units-table">
+  @if (loading) {
+    <app-skeleton kind="table" [rows]="6" [columns]="4" label="Loading units." />
+  } @else if (rows.length > 0) {
+    <div class="pf-scroll">
+      <p-table [value]="rows" dataKey="id" styleClass="pf-table units-table">
         <ng-template pTemplate="header">
           <tr>
             <th>Name</th>
@@ -95,18 +25,82 @@
             <td>{{ unit.name }}@if (unit.localName) { <span class="units-local"> ({{ unit.localName }})</span> }</td>
             <td>{{ unit.symbol }}</td>
             <td>{{ definition(unit) }}</td>
-            <td class="units-row-actions">
+            <td class="pf-row-actions">
               @if (canManage) {
-                <p-button type="button" severity="secondary" [outlined]="true" label="Edit" [attr.aria-label]="'Edit ' + unit.name" (onClick)="edit(unit)" />
-                <p-button type="button" severity="secondary" [outlined]="true" label="Delete" [attr.aria-label]="'Delete ' + unit.name"
+                <p-button type="button" severity="secondary" [text]="true" size="small" label="Edit" [attr.aria-label]="'Edit ' + unit.name" (onClick)="edit(unit)" />
+                <p-button type="button" severity="danger" [text]="true" size="small" label="Delete" [attr.aria-label]="'Delete ' + unit.name"
                   [disabled]="deleting.has(unit.id)" (onClick)="remove(unit)" />
               }
             </td>
           </tr>
         </ng-template>
       </p-table>
-    } @else {
-      <p class="pf-hint is-tight">No units yet.</p>
+    </div>
+  } @else if (!loadError) {
+    <app-empty-state class="pf-listcard-note" icon="list" heading="No units yet" hint="Units such as piece, kg or metre are how you count and sell products." />
+  }
+</section>
+@if (canManage) {
+  <app-fab-actions primaryLabel="Add unit" (primary)="openNew()" />
+  <p-dialog styleClass="tenant-dialog" [header]="editing ? 'Edit ' + editing.name : 'Add a unit'" [modal]="true" [draggable]="false"
+    [(visible)]="dialogOpen" [style]="{ width: '30rem', maxWidth: '95vw' }" [closable]="!saving" [closeOnEscape]="!saving"
+    (onHide)="startNew()">
+    @if (saveError) {
+      <div class="pf-banner" role="alert">{{ saveError }}</div>
     }
-  </section>
-</div>
+    <form class="pf-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="pf-form-grid">
+        <div class="pf-field">
+          <label for="unitName">Name</label>
+          <input pInputText id="unitName" formControlName="name" autocomplete="off" required
+            [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('name') ? 'unitName-error' : null" />
+          @if (fieldError('name'); as error) {
+            <small id="unitName-error" class="pf-error">{{ error }}</small>
+          }
+        </div>
+        <div class="pf-field">
+          <label for="unitSymbol">Symbol</label>
+          <input pInputText id="unitSymbol" formControlName="symbol" autocomplete="off" required
+            [attr.aria-invalid]="fieldError('symbol') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('symbol') ? 'unitSymbol-error unitSymbol-hint' : 'unitSymbol-hint'" />
+          <small id="unitSymbol-hint" class="pf-hint is-tight">Short form used in lists and in imports, such as kg.</small>
+          @if (fieldError('symbol'); as error) {
+            <small id="unitSymbol-error" class="pf-error">{{ error }}</small>
+          }
+        </div>
+        <div class="pf-field pf-span-full">
+          <label for="unitLocal">Name in your language (optional)</label>
+          <input pInputText id="unitLocal" formControlName="localName" autocomplete="off"
+            [attr.aria-invalid]="fieldError('localName') ? 'true' : null"
+            aria-describedby="unitLocal-hint" />
+          <small id="unitLocal-hint" class="pf-hint is-tight">Shown next to the name, for example the local word for dozen.</small>
+          @if (fieldError('localName'); as error) {
+            <small class="pf-error">{{ error }}</small>
+          }
+        </div>
+        <div class="pf-field pf-span-full">
+          <label for="unitBase">Defined as (optional)</label>
+          <p-select inputId="unitBase" formControlName="baseUnitId" [options]="baseOptions" optionLabel="name" optionValue="id"
+            [showClear]="true" placeholder="Not defined against another unit" appendTo="body" styleClass="units-select" />
+        </div>
+        @if (form.value.baseUnitId) {
+          <div class="pf-field pf-span-full">
+            <label for="unitFactor">How many of that unit in one {{ form.value.symbol || 'of this unit' }}</label>
+            <input pInputText id="unitFactor" type="number" min="0" step="any" formControlName="factor" inputmode="decimal"
+              [attr.aria-invalid]="fieldError('factor') ? 'true' : null"
+              [attr.aria-describedby]="fieldError('factor') ? 'unitFactor-error' : null" />
+            @if (fieldError('factor'); as error) {
+              <small id="unitFactor-error" class="pf-error">{{ error }}</small>
+            }
+          </div>
+        }
+      </div>
+      <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>
+    </form>
+    <ng-template pTemplate="footer">
+      <p-button type="button" label="Cancel" severity="secondary" [outlined]="true" [disabled]="saving" (onClick)="closeDialog()" />
+      <p-button type="button" [label]="saving ? 'Saving...' : (editing ? 'Save changes' : 'Add unit')" [disabled]="saving" (onClick)="save()" />
+    </ng-template>
+  </p-dialog>
+}

@@ -1,40 +1,33 @@
 <div class="rp">
-  <a class="rp-back" [routerLink]="tenants.link('/home/referrals')">All referrals</a>
+  <a class="rp-back" [routerLink]="tenants.link('/home/referrals')">&larr; All referrals</a>
   @if (loading) {
-    <p class="rp-hint" role="status">Loading.</p>
+    <app-skeleton kind="lines" [rows]="3" label="Loading." />
   } @else if (loadError) {
     <div class="rp-banner" role="alert">
       <span>{{ loadError }}</span>
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   } @else if (notFound || !data) {
-    <div class="rp-empty">
-      <p class="rp-empty-title">This contractor was not found</p>
-      <p class="rp-hint">They may belong to another workspace, or you may not be allowed to see referral fees.</p>
-    </div>
+    <app-empty-state icon="search" tone="warn" heading="This contractor was not found" hint="They may belong to another workspace, or you may not be allowed to see referral fees." />
   } @else {
-    <header class="rp-head">
-      <div>
-        <h1 class="rp-title">{{ data.party.name }}</h1>
-        <p class="rp-lead">{{ [data.party.phone, data.party.city].filter(has).join(' · ') }}</p>
-      </div>
+    <app-platform-page-header eyebrow="Referrals" [heading]="data.party.name" [intro]="[data.party.phone, data.party.city].filter(has).join(' · ')">
       <p class="rp-owes" role="status">
         <span class="rp-owes-label">{{ data.owed > 0 ? 'Owed' : 'Nothing owed' }}</span>
         @if (data.owed > 0) {
           <strong>{{ money(data.owed) }}</strong>
         }
       </p>
-    </header>
+    </app-platform-page-header>
     @if (canPay) {
       <div class="rp-actions">
-        <p-button type="button" label="Pay out" [disabled]="data.owed <= 0" (onClick)="openPay()" />
+        <p-button type="button" label="Pay out" size="small" [disabled]="data.owed <= 0" (onClick)="openPay()" />
       </div>
     }
     <p class="rp-hint">Paid so far {{ money(data.paid) }}.{{ data.overpaid > 0 ? ' Returns later took back ' + money(data.overpaid) + ' of what was already paid.' : '' }}</p>
     <section class="rp-section" aria-labelledby="rpFees">
       <h2 id="rpFees" class="rp-section-title">Fees by bill</h2>
       @if (data.fees.length === 0) {
-        <p class="rp-hint">No fees yet.</p>
+        <app-empty-state [compact]="true" icon="share-alt" heading="No fees yet" />
       } @else {
         <div class="rp-scroll">
           <table class="rp-table">
@@ -68,7 +61,7 @@
     <section class="rp-section" aria-labelledby="rpPaid">
       <h2 id="rpPaid" class="rp-section-title">Payouts</h2>
       @if (data.payouts.length === 0) {
-        <p class="rp-hint">Nothing has been paid out yet.</p>
+        <app-empty-state [compact]="true" icon="wallet" heading="Nothing has been paid out yet" />
       } @else {
         <ul class="rp-list">
           @for (row of data.payouts; track row.id) {
@@ -88,7 +81,7 @@
     </section>
   }
 </div>
-<p-dialog header="Pay out" [modal]="true" [draggable]="false" [(visible)]="payOpen"
+<p-dialog styleClass="tenant-dialog" header="Pay out" [modal]="true" [draggable]="false" [(visible)]="payOpen"
   [style]="{ width: '28rem', maxWidth: '95vw' }" [closable]="!working" [closeOnEscape]="!working">
   @if (data) {
     @if (payError) {
@@ -102,11 +95,7 @@
       </div>
       <div class="rp-field">
         <label for="rpMode">Paid by</label>
-        <select id="rpMode" class="rp-select" [(ngModel)]="mode">
-          @for (option of modes; track option.value) {
-            <option [value]="option.value">{{ option.label }}</option>
-          }
-        </select>
+        <p-select inputId="rpMode" [options]="modes" optionLabel="label" optionValue="value" [(ngModel)]="mode" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="rp-select" />
       </div>
       @if (mode !== 'cash') {
         <div class="rp-field">
@@ -128,7 +117,7 @@
     }
   }
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Back" severity="secondary" [disabled]="working" (onClick)="payOpen = false" />
+    <p-button type="button" label="Back" severity="secondary" [outlined]="true" [disabled]="working" (onClick)="payOpen = false" />
     <p-button type="button" [label]="working ? 'Saving...' : 'Save payout'" [disabled]="working || payProblems.length > 0" (onClick)="confirmPay()" />
   </ng-template>
 </p-dialog>

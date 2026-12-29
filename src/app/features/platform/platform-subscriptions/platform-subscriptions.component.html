@@ -1,8 +1,6 @@
 <div class="pf-page">
   <app-platform-page-header eyebrow="Platform" heading="Subscriptions" headingId="subscriptions-title"
-    intro="The plan and state of every workspace. This records what you agreed with a customer. It does not bill anyone or block a workspace that goes over its user limit.">
-    <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" [disabled]="loading()" (onClick)="load()" />
-  </app-platform-page-header>
+    intro="The plan and state of every workspace. This records what you agreed with a customer. It does not bill anyone or block a workspace that goes over its user limit." />
 
   @if (loadError(); as message) {
     <div class="pf-banner" role="alert">
@@ -12,13 +10,13 @@
   }
 
   <dl class="pf-kpis" [attr.aria-busy]="loading()">
-    <div class="pf-card pf-kpi"><dt>Trial</dt><dd>{{ loading() ? '–' : totals().trialing }}</dd></div>
-    <div class="pf-card pf-kpi"><dt>Active</dt><dd>{{ loading() ? '–' : totals().active }}</dd></div>
-    <div class="pf-card pf-kpi" [class.is-alert]="!loading() && totals().pastDue > 0">
+    <div class="pf-kpi"><dt>Trial</dt><dd>{{ loading() ? '–' : totals().trialing }}</dd></div>
+    <div class="pf-kpi"><dt>Active</dt><dd>{{ loading() ? '–' : totals().active }}</dd></div>
+    <div class="pf-kpi" [class.is-alert]="!loading() && totals().pastDue > 0">
       <dt>Past due</dt><dd>{{ loading() ? '–' : totals().pastDue }}</dd>
     </div>
-    <div class="pf-card pf-kpi"><dt>Canceled</dt><dd>{{ loading() ? '–' : totals().canceled }}</dd></div>
-    <div class="pf-card pf-kpi" [class.is-alert]="!loading() && totals().overLimit > 0">
+    <div class="pf-kpi"><dt>Canceled</dt><dd>{{ loading() ? '–' : totals().canceled }}</dd></div>
+    <div class="pf-kpi" [class.is-alert]="!loading() && totals().overLimit > 0">
       <dt>Over limit</dt><dd>{{ loading() ? '–' : totals().overLimit }}</dd>
     </div>
   </dl>
@@ -39,7 +37,7 @@
     </section>
   }
 
-  <section class="pf-card" aria-label="Workspace subscriptions">
+  <section class="pf-listcard" aria-label="Workspace subscriptions">
     <div class="pf-toolbar">
       <p-iconfield class="pf-search">
         <p-inputicon><svg pIcon="search" aria-hidden="true"></svg></p-inputicon>
@@ -53,24 +51,22 @@
           {{ rows().length }} of {{ subscriptions().length }}
         }
       </span>
+      <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" size="small" [disabled]="loading()" (onClick)="load()" />
     </div>
 
     @if (loading()) {
-      <p class="pf-hint" role="status">Loading subscriptions.</p>
+      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading subscriptions." />
     } @else if (subscriptions().length === 0) {
       @if (!loadError()) {
-        <div class="pf-empty">
-          <p class="pf-empty-title">No workspaces yet.</p>
-          <p class="pf-hint">A subscription is created with each workspace.</p>
-        </div>
+        <app-empty-state icon="credit-card" heading="No workspaces yet" hint="A subscription is created with each workspace." />
       }
     } @else if (rows().length === 0) {
-      <div class="pf-empty">
-        <p class="pf-empty-title">No subscription matches.</p>
-        <p-button type="button" label="Clear filters" severity="secondary" (onClick)="clearFilters()" />
-      </div>
+      <app-empty-state icon="search" heading="No subscription matches" hint="Try a different search or clear the filters.">
+        <p-button type="button" label="Clear filters" severity="secondary" [outlined]="true" size="small" (onClick)="clearFilters()" />
+      </app-empty-state>
     } @else {
-      <p-table [value]="rows()" dataKey="sub.slug" [scrollable]="true">
+      <div class="pf-scroll subs-card">
+      <p-table [value]="rows()" dataKey="sub.slug" styleClass="pf-table subs-table">
         <ng-template pTemplate="header">
           <tr>
             <th>Workspace</th>
@@ -83,7 +79,7 @@
         </ng-template>
         <ng-template pTemplate="body" let-row>
           <tr>
-            <td>
+            <td class="subs-name">
               <div class="pf-ident">
                 <span class="pf-avatar" [style.--hue]="hue(row.sub.name)" aria-hidden="true">{{ initials(row.sub.name) }}</span>
                 <span class="pf-ident-text">
@@ -92,9 +88,9 @@
                 </span>
               </div>
             </td>
-            <td>{{ row.sub.planName }}</td>
-            <td><span class="pf-chip" [class]="'is-' + row.badge.tone">{{ row.badge.label }}</span></td>
-            <td class="usage">
+            <td data-label="Plan">{{ row.sub.planName }}</td>
+            <td data-label="Status"><span class="pf-chip" [class]="'is-' + row.badge.tone">{{ row.badge.label }}</span></td>
+            <td class="usage" data-label="Users">
               <span class="usage-text" [class.is-over]="row.usage.over">
                 {{ row.usage.text }}
                 @if (row.usage.over) {
@@ -105,20 +101,21 @@
                 <span class="pf-meter" [class.is-over]="row.usage.over" aria-hidden="true"><span [style.width.%]="usagePercent(row.sub)"></span></span>
               }
             </td>
-            <td>
+            <td data-label="Ends">
               @if (row.sub.status === 'trialing' ? row.sub.trialEndsAt : row.sub.currentPeriodEnd; as end) {
                 {{ end | date: 'mediumDate' }}
               } @else {
                 <span class="muted">Not set</span>
               }
             </td>
-            <td class="row-actions">
-              <p-button type="button" severity="secondary" size="small" label="Edit"
+            <td class="pf-row-actions subs-actions">
+              <p-button type="button" severity="secondary" [text]="true" size="small" label="Edit"
                 [attr.aria-label]="'Edit subscription of ' + row.sub.name" (onClick)="edit(row.sub)" />
             </td>
           </tr>
         </ng-template>
       </p-table>
+      </div>
     }
   </section>
 </div>

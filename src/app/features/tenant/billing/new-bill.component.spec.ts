@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Notifier } from '../../../core/notifier.service';
+import { SupabaseService } from '../../../core/supabase.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { PartiesService, PartyRow } from '../parties/parties.service';
 import { BillsService, SellableItem } from './bills.service';
@@ -8,19 +9,20 @@ import { NewBillComponent } from './new-bill.component';
 
 describe('NewBillComponent', () => {
   let bills: jasmine.SpyObj<BillsService>;
+  let supabase: jasmine.SpyObj<SupabaseService>;
   let parties: jasmine.SpyObj<PartiesService>;
   let notifier: jasmine.SpyObj<Notifier>;
   let router: jasmine.SpyObj<Router>;
   let component: NewBillComponent;
   const bolt: SellableItem = {
     variantId: 'v-bolt', productName: 'Bolt', localName: null, variantName: '8 mm', code: 'BT-1', unitSymbol: 'pc',
-    unitPrice: 60, listPrice: 60, onSale: false, taxRatePct: 18, available: 10
+    unitPrice: 60, listPrice: 60, onSale: false, taxRatePct: 18, available: 10, elsewhere: 0
   };
   const nut: SellableItem = {
     variantId: 'v-nut', productName: 'Nut', localName: null, variantName: '', code: 'NT-1', unitSymbol: 'pc',
-    unitPrice: 5, listPrice: 5, onSale: false, taxRatePct: 0, available: 100
+    unitPrice: 5, listPrice: 5, onSale: false, taxRatePct: 0, available: 100, elsewhere: 0
   };
-  const gone: SellableItem = { ...nut, variantId: 'v-gone', productName: 'Gone', available: 0 };
+  const gone: SellableItem = { ...nut, variantId: 'v-gone', productName: 'Gone', available: 0, elsewhere: 14 };
   const customer: PartyRow = {
     id: 'p1', name: 'Ramesh', phone: '98200', email: '', gstin: '', address: '', city: 'Pune', notes: '',
     isCustomer: true, isContractor: false, isSupplier: false, isActive: true
@@ -29,8 +31,9 @@ describe('NewBillComponent', () => {
 
   beforeEach(async () => {
     localStorage.removeItem('hd.bill-location');
-    bills = jasmine.createSpyObj<BillsService>('BillsService', ['listLocations', 'searchItems', 'create']);
-    bills.listLocations.and.resolveTo([{ id: 'l1', name: 'Main store', kind: 'store' }, { id: 'l2', name: 'Depot', kind: 'warehouse' }]);
+    bills = jasmine.createSpyObj<BillsService>('BillsService', ['searchItems', 'create']);
+    supabase = jasmine.createSpyObj<SupabaseService>('SupabaseService', ['rpc']);
+    supabase.rpc.and.resolveTo({ data: [{ id: 'l1', name: 'Main store', kind: 'store' }, { id: 'l2', name: 'Depot', kind: 'warehouse' }], error: null } as any);
     bills.searchItems.and.resolveTo([bolt, nut, gone]);
     bills.create.and.resolveTo('bill-1');
     parties = jasmine.createSpyObj<PartiesService>('PartiesService', ['list']);
@@ -41,6 +44,7 @@ describe('NewBillComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: BillsService, useValue: bills },
+        { provide: SupabaseService, useValue: supabase },
         { provide: PartiesService, useValue: parties },
         { provide: Notifier, useValue: notifier },
         { provide: Router, useValue: router },
@@ -69,7 +73,7 @@ describe('NewBillComponent', () => {
 
   it('says so when the locations cannot be loaded', async () => {
     spyOn(console, 'error');
-    bills.listLocations.and.rejectWith(new Error('offline'));
+    supabase.rpc.and.resolveTo({ data: null, error: new Error('offline') } as any);
     await component.loadLocations();
     expect(component.locationError).toBe('Your locations could not be loaded. Try again.');
     expect(component.loadingLocations).toBeFalse();
@@ -99,6 +103,24 @@ describe('NewBillComponent', () => {
     expect(component.pickHint(gone)).toBe('Out of stock here');
     expect(component.pickHint({ ...bolt, unitPrice: 0 })).toBe('No selling price');
     expect(component.pickHint(bolt)).toBe('10 pc here');
+  });
+
+  it('lets an item with no stock be billed when the workspace allows selling below zero, and says it was not counted', () => {
+    (TestBed.inject(TenantService) as unknown as { current: () => unknown }).current = () => ({ preferences: { ALLOW_NEGATIVE_STOCK: 'yes' } });
+    expect(component.allowNegative).toBeTrue();
+    expect(component.canPick(gone)).toBeTrue();
+    expect(component.pickHint(gone)).toBe('None counted here');
+    component.add(bolt);
+    component.setQuantity(component.lines[0], '25');
+    expect(component.problems.some(problem => problem.includes('only'))).toBeFalse();
+    expect(component.canPick({ ...gone, unitPrice: 0 })).toBeFalse();
+  });
+
+  it('keeps refusing more than is in stock while the rule is off', () => {
+    expect(component.allowNegative).toBeFalse();
+    component.add(bolt);
+    component.setQuantity(component.lines[0], '25');
+    expect(component.problems.some(problem => problem.includes('only 10 pc here'))).toBeTrue();
   });
 
   it('adds up the lines, tax and discount the way the database does', () => {
@@ -254,6 +276,11 @@ describe('NewBillComponent', () => {
     expect(component.lines).toEqual([]);
     expect(component.payments).toEqual([]);
     expect(component.party).toBeNull();
+  });
+  it('points at stock elsewhere only when the item is out here and in stock somewhere else', () => {
+    expect(component.showElsewhere(gone)).toBeTrue();
+    expect(component.showElsewhere({ ...gone, elsewhere: 0 })).toBeFalse();
+    expect(component.showElsewhere({ ...bolt, elsewhere: 5 })).toBeFalse();
   });
 });
 

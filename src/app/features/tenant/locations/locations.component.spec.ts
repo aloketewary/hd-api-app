@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { InventoryService, LocationRow } from '../inventory/inventory.service';
@@ -77,5 +78,17 @@ describe('LocationsComponent', () => {
     await component.save();
     expect(component.saveError).toBe('Another location already uses the prefix MS.');
     expect(component.dialogOpen).toBeTrue();
+  });
+  it('asks before deactivating, and does nothing when the answer is no', async () => {
+    const fixture = await render();
+    const ask = spyOn(TestBed.inject(ConfirmService), 'ask').and.returnValues(Promise.resolve(false), Promise.resolve(true));
+    const component = fixture.componentInstance;
+    const row = { ...main };
+    await component.toggleActive(row);
+    expect(inventory.updateLocation).not.toHaveBeenCalled();
+    await component.toggleActive(row);
+    expect(ask.calls.mostRecent().args[0].title).toBe('Deactivate this location?');
+    expect(inventory.updateLocation).toHaveBeenCalled();
+    expect(row.isActive).toBeFalse();
   });
 });

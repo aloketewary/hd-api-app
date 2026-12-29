@@ -21,7 +21,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   styles: `
     :host {
       display: block;
-      margin-block-end: 1.5rem;
+      margin-block-end: var(--pf-header-gap, 1.5rem);
     }
     .head {
       display: flex;
@@ -37,25 +37,26 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     }
     .eyebrow {
       margin: 0;
-      font-family: var(--platform-mono);
-      font-size: 0.75rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--platform-accent);
+      font-family: var(--pf-eyebrow-font, var(--platform-mono));
+      font-size: var(--pf-eyebrow-size, 0.75rem);
+      font-weight: var(--pf-eyebrow-weight, 400);
+      letter-spacing: var(--pf-eyebrow-tracking, 0.12em);
+      text-transform: var(--pf-eyebrow-case, uppercase);
+      color: var(--pf-eyebrow-color, var(--platform-accent));
     }
     .title {
       margin: 0;
-      font-family: Raleway, Roboto, sans-serif;
-      font-size: clamp(1.75rem, 2.4vw, 2.25rem);
-      font-weight: 700;
+      font-family: var(--pf-title-font, Raleway, Roboto, sans-serif);
+      font-size: var(--pf-title-size, clamp(1.75rem, 2.4vw, 2.25rem));
+      font-weight: var(--pf-title-weight, 700);
       line-height: 1.15;
-      letter-spacing: -0.02em;
+      letter-spacing: var(--pf-title-tracking, -0.02em);
     }
     .intro {
       max-inline-size: 46rem;
       margin: 0.25rem 0 0;
       color: var(--platform-muted);
-      font-size: 0.9375rem;
+      font-size: var(--pf-intro-size, 0.9375rem);
       line-height: 1.55;
     }
     .actions {

@@ -47,7 +47,8 @@ describe('AccountPanelComponent', () => {
 
   beforeEach(() => {
     data = jasmine.createSpyObj<DashboardService>('DashboardService', ['recentActivity']);
-    inventory = jasmine.createSpyObj<InventoryService>('InventoryService', ['summary']);
+    inventory = jasmine.createSpyObj<InventoryService>('InventoryService', ['summary', 'listStock']);
+    inventory.listStock.and.resolveTo({ rows: [], total: 0 });
     data.recentActivity.and.resolveTo([]);
     inventory.summary.and.resolveTo({ outVariants: 2, lowVariants: 5, variants: 9, locations: 1 });
   });

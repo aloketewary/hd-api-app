@@ -132,7 +132,7 @@ describe('TenantDashboardComponent', () => {
     TestBed.resetTestingModule();
     const manager = await render(['bills.view', 'products.view', 'settings.manage']);
     expect(manager.textContent).toContain('No monthly sales target to show.');
-    expect(manager.querySelector<HTMLAnchorElement>('a[href="/acme/home/billing-settings"]')).not.toBeNull();
+    expect(manager.querySelector<HTMLAnchorElement>('a[href="/acme/home/settings/business"]')).not.toBeNull();
   });
   it('shows the referral fees owed to people who may see them, linking to the referrals page', async () => {
     const host = await render(['quotes.approve', 'referrals.view', 'bills.view']);

@@ -42,7 +42,8 @@ export interface StockRow {
 export interface StockFilter {
   search: string;
   locationId: string | null;
-  status: StockStatus | 'all';
+  /** 'attention' lists the rows that are out or low, out first. */
+  status: StockStatus | 'all' | 'attention';
   limit: number;
   offset: number;
 }
@@ -52,6 +53,29 @@ export interface StockPage {
   total: number;
 }
 
+/** One batch of goods received. `unitCost` is the price of one unit, and null when the caller may not see cost. */
+export interface ReceiptRow {
+  receivedAt: string;
+  locationName: string;
+  quantity: number;
+  unitCost: number | null;
+  note: string;
+}
+export interface ReceiveStockRequest {
+  variantId: string;
+  locationId: string;
+  quantity: number;
+  /** Price of ONE unit (one kg, one piece). Null receives the goods without touching the buy price. */
+  unitCost: number | null;
+  /** A new selling price per unit, or null to keep the current one. */
+  sellingPrice: number | null;
+  note: string;
+}
+export interface ReceiveStockResult {
+  quantity: number;
+  /** The buy price after averaging, or null when the caller may not see cost. */
+  buyPrice: number | null;
+}
 export interface StockSummary {
   outVariants: number;
   lowVariants: number;
@@ -173,6 +197,54 @@ export class InventoryService {
     }
   }
 
+  /** Receives a batch of goods. The database adds the stock, logs the batch cost and averages the buy price. */
+  async receiveStock(request: ReceiveStockRequest): Promise<ReceiveStockResult> {
+    const { data, error } = await this.supabase.rpc('receive_stock', {
+      p_variant_id: request.variantId,
+      p_location_id: request.locationId,
+      p_quantity: request.quantity,
+      p_unit_cost: request.unitCost,
+      p_selling_price: request.sellingPrice,
+      p_note: request.note
+    });
+    if (error) {
+      throw error;
+    }
+    const result = (data ?? {}) as { quantity?: number | string; buyPrice?: number | string | null };
+    return {
+      quantity: Number(result.quantity ?? 0),
+      buyPrice: result.buyPrice === null || result.buyPrice === undefined ? null : Number(result.buyPrice)
+    };
+  }
+  /** The latest batches received for a variant, newest first. */
+  async recentReceipts(variantId: string, limit = 5): Promise<ReceiptRow[]> {
+    const { data, error } = await this.supabase.rpc('recent_receipts', { p_variant_id: variantId, p_limit: limit });
+    if (error) {
+      throw error;
+    }
+    return ((data ?? []) as any[]).map(row => ({
+      receivedAt: row.received_at,
+      locationName: row.location_name,
+      quantity: Number(row.quantity),
+      unitCost: row.unit_cost === null || row.unit_cost === undefined ? null : Number(row.unit_cost),
+      note: row.note ?? ''
+    }));
+  }
+  /** What is on hand across every location and, with products.cost.view, the current buy price per unit. */
+  async costContext(variantId: string, withCost: boolean): Promise<{ onHand: number; buyPrice: number | null }> {
+    const [stock, cost] = await Promise.all([
+      this.supabase.from('product_variants').select('stock').eq('id', variantId).maybeSingle(),
+      withCost ? this.supabase.rpc('get_variant_costs', { p_variant_ids: [variantId] }) : Promise.resolve({ data: null, error: null })
+    ]);
+    if (stock.error) {
+      throw stock.error;
+    }
+    if (cost.error) {
+      throw cost.error;
+    }
+    const row = ((cost.data ?? []) as any[])[0];
+    return { onHand: Number(stock.data?.stock ?? 0), buyPrice: row ? Number(row.buy_price) : null };
+  }
   async transferStock(variantId: string, fromLocationId: string, toLocationId: string, quantity: number, note: string): Promise<void> {
     const { error } = await this.supabase.rpc('transfer_stock', {
       p_variant_id: variantId,

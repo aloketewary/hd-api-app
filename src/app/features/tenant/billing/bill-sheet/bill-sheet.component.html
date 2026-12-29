@@ -1,0 +1,209 @@
+<article class="bill-sheet" [class.fmt-invoice]="format().layout === 'invoice'" [class.fmt-receipt]="format().layout === 'receipt'"
+  [class.fmt-text]="format().layout === 'text'" [class.is-narrow]="narrow()" [attr.data-format]="format().id"
+  aria-label="Bill">
+  @if (bill().status === 'voided') {
+    <p class="void-mark">VOID</p>
+  }
+  @switch (format().layout) {
+    @case ('invoice') {
+      <header class="bs-head">
+        <div>
+          @if (bill().workspace.name) {
+            <p class="bs-strong">{{ bill().workspace.name }}</p>
+          }
+          @if (bill().workspace.gstin) {
+            <p class="bs-line">GSTIN {{ bill().workspace.gstin }}</p>
+          }
+          @if (head().address) {
+            <p class="bs-line bs-address">{{ head().address }}</p>
+          }
+          @if (head().contact) {
+            <p class="bs-line">{{ head().contact }}</p>
+          }
+          <h1 class="bs-number">{{ bill().number }}</h1>
+          <p class="bs-line">{{ stamp(bill().createdAt) }}</p>
+          <p class="bs-line">{{ place() }}</p>
+        </div>
+        @if (bill().party; as party) {
+          <div class="bs-party">
+            <p class="bs-label">Billed to</p>
+            <p class="bs-strong">{{ party.name }}</p>
+            @if (party.phone) {
+              <p class="bs-line">{{ party.phone }}</p>
+            }
+            @if (partyAddress()) {
+              <p class="bs-line">{{ partyAddress() }}</p>
+            }
+            @if (party.gstin) {
+              <p class="bs-line">GSTIN {{ party.gstin }}</p>
+            }
+          </div>
+        }
+      </header>
+      <table class="bs-items">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col" class="bs-num">Qty</th>
+            <th scope="col" class="bs-num">Price</th>
+            <th scope="col" class="bs-num">Discount</th>
+            <th scope="col" class="bs-num">Tax</th>
+            <th scope="col" class="bs-num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of bill().items; track item.lineNo) {
+            <tr>
+              <td>{{ itemName(item) }}</td>
+              <td class="bs-num">{{ qty(item.quantity) }} {{ item.unitSymbol }}</td>
+              <td class="bs-num">{{ money(item.unitPrice) }}</td>
+              <td class="bs-num">{{ item.lineDiscount > 0 ? money(item.lineDiscount) : '-' }}</td>
+              <td class="bs-num">{{ item.lineTax > 0 ? money(item.lineTax) + ' (' + item.taxRatePct + '%)' : '-' }}</td>
+              <td class="bs-num">{{ money(item.lineTotal) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <ng-container *ngTemplateOutlet="totals" />
+      @if (text().terms) {
+        <p class="bs-terms">{{ text().terms }}</p>
+      }
+      <p class="bs-thanks">{{ text().footer }}</p>
+    }
+    @case ('receipt') {
+      <header class="rc-head">
+        @if (bill().workspace.name) {
+          <p class="rc-name-big">{{ bill().workspace.name }}</p>
+        }
+        @if (bill().workspace.gstin) {
+          <p>GSTIN {{ bill().workspace.gstin }}</p>
+        }
+        @if (head().address) {
+          <p class="bs-address">{{ head().address }}</p>
+        }
+        @if (head().contact) {
+          <p>{{ head().contact }}</p>
+        }
+      </header>
+      <div class="rc-meta">
+        <p class="rc-row"><span>Bill</span><strong>{{ bill().number }}</strong></p>
+        <p class="rc-row"><span>Date</span><span>{{ stamp(bill().createdAt) }}</span></p>
+        <p class="rc-row"><span>At</span><span>{{ place() }}</span></p>
+        @if (bill().party; as party) {
+          <p class="rc-row"><span>Customer</span><span>{{ party.name }}{{ party.phone ? ', ' + party.phone : '' }}</span></p>
+          @if (party.gstin) {
+            <p class="rc-row"><span>GSTIN</span><span>{{ party.gstin }}</span></p>
+          }
+        }
+      </div>
+      <hr class="rule" />
+      <ul class="rc-items">
+        @for (item of bill().items; track item.lineNo) {
+          <li>
+            <p class="rc-name">{{ itemName(item) }}</p>
+            <p class="rc-row"><span>{{ qty(item.quantity) }} {{ item.unitSymbol }} × {{ money(item.unitPrice) }}</span><span>{{ money(item.lineGross) }}</span></p>
+            @if (item.lineDiscount > 0) {
+              <p class="rc-row rc-sub"><span>Discount</span><span>-{{ money(item.lineDiscount) }}</span></p>
+            }
+            @if (item.lineTax > 0) {
+              <p class="rc-row rc-sub"><span>Tax {{ item.taxRatePct }}%</span><span>{{ money(item.lineTax) }}</span></p>
+            }
+          </li>
+        }
+      </ul>
+      <hr class="rule" />
+      <ng-container *ngTemplateOutlet="totals" />
+      @if (text().terms) {
+        <p class="rc-terms">{{ text().terms }}</p>
+      }
+      <p class="rc-thanks">{{ text().footer }}</p>
+    }
+    @default {
+      <header class="tx-head">
+        <p class="tx-title">{{ bill().workspace.name }}</p>
+        @if (bill().workspace.gstin) {
+          <p>GSTIN {{ bill().workspace.gstin }}</p>
+        }
+        @if (head().address) {
+          <p class="bs-address">{{ head().address }}</p>
+        }
+        @if (head().contact) {
+          <p>{{ head().contact }}</p>
+        }
+      </header>
+      <hr class="rule" />
+      <div class="tx-meta">
+        <p><span>Bill no.</span> {{ bill().number }}</p>
+        <p><span>Date</span> {{ stamp(bill().createdAt) }}</p>
+        <p><span>Place</span> {{ place() }}</p>
+        @if (bill().party; as party) {
+          <p><span>Customer</span> {{ party.name }}{{ party.phone ? ', ' + party.phone : '' }}</p>
+          @if (partyAddress()) {
+            <p><span>Address</span> {{ partyAddress() }}</p>
+          }
+          @if (party.gstin) {
+            <p><span>GSTIN</span> {{ party.gstin }}</p>
+          }
+        }
+      </div>
+      <table class="tx-items">
+        <thead>
+          <tr>
+            <th scope="col">No</th>
+            <th scope="col">Item</th>
+            <th scope="col" class="bs-num">Qty</th>
+            <th scope="col" class="bs-num">Rate</th>
+            <th scope="col" class="bs-num">Disc</th>
+            <th scope="col" class="bs-num">Tax</th>
+            <th scope="col" class="bs-num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of bill().items; track item.lineNo) {
+            <tr>
+              <td>{{ item.lineNo }}</td>
+              <td>{{ itemName(item) }}</td>
+              <td class="bs-num">{{ qty(item.quantity) }} {{ item.unitSymbol }}</td>
+              <td class="bs-num">{{ money(item.unitPrice) }}</td>
+              <td class="bs-num">{{ item.lineDiscount > 0 ? money(item.lineDiscount) : '' }}</td>
+              <td class="bs-num">{{ item.lineTax > 0 ? money(item.lineTax) : '' }}</td>
+              <td class="bs-num">{{ money(item.lineTotal) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <ng-container *ngTemplateOutlet="totals" />
+      @if (text().terms) {
+        <p class="tx-terms">{{ text().terms }}</p>
+      }
+      <p class="tx-thanks">{{ text().footer }}</p>
+    }
+  }
+</article>
+<ng-template #totals>
+  <dl class="bs-totals">
+    <div><dt>Items</dt><dd>{{ money(bill().subtotal) }}</dd></div>
+    @if (bill().discountTotal > 0) {
+      <div><dt>Discount</dt><dd>-{{ money(bill().discountTotal) }}</dd></div>
+    }
+    @if (bill().taxTotal > 0) {
+      <div><dt>Tax</dt><dd>{{ money(bill().taxTotal) }}</dd></div>
+    }
+    <div class="bs-grand"><dt>Total</dt><dd>{{ money(bill().grandTotal) }}</dd></div>
+    @for (payment of bill().payments; track $index) {
+      <div><dt>{{ modeLabel(payment.mode) }}{{ payment.reference ? ' (' + payment.reference + ')' : '' }}</dt><dd>{{ money(payment.amount) }}</dd></div>
+    }
+    @for (row of bill().collections; track row.collectionId) {
+      <div><dt>Collected {{ shortDate(row.at) }} ({{ modeLabel(row.mode) }}{{ row.reference ? ', ' + row.reference : '' }})</dt><dd>{{ money(row.amount) }}</dd></div>
+    }
+    @if (bill().returnedTotal > 0) {
+      <div><dt>Returned</dt><dd>-{{ money(bill().returnedTotal) }}</dd></div>
+    }
+    @if (bill().refundedTotal > 0) {
+      <div><dt>Paid back</dt><dd>{{ money(bill().refundedTotal) }}</dd></div>
+    }
+    @if (bill().balance > 0) {
+      <div class="bs-due"><dt>Balance on credit</dt><dd>{{ money(bill().balance) }}</dd></div>
+    }
+  </dl>
+</ng-template>

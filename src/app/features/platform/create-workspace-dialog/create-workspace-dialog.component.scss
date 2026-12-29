@@ -1,35 +1,8 @@
-.form {
-  display: grid;
-  gap: 1rem;
+.pf-hint {
+  font-size: 0.8125rem;
 }
-
-.field {
-  display: grid;
-  gap: 0.375rem;
-  input {
-    width: 100%;
-  }
-}
-
-.hint {
-  margin: 0 0 1rem;
-  color: var(--p-text-muted-color);
-  &.mono {
-    margin: 0;
-    font-family: var(--platform-mono);
-    font-size: 0.75rem;
-    overflow-wrap: anywhere;
-  }
-}
-
-.error {
-  color: var(--p-red-600, #c0262d);
-}
-
-.banner {
-  margin-block-end: 1rem;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  padding: 0.5rem 0.75rem;
-  color: var(--p-red-600, #c0262d);
+.mono {
+  font-family: var(--platform-mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }

@@ -1,5 +1,6 @@
 <div class="pf-page">
-  <app-platform-page-header eyebrow="Overview" [heading]="greetingText()" headingId="overview-title"
+  <div class="hero">
+  <app-platform-page-header class="hero-head" eyebrow="Overview" [heading]="greetingText()" headingId="overview-title"
     [intro]="(now() | date: 'fullDate') ?? ''">
     <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" [disabled]="loading()" (onClick)="load()" />
     <p-button type="button" label="Create workspace" (onClick)="createOpen = true" />
@@ -13,7 +14,7 @@
   }
 
   <section class="kpis" aria-label="Key figures" [attr.aria-busy]="loading()">
-    <article class="pf-card kpi">
+    <article class="kpi">
       <h2 class="kpi-label">Workspaces</h2>
       <p class="kpi-value">{{ loading() ? '–' : summary().workspaces }}</p>
       <p class="kpi-sub">
@@ -23,44 +24,45 @@
         }
       </p>
     </article>
-    <article class="pf-card kpi">
+    <article class="kpi">
       <h2 class="kpi-label">People</h2>
       <p class="kpi-value">{{ loading() ? '–' : summary().people }}</p>
       <p class="kpi-sub"><span>{{ loading() ? '' : 'across ' + summary().workspaces + ' workspaces' }}</span></p>
     </article>
-    <article class="pf-card kpi">
+    <article class="kpi">
       <h2 class="kpi-label">Trials</h2>
       <p class="kpi-value">{{ loading() ? '–' : subTotals().trialing }}</p>
       <p class="kpi-sub"><span>{{ loading() ? '' : trialsEndingSoon() + ' ending within 7 days' }}</span></p>
     </article>
-    <article class="pf-card kpi" [class.is-alert]="!loading() && groups().length > 0">
+    <article class="kpi" [class.is-alert]="!loading() && groups().length > 0">
       <h2 class="kpi-label">Needs attention</h2>
       <p class="kpi-value">{{ loading() ? '–' : groups().length }}</p>
       <p class="kpi-sub"><span>{{ loading() ? '' : highCount() + ' high priority' }}</span></p>
     </article>
-    <article class="pf-card kpi">
+    <article class="kpi">
       <h2 class="kpi-label">Platform admins</h2>
       <p class="kpi-value">{{ loading() ? '–' : admins().length }}</p>
       <p class="kpi-sub"><span>{{ loading() ? '' : invited() + ' invited' }}</span></p>
     </article>
   </section>
 
+  </div>
   <div class="grid">
-    <section class="pf-card workspaces" aria-labelledby="ws-title">
+    <section class="panel workspaces" aria-labelledby="ws-title">
       <header class="card-head">
         <h2 class="card-title" id="ws-title">Newest workspaces</h2>
         <a class="card-link" routerLink="/platform/workspaces">View all</a>
       </header>
       @if (loading()) {
-        <p class="hint" role="status">Loading workspaces.</p>
+        <app-skeleton kind="lines" [rows]="5" label="Loading workspaces." />
       } @else if (rows().length === 0) {
-        <div class="empty">
-          <p class="empty-title">{{ loadError() ? 'Nothing to show.' : 'No workspaces yet.' }}</p>
-          @if (!loadError()) {
-            <p class="hint">Create the first one to invite its admin.</p>
+        @if (loadError()) {
+          <app-empty-state [compact]="true" icon="exclamation-circle" tone="warn" heading="Nothing to show" />
+        } @else {
+          <app-empty-state [compact]="true" icon="building" heading="No workspaces yet" hint="Create the first one to invite its admin.">
             <p-button type="button" label="Create workspace" (onClick)="createOpen = true" />
-          }
-        </div>
+          </app-empty-state>
+        }
       } @else {
         <ul class="rows">
           @for (row of rows(); track row.tenant.id) {
@@ -89,10 +91,10 @@
       }
     </section>
 
-    <section class="pf-card mix" aria-labelledby="mix-title">
+    <section class="panel mix" aria-labelledby="mix-title">
       <header class="card-head"><h2 class="card-title" id="mix-title">Subscriptions</h2></header>
       @if (loading()) {
-        <p class="hint" role="status">Loading.</p>
+        <app-skeleton kind="gauge" label="Loading subscriptions." />
       } @else if (subscriptions().length === 0) {
         <p class="hint">No subscription data.</p>
       } @else {
@@ -109,7 +111,7 @@
       }
     </section>
 
-    <section class="pf-card attention" aria-labelledby="attention-title">
+    <section class="panel attention" aria-labelledby="attention-title">
       <header class="card-head">
         <h2 class="card-title" id="attention-title">Needs attention</h2>
         @if (!loading()) {
@@ -117,7 +119,7 @@
         }
       </header>
       @if (loading()) {
-        <p class="hint" role="status">Loading.</p>
+        <app-skeleton kind="lines" [rows]="4" label="Loading needs attention." />
       } @else if (groups().length === 0) {
         <div class="clear">
           <svg pIcon="check-circle" aria-hidden="true"></svg>
@@ -143,10 +145,10 @@
       }
     </section>
 
-    <section class="pf-card trend" aria-labelledby="trend-title">
+    <section class="panel trend" aria-labelledby="trend-title">
       <header class="card-head"><h2 class="card-title" id="trend-title">Workspaces created</h2><span class="muted">Last 6 months</span></header>
       @if (loading()) {
-        <p class="hint" role="status">Loading.</p>
+        <app-skeleton kind="chart" label="Loading workspaces created." />
       } @else if (!anyCreated()) {
         <p class="hint">No workspaces were created in the last 6 months.</p>
       } @else {
@@ -164,10 +166,10 @@
       }
     </section>
 
-    <section class="pf-card people" aria-labelledby="people-title">
+    <section class="panel people" aria-labelledby="people-title">
       <header class="card-head"><h2 class="card-title" id="people-title">People by plan</h2></header>
       @if (loading()) {
-        <p class="hint" role="status">Loading.</p>
+        <app-skeleton kind="lines" [rows]="3" label="Loading people by plan." />
       } @else if (plans().length === 0) {
         <p class="hint">No subscription data.</p>
       } @else {

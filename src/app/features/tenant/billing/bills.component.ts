@@ -1,11 +1,15 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { BillFilter, BillPage, BillStatus, BillSummary, BillsService } from './bills.service';
 import { formatMoney, formatStamp } from './money';
+import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
+import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const PAGE_SIZE = 25;
 
@@ -15,12 +19,13 @@ const PAGE_SIZE = 25;
   selector: 'app-bills',
   templateUrl: './bills.component.html',
   styleUrls: ['./bills.component.scss'],
-  imports: [FormsModule, RouterLink, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, FabActionsComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
 })
 export class BillsComponent implements OnInit, OnDestroy {
   private readonly bills = inject(BillsService);
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
+  private readonly router = inject(Router);
   readonly money = formatMoney;
   readonly stamp = formatStamp;
   readonly statuses: { label: string; value: 'all' | BillStatus }[] = [
@@ -41,6 +46,10 @@ export class BillsComponent implements OnInit, OnDestroy {
   loadError: string | null = null;
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
   private loadToken = 0;
+
+  newBill(): void {
+    void this.router.navigateByUrl(this.tenants.link('/home/new-bill'));
+  }
 
   get canCreate(): boolean {
     return this.auth.can('bills.create');

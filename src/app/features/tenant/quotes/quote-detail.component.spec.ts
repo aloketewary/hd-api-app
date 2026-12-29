@@ -6,6 +6,7 @@ import { TenantService } from '../../../core/tenant/tenant.service';
 import { QuoteDetail, QuotesService } from './quotes.service';
 import { QuoteDetailComponent } from './quote-detail.component';
 
+const PREFS: Record<string, string> = { BUSINESS_ADDRESS: 'Shop 4, Market Road\nPune', BUSINESS_PHONE: '98200 11111', BILL_FOOTER: 'Visit again', BILL_TERMS: 'No returns after 7 days.' };
 describe('QuoteDetailComponent', () => {
   let quotes: jasmine.SpyObj<QuotesService>;
   let notifier: jasmine.SpyObj<Notifier>;
@@ -29,7 +30,7 @@ describe('QuoteDetailComponent', () => {
         { provide: QuotesService, useValue: quotes },
         { provide: Notifier, useValue: notifier },
         { provide: AuthService, useValue: { can: (permission: string) => permissions.includes(permission) } },
-        { provide: TenantService, useValue: { link: (path: string) => `/acme${path}` } },
+        { provide: TenantService, useValue: { current: () => ({ preferences: PREFS }), link: (path: string) => `/acme${path}` } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'q1' } } } }
       ]
     });

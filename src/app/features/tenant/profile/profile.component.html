@@ -70,7 +70,7 @@
           }
         </div>
         <label class="profile-check">
-          <input type="checkbox" [checked]="showPasswords" (change)="showPasswords = !showPasswords" />
+          <p-checkbox [binary]="true" [(ngModel)]="showPasswords" [ngModelOptions]="{ standalone: true }" />
           <span>Show passwords</span>
         </label>
         <div>

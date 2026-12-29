@@ -1,0 +1,88 @@
+.bf {
+  max-inline-size: 52rem;
+}
+.bf-intro {
+  margin: 0;
+  color: var(--p-text-muted-color);
+}
+.bf-card {
+  gap: 0.75rem;
+}
+.bf-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.bf-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.bf-count {
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
+}
+.bf-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--tenant-line);
+  border-radius: var(--platform-radius-md);
+  > li + li {
+    border-block-start: 1px solid var(--tenant-line);
+  }
+}
+.bf-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  &:not(.is-on) .bf-text {
+    opacity: 0.7;
+  }
+}
+.bf-text {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  cursor: pointer;
+}
+.bf-name {
+  font-weight: 600;
+}
+.bf-meta {
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
+}
+.bf-desc {
+  font-size: 0.8125rem;
+}
+.bf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+.bf-preview-note {
+  margin-block: 0 0.75rem;
+}
+.bf-preview {
+  max-block-size: 70vh;
+  overflow: auto;
+  padding: 0.5rem;
+  background: var(--platform-hover);
+  border-radius: var(--platform-radius-md);
+}
+@media (max-width: 40rem) {
+  .bf-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .bf-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}

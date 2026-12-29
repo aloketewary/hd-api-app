@@ -1,70 +1,62 @@
-<div class="rf">
-  <header class="rf-head">
-    <div>
-      <h1 class="rf-title">Referrals</h1>
-      <p class="rf-lead">Contractors who are owed a referral fee. These figures are private: no bill or quotation shows them.</p>
+<app-platform-page-header eyebrow="Sales" heading="Referrals" intro="Contractors who are owed a referral fee. These figures are private: no bill or quotation shows them.">
+  @if (total > 0 || search) {
+    <p class="rf-total" role="status">
+      <span class="rf-total-label">{{ search ? 'Owed to these contractors' : 'Owed in all' }}</span>
+      <strong>{{ money(totalOwed) }}</strong>
+    </p>
+  }
+</app-platform-page-header>
+<section class="pf-listcard rf-card" aria-label="Contractors with referral fees">
+  <div class="pf-toolbar">
+    <div class="pf-search">
+      <label for="rfSearch" class="pf-visually-hidden">Search contractors</label>
+      <input pInputText id="rfSearch" type="search" autocomplete="off" placeholder="Search contractor name, phone or city"
+        [value]="search" (input)="onSearch($any($event.target).value)" />
     </div>
-    @if (total > 0 || search) {
-      <p class="rf-total" role="status">
-        <span class="rf-total-label">{{ search ? 'Owed to these contractors' : 'Owed in all' }}</span>
-        <strong>{{ money(totalOwed) }}</strong>
-      </p>
-    }
-  </header>
-  <div class="rf-field rf-search">
-    <label for="rfSearch">Search</label>
-    <input pInputText id="rfSearch" type="search" autocomplete="off" placeholder="Contractor name, phone or city"
-      [value]="search" (input)="onSearch($any($event.target).value)" />
+    @if (!loading && total > 0) { <span class="pf-count">{{ total }} {{ total === 1 ? 'contractor' : 'contractors' }}</span> }
   </div>
   @if (loadError) {
-    <div class="rf-banner" role="alert">
+    <div class="pf-banner pf-listcard-note" role="alert">
       <span>{{ loadError }}</span>
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   }
-  <section class="rf-panel" aria-label="Contractors with referral fees">
-    @if (loading && rows.length === 0) {
-      <p class="rf-hint" role="status">Loading referral fees.</p>
-    } @else if (rows.length > 0) {
-      <div class="rf-scroll" [attr.aria-busy]="loading">
-        <p-table [value]="rows" dataKey="partyId" styleClass="rf-table">
-          <ng-template pTemplate="header">
-            <tr>
-              <th>Contractor</th>
-              <th>Contact</th>
-              <th class="rf-num">Bills with a fee</th>
-              <th class="rf-num">Paid so far</th>
-              <th class="rf-num">Owed</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-row>
-            <tr>
-              <td class="rf-name"><a [routerLink]="tenants.link('/home/referrals/' + row.partyId)">{{ row.name }}</a></td>
-              <td data-label="Contact">{{ row.phone || row.city || '-' }}</td>
-              <td class="rf-num" data-label="Bills with a fee">{{ row.openBills }}</td>
-              <td class="rf-num" data-label="Paid so far">{{ money(row.paid) }}</td>
-              <td class="rf-num rf-owes" data-label="Owed">{{ money(row.owed) }}</td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
-      <div class="rf-foot">
-        <span>Showing {{ from }} to {{ to }} of {{ total }}</span>
-        <span class="rf-pager">
-          <p-button type="button" severity="secondary" label="Previous" [disabled]="offset === 0 || loading" (onClick)="page(-1)" />
-          <p-button type="button" severity="secondary" label="Next" [disabled]="to >= total || loading" (onClick)="page(1)" />
-        </span>
-      </div>
-    } @else if (!loadError && !loading) {
-      <div class="rf-empty">
-        @if (search) {
-          <p class="rf-empty-title">No contractor matches</p>
-          <p class="rf-hint">Clear the search to see everyone.</p>
-        } @else {
-          <p class="rf-empty-title">No referral fees yet</p>
-          <p class="rf-hint">A fee appears here when a quotation with a referral markup is billed. Add the markup on a quotation that is waiting for approval.</p>
-        }
-      </div>
+  @if (loading && rows.length === 0) {
+    <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading referral fees." />
+  } @else if (rows.length > 0) {
+    <div class="pf-scroll" [attr.aria-busy]="loading">
+      <p-table [value]="rows" dataKey="partyId" styleClass="pf-table rf-table">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Contractor</th>
+            <th>Contact</th>
+            <th class="rf-num">Bills with a fee</th>
+            <th class="rf-num">Paid so far</th>
+            <th class="rf-num">Owed</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td class="rf-name"><a [routerLink]="tenants.link('/home/referrals/' + row.partyId)">{{ row.name }}</a></td>
+            <td data-label="Contact">{{ row.phone || row.city || '-' }}</td>
+            <td class="rf-num" data-label="Bills with a fee">{{ row.openBills }}</td>
+            <td class="rf-num" data-label="Paid so far">{{ money(row.paid) }}</td>
+            <td class="rf-num rf-owes" data-label="Owed">{{ money(row.owed) }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div class="pf-pager">
+      <span class="pf-hint is-tight pager-info">Showing {{ from }} to {{ to }} of {{ total }}</span>
+      <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Previous" [disabled]="offset === 0 || loading" (onClick)="page(-1)" />
+      <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Next" [disabled]="to >= total || loading" (onClick)="page(1)" />
+    </div>
+  } @else if (!loadError && !loading) {
+    @if (search) {
+      <app-empty-state class="pf-listcard-note" icon="search" heading="No contractor matches" hint="Clear the search to see everyone." />
+    } @else {
+      <app-empty-state class="pf-listcard-note" icon="share-alt" heading="No referral fees yet"
+        hint="A fee appears here when a quotation with a referral markup is billed. Add the markup on a quotation that is waiting for approval." />
     }
-  </section>
-</div>
+  }
+</section>

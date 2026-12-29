@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { formatMoney, formatStamp } from '../billing/money';
 import { CreditNoteFilter, CreditNoteSummary, ReturnsService } from './returns.service';
+import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 const PAGE_SIZE = 25;
 /** Credit notes, newest first, with what they came to and what was paid back. */
 @Component({
@@ -12,11 +15,12 @@ const PAGE_SIZE = 25;
   selector: 'app-returns',
   templateUrl: './returns.component.html',
   styleUrls: ['./returns.component.scss'],
-  imports: [FormsModule, RouterLink, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
 })
 export class ReturnsComponent implements OnInit, OnDestroy {
   private readonly returns = inject(ReturnsService);
   readonly tenants = inject(TenantService);
+  private readonly router = inject(Router);
   readonly money = formatMoney;
   readonly stamp = formatStamp;
   rows: CreditNoteSummary[] = [];
@@ -31,6 +35,10 @@ export class ReturnsComponent implements OnInit, OnDestroy {
   loadError: string | null = null;
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
   private loadToken = 0;
+
+  findBill(): void {
+    void this.router.navigateByUrl(this.tenants.link('/home/bills'));
+  }
 
   get from1(): number {
     return this.total === 0 ? 0 : this.offset + 1;

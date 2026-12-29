@@ -1,7 +1,7 @@
 @use '../../../shared/shell/shell-frame';
 
 .shell {
-  grid-template-rows: 4.5rem minmax(0, 1fr);
+  grid-template-rows: 3.5rem minmax(0, 1fr);
 }
 
 .logo {
@@ -14,15 +14,15 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
   max-inline-size: 15rem;
-  padding: 0.25rem 0.625rem 0.25rem 0.25rem;
+  padding: 0.1875rem 0.5rem 0.1875rem 0.1875rem;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 8px;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   text-align: start;
   cursor: pointer;
 
@@ -38,9 +38,9 @@
   }
 
   .pf-avatar {
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
-    border-radius: 10px;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 8px;
     font-size: 0.6875rem;
   }
 }

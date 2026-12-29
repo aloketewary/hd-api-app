@@ -1,11 +1,17 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { skip } from 'rxjs';
 import { FormsModule, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { PartiesService, PartyKindFilter, PartyRow, partyErrorMessage } from './parties.service';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 
 const PAGE_SIZE = 25;
 const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
@@ -18,11 +24,12 @@ const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
   selector: 'app-parties',
   templateUrl: './parties.component.html',
   styleUrls: ['./parties.component.scss'],
-  imports: [FormsModule, ReactiveFormsModule, DialogModule, FabActionsComponent, PlatformPageHeaderComponent, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, FormsModule, ReactiveFormsModule, DialogModule, FabActionsComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class PartiesComponent implements OnInit, OnDestroy {
   private readonly parties = inject(PartiesService);
   private readonly notifier = inject(Notifier);
+  private readonly confirmDialog = inject(ConfirmService);
   readonly kinds: { label: string; value: PartyKindFilter }[] = [
     { label: 'All contacts', value: 'all' },
     { label: 'Customers', value: 'customer' },
@@ -32,7 +39,10 @@ export class PartiesComponent implements OnInit, OnDestroy {
   rows: PartyRow[] = [];
   total = 0;
   offset = 0;
-  search = '';
+  /** The search box starts with ?q= from the address, which is how the search palette opens a filtered list. */
+  private readonly route = inject(ActivatedRoute, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
+  search = this.route?.snapshot.queryParamMap.get('q') ?? '';
   kind: PartyKindFilter = 'all';
   includeInactive = false;
   loading = true;
@@ -77,6 +87,11 @@ export class PartiesComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // The search palette can open this page again with another ?q=, and the page is reused.
+    this.route?.queryParamMap.pipe(skip(1), takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      this.search = params.get('q') ?? '';
+      this.applyFilters();
+    });
     void this.load();
   }
 
@@ -215,6 +230,21 @@ export class PartiesComponent implements OnInit, OnDestroy {
       this.saveError = partyErrorMessage(error);
     } finally {
       this.saving = false;
+    }
+  }
+
+  /** Asks first, then switches the contact on or off. */
+  async toggleActive(row: PartyRow): Promise<void> {
+    if (this.changing.has(row.id)) {
+      return;
+    }
+    const confirmed = await this.confirmDialog.ask(
+      row.isActive
+        ? { title: 'Make this contact inactive?', message: `${row.name} will be hidden from the list and cannot be picked on a bill. You can activate it again at any time.`, confirmLabel: 'Deactivate' }
+        : { title: 'Activate this contact?', message: `${row.name} will show in the list and can be picked on a bill again.`, confirmLabel: 'Activate' }
+    );
+    if (confirmed) {
+      await this.setActive(row, !row.isActive);
     }
   }
 

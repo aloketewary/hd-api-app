@@ -2,10 +2,6 @@
 
 Things deliberately left for later. Each item says why it is not done yet.
 
-## Landing page
-- [ ] **P2: real hero image.** The landing page shows animated placeholder blocks (`.landing-blocks` in
-  `src/app/features/landing/`). Replace them with a real photo or product shot. Search the code for `TODO(landing-image)`.
-
 ## Product
 - [ ] **Stock movements.** Stock is a plain number on each variant today. Selling, receiving and adjusting stock, with a history, comes later.
 - [ ] **Resend invitation.** An invited person who lost the email cannot get a new link from the app yet. (Supabase Auth can resend it.)

@@ -1,58 +1,161 @@
-// Tenant-only product language. Keep platform administration on its existing tokens and surfaces.
-app-tenant-shell {
-  --tenant-canvas: light-dark(#f3f5f7, #111418);
-  --tenant-surface: light-dark(#ffffff, #191d22);
-  --tenant-surface-raised: light-dark(#ffffff, #20252b);
-  --tenant-line: light-dark(#e1e6eb, #303740);
-  --tenant-ink: light-dark(#17212b, #edf1f5);
-  --tenant-muted: light-dark(#5b6673, #a8b2be);
-  --tenant-hover: light-dark(#f0f3f6, #272d34);
-  --tenant-radius: 14px;
+// Product language shared by the tenant and platform shells: compact, quiet and neutral, with the brand color as the
+// single accent. The platform has no workspace brand, so it keeps the default gold. The tokens and the shell chrome
+// (header, sidebar, drawer, focus, reduced motion) are shared. Page content rules (.pf-page ... .pf-row-actions) stay
+// tenant-only until each platform page is rebuilt on the list-card pattern.
+app-tenant-shell,
+app-platform-shell {
+  --tenant-canvas: light-dark(#f5f6f8, #0b0d10);
+  --tenant-surface: light-dark(#ffffff, #121519);
+  --tenant-surface-raised: light-dark(#ffffff, #181c21);
+  --tenant-line: light-dark(#e3e6ea, #252b33);
+  --tenant-ink: light-dark(#16191d, #e8ecf0);
+  --tenant-muted: light-dark(#5a6370, #9aa5b1);
+  --tenant-hover: light-dark(#eff1f4, #1b2027);
+  // Brand-derived text color. Shade 500 is 1.8:1 on white for the default gold, so text uses 800 (light) and 400 (dark).
+  --tenant-accent-text: light-dark(var(--p-primary-800, #7f5700), var(--p-primary-400, #fbc530));
+  --tenant-accent-wash: color-mix(in srgb, var(--p-primary-color) 10%, var(--tenant-surface));
+  --tenant-radius: 8px;
+  --platform-radius-sm: 6px;
+  --platform-radius-md: 8px;
+  --platform-radius-lg: 10px;
   --platform-canvas: var(--tenant-canvas);
   --platform-card: var(--tenant-surface);
   --platform-border: var(--tenant-line);
   --platform-hover: var(--tenant-hover);
   --platform-muted: var(--tenant-muted);
-  --platform-accent: var(--p-primary-color);
-  --platform-shadow-float: 0 14px 32px color-mix(in srgb, var(--p-primary-color) 24%, transparent);
+  --platform-accent: var(--tenant-accent-text);
+  --platform-shadow-card: 0 1px 0 light-dark(rgb(16 24 40 / 4%), rgb(0 0 0 / 40%));
+  --platform-shadow-float: 0 10px 28px color-mix(in srgb, var(--p-primary-color) 24%, transparent);
   --p-text-color: var(--tenant-ink);
   --p-text-muted-color: var(--tenant-muted);
+  // Page header (see platform-page-header): smaller, sentence-case label, tighter title.
+  --pf-header-gap: 1rem;
+  --pf-eyebrow-font: Roboto, 'Helvetica Neue', sans-serif;
+  --pf-eyebrow-size: 0.75rem;
+  --pf-eyebrow-weight: 600;
+  --pf-eyebrow-tracking: 0.02em;
+  --pf-eyebrow-case: none;
+  --pf-eyebrow-color: var(--tenant-accent-text);
+  --pf-title-font: Roboto, 'Helvetica Neue', sans-serif;
+  --pf-title-size: clamp(1.25rem, 0.9rem + 0.9vw, 1.625rem);
+  --pf-title-weight: 650;
+  --pf-title-tracking: -0.02em;
+  --pf-intro-size: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  scrollbar-width: thin;
+}
 
-  .bar {
-    min-block-size: 4.5rem;
-    padding-inline: clamp(1rem, 2vw, 1.75rem);
+// Nested under .shell so these rules outrank the encapsulated styles of the shell components (one class + attribute).
+:is(app-tenant-shell, app-platform-shell) .shell {
+
+  > .bar {
+    min-block-size: 3.5rem;
+    padding-block: 0.375rem;
+    padding-inline: clamp(0.75rem, 1.6vw, 1.25rem);
     border-color: var(--tenant-line);
-    background: var(--tenant-surface);
+    background:
+      radial-gradient(40rem 8rem at 0 0, color-mix(in srgb, var(--p-primary-color) 9%, transparent), transparent 70%),
+      var(--tenant-surface);
   }
 
   .brand-name {
     font-family: inherit;
-    font-size: 1rem;
-    font-weight: 680;
-    letter-spacing: -0.025em;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
 
-  .side {
-    inline-size: 17rem;
-    padding: 1.125rem 0.875rem;
+  .mark {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: 7px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--p-primary-color) 40%, transparent),
+      0 4px 14px -4px color-mix(in srgb, var(--p-primary-color) 55%, transparent);
+
+    svg {
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+  }
+
+  .icon-button {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    color: var(--tenant-muted);
+
+    &:hover {
+      background: var(--tenant-hover);
+      color: var(--tenant-ink);
+    }
+
+    svg {
+      inline-size: 1rem;
+      block-size: 1rem;
+    }
+  }
+
+  &.is-compact .icon-button {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  > .side {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    inline-size: 14.5rem;
+    padding: 0.625rem 0.5rem;
     border-color: var(--tenant-line);
     background: var(--tenant-surface);
+    scrollbar-width: thin;
   }
 
-  .side.is-collapsed {
-    inline-size: 4.5rem;
+  > .side.is-collapsed {
+    inline-size: 3.5rem;
   }
 
   .side-nav,
   .drawer-nav {
-    gap: 0.375rem;
+    gap: 0.125rem;
+    align-content: start;
+  }
+
+  .side-primary {
+    flex: 1 1 auto;
+  }
+
+  // Secondary menu: administration, set apart at the foot of the sidebar and quieter than the primary menu.
+  .side-secondary,
+  .drawer-secondary {
+    margin-block-start: 0.25rem;
+    padding-block-start: 0.125rem;
+    border-block-start: 1px solid var(--tenant-line);
+
+    .side-link {
+      min-block-size: 2rem;
+      font-size: 0.8125rem;
+    }
+
+    .group-label {
+      margin-block-start: 0.625rem;
+    }
   }
 
   .side-link {
-    min-block-size: 2.75rem;
-    border-radius: 10px;
+    min-block-size: 2.125rem;
+    gap: 0.625rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 7px;
     color: var(--tenant-muted);
-    transition: background-color 140ms ease, color 140ms ease;
+    font-size: 0.875rem;
+    transition: background-color 120ms ease, color 120ms ease;
+
+    svg {
+      inline-size: 0.9375rem;
+      block-size: 0.9375rem;
+    }
 
     &:hover {
       background: var(--tenant-hover);
@@ -61,41 +164,48 @@ app-tenant-shell {
 
     &.is-active {
       background: color-mix(in srgb, var(--p-primary-color) 12%, var(--tenant-surface));
-      color: light-dark(var(--p-primary-800, var(--p-primary-color)), var(--p-primary-400, var(--p-primary-color)));
-      font-weight: 650;
-      box-shadow: inset 3px 0 0 var(--p-primary-color);
+      color: var(--tenant-accent-text);
+      font-weight: 600;
+      box-shadow: inset 2px 0 0 var(--p-primary-color);
     }
 
     &:focus-visible {
       outline: 2px solid var(--p-primary-color);
-      outline-offset: 2px;
+      outline-offset: 1px;
     }
   }
 
+  .side-toggle {
+    margin-block-start: 0.25rem;
+  }
+
   .group-label {
-    margin-block-start: 1.375rem;
+    margin: 0.875rem 0.625rem 0.25rem;
     font-family: inherit;
     font-size: 0.6875rem;
-    font-weight: 650;
-    letter-spacing: 0.06em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     color: var(--tenant-muted);
   }
 
   .group-rule {
+    inline-size: 1.25rem;
+    margin-block: 0.5rem 0.375rem;
     border-color: var(--tenant-line);
+  }
+
+  &.is-compact .side-link {
+    min-block-size: 2.75rem;
   }
 
   .content {
     background: var(--tenant-canvas);
+    scrollbar-width: thin;
   }
+}
 
-  .pf-page {
-    inline-size: 100%;
-    max-inline-size: 112rem;
-    padding: clamp(1.25rem, 2.4vw, 2.5rem);
-    padding-block-end: calc(8rem + env(safe-area-inset-bottom));
-  }
-
+// Page content rules, shared with the platform pages that are rebuilt on them. A bare .pf-card stays tenant-only.
+app-tenant-shell .shell {
   .pf-card {
     min-inline-size: 0;
     padding: 0;
@@ -109,36 +219,67 @@ app-tenant-shell {
   .p-datatable {
     inline-size: 100%;
   }
+}
+
+:is(app-tenant-shell, app-platform-shell) .shell {
+  .pf-page {
+    inline-size: 100%;
+    max-inline-size: 100rem;
+    padding: clamp(1rem, 1.8vw, 1.5rem);
+    padding-block-end: calc(7rem + env(safe-area-inset-bottom));
+  }
 
   .pf-section-title {
     font-family: inherit;
-    font-size: 1.125rem;
-    font-weight: 680;
-    letter-spacing: -0.02em;
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
   }
 
   .pf-kpi {
-    padding: 1.125rem 1.25rem;
+    padding: 0.875rem 1rem;
     border: 1px solid var(--tenant-line);
     border-radius: var(--tenant-radius);
     background: var(--tenant-surface);
-    box-shadow: 0 1px 2px light-dark(rgb(24 33 43 / 4%), rgb(0 0 0 / 20%));
+    box-shadow: var(--platform-shadow-card);
 
     dd {
       font-family: inherit;
-      font-size: clamp(1.5rem, 2vw, 1.875rem);
-      font-weight: 680;
-      letter-spacing: -0.035em;
+      font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+      font-weight: 650;
+      letter-spacing: -0.03em;
     }
   }
 
   .pf-toolbar {
-    gap: 0.625rem;
-    margin-block-end: 1.25rem;
+    gap: 0.5rem;
+    margin-block-end: 1rem;
 
     .pf-search {
-      flex-basis: 20rem;
-      max-inline-size: 32rem;
+      flex-basis: 18rem;
+      max-inline-size: 28rem;
+    }
+
+    .p-inputtext {
+      min-block-size: 2.25rem;
+      padding: 0.375rem 0.625rem;
+      font-size: 0.875rem;
+    }
+
+    // Search field with a leading icon: keep room for the icon.
+    .p-iconfield .p-inputtext {
+      padding-inline-start: 2.25rem;
+    }
+
+    .p-select {
+      min-block-size: 2.25rem;
+      font-size: 0.875rem;
+    }
+
+    .p-button {
+      min-block-size: 2.25rem;
+      padding: 0.375rem 0.75rem;
+      font-size: 0.8125rem;
     }
   }
 
@@ -148,33 +289,221 @@ app-tenant-shell {
   }
 
   .pf-section {
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
-  app-platform-page-header {
-    margin-block-end: 1.25rem;
+  // Panel: a bordered surface for a form or a table. Pages put one or two of these side by side.
+  .pf-panel {
+    min-inline-size: 0;
+    padding: 1rem;
+    border: 1px solid var(--tenant-line);
+    border-radius: var(--platform-radius-md);
+    background: var(--tenant-surface);
+    box-shadow: var(--platform-shadow-card);
+  }
 
-    .eyebrow {
-      font-family: inherit;
+  .pf-panel .p-inputtext {
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .pf-panel .p-select {
+    min-block-size: 2.25rem;
+    font-size: 0.875rem;
+  }
+
+  .pf-panel .p-button {
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .pf-field label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  // List card: the search/toolbar, the table and the pager of a list page in one bordered card (Products, Units, Roles).
+  .pf-listcard {
+    min-inline-size: 0;
+    overflow: hidden;
+    border: 1px solid var(--tenant-line);
+    border-radius: var(--platform-radius-md);
+    background: var(--tenant-surface);
+    box-shadow: var(--platform-shadow-card);
+
+    > .pf-toolbar {
+      margin: 0;
+      padding: 0.625rem 0.75rem;
+      border-block-end: 1px solid var(--tenant-line);
+    }
+
+    .pf-listcard-note {
+      margin: 0.75rem;
+    }
+  }
+
+  .pf-scroll {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  .pf-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    border-block-start: 1px solid var(--tenant-line);
+
+    .pager-info {
+      margin-right: auto;
       font-size: 0.8125rem;
-      font-weight: 650;
-      letter-spacing: 0;
-      text-transform: none;
-      color: var(--p-primary-color);
+    }
+  }
+
+  // Filter chips under a list toolbar (pressed chip is the active filter) and a one-line totals strip.
+  .pf-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    padding: 0.5rem 0.75rem;
+    border-block-end: 1px solid var(--tenant-line);
+  }
+
+  .pf-filter {
+    min-block-size: 2rem;
+    padding: 0.125rem 0.75rem;
+    border: 1px solid var(--tenant-line);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--tenant-hover);
     }
 
-    .title {
-      font-family: inherit;
-      font-size: clamp(1.875rem, 2.8vw, 2.5rem);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.12;
+    &[aria-pressed='true'] {
+      border-color: var(--p-primary-color);
+      background: var(--tenant-accent-wash);
+      color: var(--tenant-accent-text);
+      font-weight: 600;
     }
 
-    .intro {
-      max-inline-size: 48rem;
+    &:focus-visible {
+      outline: 2px solid var(--p-primary-color);
+      outline-offset: 2px;
+    }
+  }
+
+  .pf-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    padding: 0.5rem 0.75rem;
+    border-block-end: 1px solid var(--tenant-line);
+    font-size: 0.8125rem;
+    color: var(--tenant-muted);
+
+    strong {
+      color: var(--tenant-ink);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // Compact data table (p-table with styleClass="pf-table").
+  .pf-table {
+    font-size: 0.8125rem;
+
+    .p-datatable-thead > tr > th {
+      padding: 0.5rem 0.75rem;
+      background: var(--tenant-hover);
+      font-size: 0.75rem;
+      font-weight: 600;
       color: var(--tenant-muted);
+      white-space: nowrap;
     }
+
+    .p-datatable-tbody > tr > td {
+      padding: 0.4375rem 0.75rem;
+      border-color: var(--tenant-line);
+    }
+
+    .p-datatable-tbody > tr:last-child > td {
+      border-block-end: 0;
+    }
+
+    .pf-ident-name {
+      font-weight: 500;
+    }
+
+    .pf-ident-sub {
+      font-size: 0.75rem;
+    }
+  }
+
+  // Quiet text buttons at the end of a table row. Delete keeps a readable red in both themes.
+  .pf-row-actions {
+    text-align: right;
+    white-space: nowrap;
+
+    .p-button {
+      min-block-size: 0;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--tenant-ink);
+    }
+
+    .p-button.p-button-danger {
+      color: var(--platform-tone-bad);
+    }
+  }
+
+  .pf-label {
+    font-family: inherit;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* Thin bar under the header while another page loads. It only appears after 150 ms, so quick moves do not flash. */
+.route-progress {
+  position: absolute;
+  inset: 3.5rem 0 auto;
+  z-index: 5;
+  block-size: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  animation: route-show 0s 150ms forwards;
+  > span {
+    display: block;
+    block-size: 100%;
+    inline-size: 40%;
+    background: var(--p-primary-color);
+    box-shadow: 0 0 8px var(--p-primary-color);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: route-slide 1.1s ease-in-out infinite;
+    }
+  }
+}
+@keyframes route-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes route-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
   }
 }
 
@@ -208,34 +537,115 @@ app-tenant-shell {
 }
 
 .tenant-dialog {
-  width: min(42rem, calc(100vw - 2rem));
+  --platform-card: light-dark(#ffffff, #121519);
+  --platform-border: light-dark(#e3e6ea, #252b33);
+  --platform-hover: light-dark(#eff1f4, #1b2027);
+  --platform-muted: light-dark(#5a6370, #9aa5b1);
+  --platform-accent: light-dark(var(--p-primary-800, #7f5700), var(--p-primary-400, #fbc530));
+  --platform-radius-md: 8px;
+  width: min(40rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   overflow: hidden;
-  border: 1px solid var(--p-content-border-color, #dfe3e8);
-  border-radius: 16px;
-  background: var(--p-content-background, light-dark(#ffffff, #191d22));
+  border: 1px solid var(--platform-border);
+  border-radius: 10px;
+  background: var(--platform-card);
   color: var(--p-text-color);
-  box-shadow: 0 24px 64px rgb(0 0 0 / 18%);
+  font-size: 0.875rem;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 22%), 0 0 0 1px light-dark(transparent, rgb(255 255 255 / 4%));
 }
 
 .tenant-dialog .p-dialog-header {
-  padding: 1.375rem 1.5rem 1rem;
+  padding: 1rem 1.25rem 0.5rem;
+}
+
+.tenant-dialog .p-dialog-title {
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
 }
 
 .tenant-dialog .p-dialog-content {
-  padding: 0.25rem 1.5rem 1.375rem;
+  padding: 0.25rem 1.25rem 1rem;
 }
 
 .tenant-dialog .p-dialog-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 0.625rem;
-  padding: 1rem 1.5rem 1.25rem;
-  border-block-start: 1px solid var(--p-content-border-color, #dfe3e8);
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-block-start: 1px solid var(--platform-border);
+  background: light-dark(#fafbfc, #0f1215);
+}
+
+// Compact controls inside dialogs, matching the page density.
+.tenant-dialog {
+  .pf-field {
+    gap: 0.25rem;
+    label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+  }
+
+  .pf-form-section legend {
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .pf-form-grid {
+    gap: 0.625rem 0.75rem;
+  }
+
+  .p-inputtext {
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .p-select {
+    min-block-size: 2.25rem;
+    font-size: 0.875rem;
+  }
+
+  .p-button {
+    min-block-size: 2.25rem;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.875rem;
+  }
+
+  .pf-dropzone {
+    padding: 1.25rem 1rem;
+  }
+
+  .pf-banner {
+    font-size: 0.8125rem;
+  }
+}
+
+// Selects match text inputs: same height, same 14px text. The select's own label carries the padding.
+:is(app-tenant-shell, app-platform-shell) .p-select,
+.tenant-dialog .p-select {
+  align-items: center;
+  min-block-size: 2.25rem;
+  font-size: 0.875rem;
+
+  .p-select-label {
+    padding: 0.4375rem 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}
+
+// Destructive buttons keep a readable red in both themes.
+.tenant-dialog .p-button.p-button-danger:not(.p-button-outlined):not(.p-button-text) {
+  border-color: var(--platform-tone-bad);
+  background: var(--platform-tone-bad);
+  color: light-dark(#fff, #18181b);
 }
 
 @media (max-width: 767.98px) {
-  app-tenant-shell {
+  :is(app-tenant-shell, app-platform-shell) {
     .pf-page {
       padding: 1.125rem 1rem calc(8rem + env(safe-area-inset-bottom));
     }
@@ -246,11 +656,26 @@ app-tenant-shell {
         max-inline-size: none;
       }
     }
+
+    .pf-row-actions .p-button {
+      min-block-size: 2.5rem;
+      padding-inline: 0.75rem;
+    }
+
+    .pf-filter {
+      min-block-size: 2.5rem;
+    }
   }
 
   .tenant-dialog {
     width: calc(100vw - 1rem);
     max-height: calc(100dvh - 1rem);
+  }
+
+  .tenant-dialog .p-button,
+  .tenant-dialog .p-inputtext,
+  .tenant-dialog .p-select {
+    min-block-size: 2.75rem;
   }
 
   .tenant-dialog .p-dialog-header,
@@ -264,8 +689,53 @@ app-tenant-shell {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  app-tenant-shell .side-link {
-    transition: none;
+// Header location switcher. The select is sized like the other 14px controls but one step smaller to fit the 3.5rem bar.
+app-tenant-shell .shell {
+  .loc-select {
+    min-inline-size: 9rem;
+    max-inline-size: 14rem;
+    min-block-size: 2rem;
+    font-size: 0.8125rem;
+    .p-select-label {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
+    }
   }
+  &.is-compact {
+    .loc {
+      margin-inline-start: 0;
+      padding-inline-start: 0.5rem;
+    }
+    .loc-select {
+      min-inline-size: 7rem;
+      max-inline-size: 10rem;
+    }
+    // The bar is too narrow for workspace name and switcher together. The logo or mark stays.
+    &.has-location-choice .brand-name {
+      display: none;
+    }
+  }
+}
+// Keyboard focus. :where() keeps the specificity at zero, so a component's own focus rule still wins and Optimus controls
+// keep their own ring. This only covers plain links and buttons that a page styled itself (filter chips, row buttons).
+:is(app-tenant-shell, app-platform-shell) :where(a, button:not(.p-button)):focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(app-tenant-shell, app-platform-shell) *,
+  :is(app-tenant-shell, app-platform-shell) *::before,
+  :is(app-tenant-shell, app-platform-shell) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// Platform KPI strips: two tiles per row on a phone instead of one tall column.
+app-platform-shell .pf-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.625rem;
 }

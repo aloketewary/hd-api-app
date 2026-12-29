@@ -1,75 +1,67 @@
-<div class="cr">
-  <header class="cr-head">
-    <div>
-      <h1 class="cr-title">Credit</h1>
-      <p class="cr-lead">Customers who owe you money. Open one to see what they owe and to record a payment.</p>
+<app-platform-page-header eyebrow="Sales" heading="Credit" intro="Customers who owe you money. Open one to see what they owe and to record a payment.">
+  @if (total > 0 || search) {
+    <p class="cr-total" role="status">
+      <span class="cr-total-label">{{ search ? 'Owed by these customers' : 'Owed in all' }}</span>
+      <strong>{{ money(totalOwed) }}</strong>
+    </p>
+  }
+</app-platform-page-header>
+<section class="pf-listcard cr-card" aria-label="Customers who owe money">
+  <div class="pf-toolbar">
+    <div class="pf-search">
+      <label for="crSearch" class="pf-visually-hidden">Search customers</label>
+      <input pInputText id="crSearch" type="search" autocomplete="off" placeholder="Search customer name, phone or city"
+        [value]="search" (input)="onSearch($any($event.target).value)" />
     </div>
-    @if (total > 0 || search) {
-      <p class="cr-total" role="status">
-        <span class="cr-total-label">{{ search ? 'Owed by these customers' : 'Owed in all' }}</span>
-        <strong>{{ money(totalOwed) }}</strong>
-      </p>
-    }
-  </header>
-  <div class="cr-field cr-search">
-    <label for="crSearch">Search</label>
-    <input pInputText id="crSearch" type="search" autocomplete="off" placeholder="Customer name, phone or city"
-      [value]="search" (input)="onSearch($any($event.target).value)" />
+    @if (!loading && total > 0) { <span class="pf-count">{{ total }} {{ total === 1 ? 'customer' : 'customers' }}</span> }
   </div>
   @if (loadError) {
-    <div class="cr-banner" role="alert">
+    <div class="pf-banner pf-listcard-note" role="alert">
       <span>{{ loadError }}</span>
       <p-button type="button" label="Try again" severity="secondary" size="small" (onClick)="load()" />
     </div>
   }
-  <section class="cr-panel" aria-label="Customers who owe money">
-    @if (loading && rows.length === 0) {
-      <p class="cr-hint" role="status">Loading credit.</p>
-    } @else if (rows.length > 0) {
-      <div class="cr-scroll" [attr.aria-busy]="loading">
-        <p-table [value]="rows" dataKey="partyId" styleClass="cr-table">
-          <ng-template pTemplate="header">
-            <tr>
-              <th>Customer</th>
-              <th>Contact</th>
-              <th class="cr-num">Open bills</th>
-              <th>Waiting since</th>
-              <th class="cr-num">Owes</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-row>
-            <tr>
-              <td class="cr-name">
-                <a [routerLink]="tenants.link('/home/credit/' + row.partyId)">{{ row.name }}</a>
-                @if (row.hasOpening) {
-                  <span class="cr-sub">Includes an opening balance</span>
-                }
-              </td>
-              <td data-label="Contact">{{ row.phone || row.city || '-' }}</td>
-              <td class="cr-num" data-label="Open bills">{{ row.openBills }}</td>
-              <td data-label="Waiting since"><span [class.is-old]="isOld(row)">{{ age(row) }}</span></td>
-              <td class="cr-num cr-owes" data-label="Owes">{{ money(row.owed) }}</td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
-      <div class="cr-foot">
-        <span>Showing {{ from }} to {{ to }} of {{ total }}</span>
-        <span class="cr-pager">
-          <p-button type="button" severity="secondary" label="Previous" [disabled]="offset === 0 || loading" (onClick)="page(-1)" />
-          <p-button type="button" severity="secondary" label="Next" [disabled]="to >= total || loading" (onClick)="page(1)" />
-        </span>
-      </div>
-    } @else if (!loadError && !loading) {
-      <div class="cr-empty">
-        @if (search) {
-          <p class="cr-empty-title">No customer matches</p>
-          <p class="cr-hint">Clear the search to see everyone who owes money.</p>
-        } @else {
-          <p class="cr-empty-title">Nobody owes you anything</p>
-          <p class="cr-hint">Credit appears here when a bill is saved with a balance, or when you add an opening balance to a customer.</p>
-        }
-      </div>
+  @if (loading && rows.length === 0) {
+    <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading credit." />
+  } @else if (rows.length > 0) {
+    <div class="pf-scroll" [attr.aria-busy]="loading">
+      <p-table [value]="rows" dataKey="partyId" styleClass="pf-table cr-table">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Customer</th>
+            <th>Contact</th>
+            <th class="cr-num">Open bills</th>
+            <th>Waiting since</th>
+            <th class="cr-num">Owes</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td class="cr-name">
+              <a [routerLink]="tenants.link('/home/credit/' + row.partyId)">{{ row.name }}</a>
+              @if (row.hasOpening) {
+                <div class="pf-ident-sub">Includes an opening balance</div>
+              }
+            </td>
+            <td data-label="Contact">{{ row.phone || row.city || '-' }}</td>
+            <td class="cr-num" data-label="Open bills">{{ row.openBills }}</td>
+            <td data-label="Waiting since"><span [class.is-old]="isOld(row)">{{ age(row) }}</span></td>
+            <td class="cr-num cr-owes" data-label="Owes">{{ money(row.owed) }}</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    <div class="pf-pager">
+      <span class="pf-hint is-tight pager-info">Showing {{ from }} to {{ to }} of {{ total }}</span>
+      <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Previous" [disabled]="offset === 0 || loading" (onClick)="page(-1)" />
+      <p-button type="button" severity="secondary" size="small" [outlined]="true" label="Next" [disabled]="to >= total || loading" (onClick)="page(1)" />
+    </div>
+  } @else if (!loadError && !loading) {
+    @if (search) {
+      <app-empty-state class="pf-listcard-note" icon="search" heading="No customer matches" hint="Clear the search to see everyone who owes money." />
+    } @else {
+      <app-empty-state class="pf-listcard-note" icon="wallet" heading="Nobody owes you anything"
+        hint="Credit appears here when a bill is saved with a balance, or when you add an opening balance to a customer." />
     }
-  </section>
-</div>
+  }
+</section>

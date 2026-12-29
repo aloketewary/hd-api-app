@@ -1,3 +1,4 @@
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -8,6 +9,9 @@ import { BillDetail, BillItem, BillsService, PaymentMode, billErrorMessage } fro
 import { formatMoney, formatQty } from '../billing/money';
 import { ReturnAmounts, returnAmounts, returnable, splitReturn } from './return-math';
 import { ReturnsService } from './returns.service';
+import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 export interface ReturnRow {
   item: BillItem;
   /** What can still be returned. */
@@ -31,9 +35,10 @@ const MODES: { value: PaymentMode; label: string }[] = [
   selector: 'app-return',
   templateUrl: './return.component.html',
   styleUrls: ['./return.component.scss'],
-  imports: [FormsModule, RouterLink, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, ...UI]
 })
 export class ReturnComponent implements OnInit {
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly bills = inject(BillsService);
   private readonly returns = inject(ReturnsService);
   private readonly route = inject(ActivatedRoute);
@@ -72,6 +77,7 @@ export class ReturnComponent implements OnInit {
     try {
       const bill = await this.bills.get(this.route.snapshot.paramMap.get('id') ?? '');
       this.bill = bill;
+      this.breadcrumbs.setDetail(bill?.number ?? null);
       this.notFound = bill === null;
       this.rows = (bill?.items ?? []).map(item => ({ item, left: returnable(item), qty: '', restock: true }));
     } catch (error) {

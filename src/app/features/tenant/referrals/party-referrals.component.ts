@@ -1,3 +1,4 @@
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -9,6 +10,9 @@ import { UI } from '../../../core/ui';
 import { PaymentMode, billErrorMessage } from '../billing/bills.service';
 import { formatMoney, formatStamp, round2 } from '../billing/money';
 import { FeeStatus, PartyReferrals, ReferralsService } from './referrals.service';
+import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 const MODE_LABEL: Record<PaymentMode, string> = { cash: 'Cash', card: 'Card', upi: 'UPI', bank: 'Bank transfer' };
 const STATUS_LABEL: Record<FeeStatus, string> = { owed: 'Owed', 'part paid': 'Part paid', paid: 'Paid', cancelled: 'Cancelled' };
 /** One contractor: what they are owed, the bills behind it and the payouts so far. Paying out needs referrals.manage. */
@@ -17,9 +21,10 @@ const STATUS_LABEL: Record<FeeStatus, string> = { owed: 'Owed', 'part paid': 'Pa
   selector: 'app-party-referrals',
   templateUrl: './party-referrals.component.html',
   styleUrls: ['./party-referrals.component.scss'],
-  imports: [FormsModule, RouterLink, DialogModule, ...UI]
+  imports: [EmptyStateComponent, SkeletonComponent, PlatformPageHeaderComponent, FormsModule, RouterLink, DialogModule, ...UI]
 })
 export class PartyReferralsComponent implements OnInit {
+  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly referrals = inject(ReferralsService);
   private readonly route = inject(ActivatedRoute);
   private readonly notifier = inject(Notifier);
@@ -83,6 +88,7 @@ export class PartyReferralsComponent implements OnInit {
     try {
       const data = await this.referrals.getParty(this.route.snapshot.paramMap.get('id') ?? '');
       this.data = data;
+      this.breadcrumbs.setDetail(data?.party.name ?? null);
       this.notFound = data === null;
     } catch (error) {
       console.error('Could not load the referral fees.', error);

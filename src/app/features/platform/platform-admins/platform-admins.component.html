@@ -1,11 +1,6 @@
 <div class="pf-page">
   <app-platform-page-header eyebrow="Platform" heading="Platform admins" headingId="admins-title"
-    intro="People who can use this dashboard. Super admins can also invite new admins, promote or demote others, and remove access.">
-    <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" [disabled]="loading()" (onClick)="load()" />
-    @if (canManage()) {
-      <p-button type="button" label="Add platform admin" (onClick)="addOpen = true" />
-    }
-  </app-platform-page-header>
+    intro="People who can use this dashboard. Super admins can also invite new admins, promote or demote others, and remove access." />
 
   @if (loadError(); as message) {
     <div class="pf-banner" role="alert">
@@ -15,12 +10,12 @@
   }
 
   <dl class="pf-kpis" [attr.aria-busy]="loading()">
-    <div class="pf-card pf-kpi"><dt>Platform admins</dt><dd>{{ loading() ? '–' : admins().length }}</dd></div>
-    <div class="pf-card pf-kpi"><dt>Super admins</dt><dd>{{ loading() ? '–' : supers() }}</dd></div>
-    <div class="pf-card pf-kpi"><dt>Invited</dt><dd>{{ loading() ? '–' : invited() }}</dd><small>Not signed in yet</small></div>
+    <div class="pf-kpi"><dt>Platform admins</dt><dd>{{ loading() ? '–' : admins().length }}</dd></div>
+    <div class="pf-kpi"><dt>Super admins</dt><dd>{{ loading() ? '–' : supers() }}</dd></div>
+    <div class="pf-kpi"><dt>Invited</dt><dd>{{ loading() ? '–' : invited() }}</dd><small>Not signed in yet</small></div>
   </dl>
 
-  <section class="pf-card" aria-labelledby="admins-title">
+  <section class="pf-listcard" aria-labelledby="admins-title">
     <div class="pf-toolbar">
       <p-iconfield class="pf-search">
         <p-inputicon><svg pIcon="search" aria-hidden="true"></svg></p-inputicon>
@@ -32,24 +27,25 @@
           {{ rows().length }} of {{ admins().length }}
         }
       </span>
+      <p-button type="button" label="Refresh" severity="secondary" [outlined]="true" size="small" [disabled]="loading()" (onClick)="load()" />
     </div>
     @if (!loading() && admins().length > 0 && !canManage()) {
-      <p class="pf-note">Only a super admin can add or remove platform admins.</p>
+      <p class="pf-note pf-listcard-note">Only a super admin can add or remove platform admins.</p>
     }
 
     @if (loading()) {
-      <p class="pf-hint" role="status">Loading platform admins.</p>
+      <app-skeleton kind="table" [rows]="6" [columns]="5" label="Loading platform admins." />
     } @else if (rows().length === 0) {
       @if (!loadError()) {
-        <div class="pf-empty">
-          <p class="pf-empty-title">{{ admins().length === 0 ? 'No platform admins.' : 'No admin matches.' }}</p>
+        <app-empty-state [icon]="admins().length === 0 ? 'shield' : 'search'" [heading]="admins().length === 0 ? 'No platform admins' : 'No admin matches'">
           @if (admins().length > 0) {
-            <p-button type="button" label="Clear search" severity="secondary" (onClick)="query.set('')" />
+            <p-button type="button" label="Clear search" severity="secondary" [outlined]="true" size="small" (onClick)="query.set('')" />
           }
-        </div>
+        </app-empty-state>
       }
     } @else {
-      <p-table [value]="rows()" dataKey="admin.userId" [scrollable]="true">
+      <div class="pf-scroll admins-card">
+      <p-table [value]="rows()" dataKey="admin.userId" styleClass="pf-table admins-table">
         <ng-template pTemplate="header">
           <tr>
             <th>Email</th>
@@ -63,7 +59,7 @@
         </ng-template>
         <ng-template pTemplate="body" let-row>
           <tr>
-            <td>
+            <td class="admins-name">
               <div class="pf-ident">
                 <span class="pf-avatar" [style.--hue]="hue(row.admin.email)" aria-hidden="true">{{ initials(row.admin.email) }}</span>
                 <span class="pf-ident-text">
@@ -74,25 +70,25 @@
                 </span>
               </div>
             </td>
-            <td>
+            <td data-label="Access">
               <span class="pf-chip" [class.is-super]="row.admin.isSuper">{{ row.admin.isSuper ? 'Super admin' : 'Admin' }}</span>
             </td>
-            <td><span class="pf-chip" [class]="'is-' + row.status.tone">{{ row.status.label }}</span></td>
-            <td>
+            <td data-label="Status"><span class="pf-chip" [class]="'is-' + row.status.tone">{{ row.status.label }}</span></td>
+            <td data-label="Added">
               {{ row.admin.createdAt | date: 'mediumDate' }}
               @if (row.admin.addedByEmail; as by) {
                 <span class="muted"> by {{ by }}</span>
               }
             </td>
             @if (canManage()) {
-              <td class="row-actions">
+              <td class="pf-row-actions admins-actions">
                 @if (!row.admin.isYou) {
                   <div class="actions">
-                    <p-button type="button" severity="secondary" size="small"
+                    <p-button type="button" severity="secondary" [text]="true" size="small"
                       [label]="row.admin.isSuper ? 'Make admin' : 'Make super admin'"
                       [attr.aria-label]="(row.admin.isSuper ? 'Make admin: ' : 'Make super admin: ') + row.admin.email"
                       [disabled]="changing().has(row.admin.userId)" (onClick)="toggleSuper(row.admin)" />
-                    <p-button type="button" severity="danger" size="small" [outlined]="true" label="Remove"
+                    <p-button type="button" severity="danger" [text]="true" size="small" label="Remove"
                       [attr.aria-label]="'Remove ' + row.admin.email"
                       [disabled]="changing().has(row.admin.userId)" (onClick)="askRemove(row.admin)" />
                   </div>
@@ -102,19 +98,12 @@
           </tr>
         </ng-template>
       </p-table>
+      </div>
     }
   </section>
 </div>
 
+@if (canManage()) {
+  <app-fab-actions primaryLabel="Add platform admin" (primary)="addOpen = true" />
+}
 <app-add-platform-admin-dialog [(visible)]="addOpen" (created)="load()" />
-
-<p-dialog header="Remove platform access" [modal]="true" [draggable]="false" [(visible)]="removeOpen"
-  [style]="{ width: '28rem', maxWidth: '95vw' }">
-  <p class="confirm-text">
-    {{ removing()?.email }} will no longer be able to use the platform dashboard. Their sign-in account is not deleted.
-  </p>
-  <ng-template pTemplate="footer">
-    <p-button type="button" label="Cancel" severity="secondary" (onClick)="removeOpen = false" />
-    <p-button type="button" label="Remove access" severity="danger" (onClick)="confirmRemove()" />
-  </ng-template>
-</p-dialog>

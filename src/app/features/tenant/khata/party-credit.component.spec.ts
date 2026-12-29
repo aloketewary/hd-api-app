@@ -2,14 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
+import { SupabaseService } from '../../../core/supabase.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
-import { BillsService } from '../billing/bills.service';
 import { KhataService, PartyCredit } from './khata.service';
 import { PartyCreditComponent } from './party-credit.component';
 
 describe('PartyCreditComponent', () => {
   let khata: jasmine.SpyObj<KhataService>;
-  let bills: jasmine.SpyObj<BillsService>;
+  let supabase: jasmine.SpyObj<SupabaseService>;
   let notifier: jasmine.SpyObj<Notifier>;
   const credit = (over: Partial<PartyCredit> = {}): PartyCredit => ({
     party: { id: 'p1', name: 'Ramesh', phone: '98200', city: 'Pune', gstin: '', isActive: true },
@@ -31,7 +31,7 @@ describe('PartyCreditComponent', () => {
       providers: [
         provideRouter([]),
         { provide: KhataService, useValue: khata },
-        { provide: BillsService, useValue: bills },
+        { provide: SupabaseService, useValue: supabase },
         { provide: Notifier, useValue: notifier },
         { provide: AuthService, useValue: { can: (permission: string) => permissions.includes(permission) } },
         { provide: TenantService, useValue: { link: (path: string) => `/acme${path}` } },
@@ -56,8 +56,8 @@ describe('PartyCreditComponent', () => {
     khata.collect.and.resolveTo('c9');
     khata.voidCollection.and.resolveTo();
     khata.setOpeningBalance.and.resolveTo();
-    bills = jasmine.createSpyObj<BillsService>('BillsService', ['listLocations']);
-    bills.listLocations.and.resolveTo([{ id: 'l1', name: 'Main store', kind: 'store' }, { id: 'l2', name: 'Market store', kind: 'store' }]);
+    supabase = jasmine.createSpyObj<SupabaseService>('SupabaseService', ['rpc']);
+    supabase.rpc.and.resolveTo({ data: [{ id: 'l1', name: 'Main store', kind: 'store' }, { id: 'l2', name: 'Market store', kind: 'store' }], error: null } as any);
     notifier = jasmine.createSpyObj<Notifier>('Notifier', ['info', 'error']);
   });
 

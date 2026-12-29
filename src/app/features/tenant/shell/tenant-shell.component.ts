@@ -1,16 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
+import { ActivatedRouteSnapshot, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { AuthService } from '../../../core/auth/auth.service';
+import { IdleSignOutService } from '../../../core/auth/idle-signout.service';
 import { greetingFor } from '../../../core/greeting';
-import { groupNav, availableNav } from '../../../core/nav/tenant-nav';
+import { groupNav, availableNav, splitNav } from '../../../core/nav/tenant-nav';
 import { Notifier } from '../../../core/notifier.service';
 import { ThemeService } from '../../../core/theme/theme.service';
+import { LocationContext } from '../../../core/tenant/location-context.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { avatarHue, initials } from '../../platform/platform-stats';
+import { ConfirmDialogComponent } from '../../../shared/confirm-dialog/confirm-dialog.component';
 import { AccountPanelComponent } from './account-panel/account-panel.component';
+import { LocationSwitcherComponent } from './location-switcher/location-switcher.component';
+import { TenantSearchComponent } from './search/tenant-search.component';
+import { TenantSearchService } from './search/tenant-search.service';
+import { BreadcrumbsComponent } from '../../../shared/breadcrumbs/breadcrumbs.component';
+import { buildCrumbs } from '../../../shared/breadcrumbs/breadcrumbs';
+import { BreadcrumbService } from '../../../shared/breadcrumbs/breadcrumb.service';
 import { AttentionService } from './attention.service';
+import { NotificationsMenuComponent } from './notifications-menu/notifications-menu.component';
 
 const SIDEBAR_KEY = 'hd.tenant-sidebar';
 const COMPACT_QUERY = '(max-width: 959.98px)';
@@ -32,22 +42,33 @@ function isWide(root: ActivatedRouteSnapshot): boolean {
   selector: 'app-tenant-shell',
   templateUrl: './tenant-shell.component.html',
   styleUrls: ['./tenant-shell.component.scss'],
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, AccountPanelComponent, ...UI]
+  imports: [BreadcrumbsComponent, NotificationsMenuComponent, RouterOutlet, RouterLink, RouterLinkActive, DrawerModule, AccountPanelComponent, ConfirmDialogComponent, LocationSwitcherComponent, TenantSearchComponent, ...UI]
 })
 export class TenantShellComponent {
   readonly auth = inject(AuthService);
   readonly tenants = inject(TenantService);
   readonly theme = inject(ThemeService);
   readonly attention = inject(AttentionService);
+  private readonly breadcrumbs = inject(BreadcrumbService);
+  readonly location = inject(LocationContext);
+  readonly searchService = inject(TenantSearchService);
+  readonly shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
   private readonly router = inject(Router);
   private readonly notifier = inject(Notifier);
 
   readonly groups = computed(() => groupNav(availableNav(permission => this.auth.can(permission))));
+  readonly menu = computed(() => splitNav(this.groups()));
+  readonly secondaryItems = computed(() => this.menu().secondary.flatMap(group => group.items));
   readonly profileName = computed(() => this.auth.profile()?.fullName ?? '');
   readonly expanded = signal(localStorage.getItem(SIDEBAR_KEY) !== 'collapsed');
   readonly compact = signal(false);
+  /** True while the router is moving to another page, which shows the thin progress bar under the header. */
+  readonly navigating = signal(false);
   /** The current page uses the full width and has no outer card. */
   readonly wide = signal(false);
+  /** The address the router is on, which the breadcrumb trail is built from. */
+  private readonly url = signal('');
+  readonly crumbs = computed(() => buildCrumbs(this.url(), this.breadcrumbs.detail()));
   drawerOpen = false;
   readonly accountOpen = signal(false);
   readonly greeting = () => greetingFor();
@@ -60,13 +81,24 @@ export class TenantShellComponent {
   readonly hue = avatarHue;
 
   constructor() {
+    // Starts watching for an idle screen when the workspace has set a time in Settings (Security).
+    inject(IdleSignOutService);
+    void this.location.load();
     if (this.canSeeStock) {
       void this.attention.refresh();
     }
     this.wide.set(isWide(this.router.routerState.snapshot.root));
+    this.url.set(this.router.url);
     this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) {
+      if (event instanceof NavigationStart) {
+        this.navigating.set(true);
+        this.breadcrumbs.setDetail(null);
+      } else if (event instanceof NavigationEnd) {
+        this.navigating.set(false);
+        this.url.set(event.urlAfterRedirects);
         this.wide.set(isWide(this.router.routerState.snapshot.root));
+      } else if (event instanceof NavigationCancel || event instanceof NavigationError) {
+        this.navigating.set(false);
       }
     });
     if (typeof matchMedia === 'function') {
@@ -76,6 +108,14 @@ export class TenantShellComponent {
         this.compact.set(event.matches);
         this.drawerOpen = false;
       });
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.searchService.open();
     }
   }
 

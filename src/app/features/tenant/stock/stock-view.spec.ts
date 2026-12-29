@@ -1,4 +1,4 @@
-import { countError, levelError, statusFromParam, statusReason, statusText } from './stock-view';
+import { averageCost, countError, levelError, receiveCostError, receiveQuantityError, statusFromParam, statusReason, statusText, unitCostFrom } from './stock-view';
 
 describe('stock view helpers', () => {
   it('reads only the known statuses from the address, and shows everything otherwise', () => {
@@ -36,5 +36,31 @@ describe('stock view helpers', () => {
     expect(levelError(-3)).toBe('Cannot be negative.');
     expect(levelError(0)).toBeNull();
     expect(levelError(20)).toBeNull();
+  });
+  it('works out the price of one unit from what the supplier billed for the lot', () => {
+    expect(unitCostFrom('total', '2000', '50')).toBe(40);
+    expect(unitCostFrom('total', 2500, 50)).toBe(50);
+    expect(unitCostFrom('unit', '42.5', '50')).toBe(42.5);
+    expect(unitCostFrom('total', '', '50')).toBeNull();
+    expect(unitCostFrom('total', '2000', '')).toBeNull();
+    expect(unitCostFrom('total', '2000', '0')).toBeNull();
+    expect(unitCostFrom('total', '-5', '50')).toBeNull();
+  });
+  it('averages a new batch into the buy price like the database does', () => {
+    expect(averageCost(50, 40, 50, 50)).toBe(45);
+    expect(averageCost(100, 45, 100, 60)).toBe(52.5);
+    expect(averageCost(0, 40, 50, 50)).toBe(50);
+    expect(averageCost(-3, 40, 50, 50)).toBe(50);
+    expect(averageCost(10, 10, 20, 11)).toBe(10.67);
+  });
+  it('checks the quantity and the optional cost when receiving', () => {
+    expect(receiveQuantityError('')).toBe('Enter the quantity that arrived.');
+    expect(receiveQuantityError(0)).toBe('Enter a quantity above zero.');
+    expect(receiveQuantityError('abc')).toBe('Enter a number.');
+    expect(receiveQuantityError('50')).toBeNull();
+    expect(receiveCostError('')).toBeNull();
+    expect(receiveCostError(null)).toBeNull();
+    expect(receiveCostError('-1')).toBe('Cannot be negative.');
+    expect(receiveCostError('2000')).toBeNull();
   });
 });

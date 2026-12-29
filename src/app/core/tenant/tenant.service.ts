@@ -2,7 +2,9 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment';
 import { SupabaseService } from '../supabase.service';
+import { configureDisplay } from '../format/display-format';
 import { BrandingRow, Tenant, TenantTheme } from './tenant.model';
+import { displayFromPreferences } from './tenant-display';
 import { normalizeTenantSlug } from './tenant-slug';
 import { applyTenantTheme } from './tenant-theme';
 
@@ -69,6 +71,7 @@ export class TenantService {
     this.current.set(tenant);
     localStorage.setItem(TENANT_SLUG_KEY, tenant.slug);
     applyTenantTheme(tenant.theme);
+    configureDisplay(displayFromPreferences(tenant.preferences, tenant.timezone));
     this.title.setTitle(tenant.theme.appName || tenant.name);
   }
 
@@ -131,7 +134,8 @@ export class TenantService {
       name: row.name,
       status: row.status === 'suspended' ? 'suspended' : 'active',
       theme,
-      preferences
+      preferences,
+      timezone: typeof row.timezone === 'string' ? row.timezone : ''
     };
   }
 

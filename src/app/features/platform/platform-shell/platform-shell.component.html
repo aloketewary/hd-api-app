@@ -25,20 +25,28 @@
       </button>
     }
     <span class="spacer"></span>
-    <button type="button" class="icon-button"
-      [attr.aria-label]="theme.dark() ? 'Switch to light mode' : 'Switch to dark mode'"
-      [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
-      <svg [pIcon]="theme.dark() ? 'sun' : 'moon'" aria-hidden="true"></svg>
-    </button>
-    <button type="button" class="icon-button" aria-label="Sign out" title="Sign out" (click)="signOut()">
-      <svg pIcon="sign-out" aria-hidden="true"></svg>
-    </button>
+    @if (me(); as admin) {
+      <button type="button" class="user" aria-haspopup="dialog" [attr.aria-expanded]="accountOpen()"
+        [attr.aria-label]="'Account menu, ' + admin.email" (click)="accountOpen.set(true)">
+        <span class="pf-avatar" aria-hidden="true" [style.--hue]="hue(admin.email)">{{ initials(admin.email) }}</span>
+        @if (!compact()) {
+          <span class="user-text">
+            <span class="user-hello">{{ admin.isSuper ? 'Super admin' : 'Platform admin' }}</span>
+            <span class="user-name">{{ admin.email }}</span>
+          </span>
+        }
+      </button>
+    } @else {
+      <button type="button" class="icon-button" aria-label="Sign out" title="Sign out" (click)="signOut()">
+        <svg pIcon="sign-out" aria-hidden="true"></svg>
+      </button>
+    }
   </header>
 
   @if (!compact()) {
     <aside class="side" [class.is-collapsed]="!expanded()" aria-label="Platform sections">
-      <nav class="side-nav">
-        @for (group of groups; track $index) {
+      <nav class="side-nav side-primary" aria-label="Main menu">
+        @for (group of primary; track $index) {
           @if (group.label) {
             @if (expanded()) {
               <p class="group-label">{{ group.label }}</p>
@@ -55,11 +63,24 @@
           }
         }
       </nav>
+      <nav class="side-nav side-secondary" [attr.aria-label]="secondary.label">
+        @if (expanded()) {
+          <p class="group-label">{{ secondary.label }}</p>
+        } @else {
+          <hr class="group-rule" aria-hidden="true" />
+        }
+        @for (item of secondary.items; track item.path) {
+          <a class="side-link" [routerLink]="item.path" routerLinkActive="is-active"
+            ariaCurrentWhenActive="page" [attr.title]="expanded() ? null : item.label">
+            <svg [pIcon]="item.icon" aria-hidden="true"></svg>
+            <span class="side-label">{{ item.label }}</span>
+          </a>
+        }
+      </nav>
       <button type="button" class="side-link side-toggle" (click)="toggleSidebar()"
-        [attr.aria-label]="expanded() ? 'Collapse sidebar' : 'Expand sidebar'"
-        [attr.aria-expanded]="expanded()">
+        [attr.title]="expanded() ? null : 'Expand sidebar'" [attr.aria-expanded]="expanded()">
         <svg [pIcon]="expanded() ? 'chevron-left' : 'chevron-right'" aria-hidden="true"></svg>
-        <span class="side-label">Collapse</span>
+        <span class="side-label">{{ expanded() ? 'Collapse' : 'Expand' }}</span>
       </button>
     </aside>
   }
@@ -69,9 +90,9 @@
   </main>
 </div>
 
-<p-drawer [(visible)]="drawerOpen" position="left" header="Platform">
-  <nav class="drawer-nav" aria-label="Platform sections">
-    @for (group of groups; track $index) {
+<p-drawer [(visible)]="drawerOpen" position="left" header="Platform" styleClass="tenant-navigation-drawer">
+  <nav class="drawer-nav" aria-label="Main menu">
+    @for (group of primary; track $index) {
       @if (group.label) {
         <p class="group-label">{{ group.label }}</p>
       }
@@ -84,6 +105,18 @@
       }
     }
   </nav>
+  <nav class="drawer-nav drawer-secondary" [attr.aria-label]="secondary.label">
+    <p class="group-label">{{ secondary.label }}</p>
+    @for (item of secondary.items; track item.path) {
+      <a class="side-link" [routerLink]="item.path" routerLinkActive="is-active"
+        ariaCurrentWhenActive="page" (click)="drawerOpen = false">
+        <svg [pIcon]="item.icon" aria-hidden="true"></svg>
+        <span class="side-label">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
 </p-drawer>
 
 <app-platform-search />
+<app-platform-account-panel [(open)]="accountOpen" [email]="me()?.email ?? ''" [isSuper]="me()?.isSuper ?? false" (signOut)="accountOpen.set(false); signOut()" />
+<app-confirm-dialog />

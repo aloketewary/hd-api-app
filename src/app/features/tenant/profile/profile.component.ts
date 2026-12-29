@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { AbstractControl, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormsModule, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Notifier } from '../../../core/notifier.service';
 import { TenantService } from '../../../core/tenant/tenant.service';
@@ -25,7 +25,7 @@ export function newPasswordsMatch(group: AbstractControl): ValidationErrors | nu
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
-  imports: [ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
+  imports: [FormsModule, ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
 })
 export class ProfileComponent {
   readonly auth = inject(AuthService);

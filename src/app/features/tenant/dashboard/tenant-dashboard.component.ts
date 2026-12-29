@@ -8,9 +8,11 @@ import { TenantService } from '../../../core/tenant/tenant.service';
 import { UI } from '../../../core/ui';
 import { QuotesService, QuotesSummary } from '../quotes/quotes.service';
 import { ReferralsService, ReferralsSummary } from '../referrals/referrals.service';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { ActivityListComponent } from './widgets/activity-list.component';
 import { AttentionPanelComponent } from './widgets/attention-panel.component';
+import { formatWeekdayDate } from '../../../core/format/display-format';
 import { formatAmount, formatMoneyCompact } from './widgets/format';
 import { KpiCard, KpiCardComponent } from './widgets/kpi-card.component';
 import { QuotesPanelComponent } from './widgets/quotes-panel.component';
@@ -34,12 +36,13 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-tenant-dashboard',
   imports: [
-    RouterLink, PlatformPageHeaderComponent, KpiCardComponent, MovementChartComponent, ActivityListComponent,
+    RouterLink, PlatformPageHeaderComponent, SkeletonComponent, KpiCardComponent, MovementChartComponent, ActivityListComponent,
     AttentionPanelComponent, SalesChartComponent, TopProductsComponent, QuotesPanelComponent, TargetGaugeComponent, ...UI
   ],
   template: `
     <div class="hero">
       <app-platform-page-header class="hero-head" [eyebrow]="workspace" [heading]="greeting()" [intro]="roleIntro()">
+        <span class="today">{{ today }}</span>
         @if (auth.can('bills.create')) {
           <a class="new-bill" [routerLink]="tenants.link('/home/new-bill')">New bill</a>
         }
@@ -75,7 +78,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (salesSeries().data; as points) {
                     <app-sales-chart [points]="points" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ salesSeries().status === 'error' ? 'Sales could not be loaded.' : 'Loading sales.' }}</p>
+                    @if (salesSeries().status === 'error') {
+                    <p class="pf-hint" role="status">Sales could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="chart" [rows]="3" label="Loading sales." />
+                  }
                   }
                 </section>
               }
@@ -88,7 +95,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (topProducts().data; as items) {
                     <app-top-products [items]="items" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ topProducts().status === 'error' ? 'Top products could not be loaded.' : 'Loading top products.' }}</p>
+                    @if (topProducts().status === 'error') {
+                    <p class="pf-hint" role="status">Top products could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="lines" [rows]="3" label="Loading top products." />
+                  }
                   }
                 </section>
               }
@@ -101,9 +112,13 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                     </div>
                     @if (salesTarget().data; as progress) {
                       <app-target-gauge [sales]="progress"
-                        [settingsLink]="auth.can('settings.manage') ? tenants.link('/home/billing-settings') : null" />
+                        [settingsLink]="auth.can('settings.manage') ? tenants.link('/home/settings/business') : null" />
                     } @else {
-                      <p class="pf-hint" role="status">{{ salesTarget().status === 'error' ? 'The target could not be loaded.' : 'Loading the target.' }}</p>
+                      @if (salesTarget().status === 'error') {
+                    <p class="pf-hint" role="status">The target could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="gauge" label="Loading the target." />
+                  }
                     }
                   </section>
                 }
@@ -114,7 +129,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (quotesSummary().data; as summary) {
                     <app-quotes-panel [summary]="summary" [listLink]="tenants.link('/home/quotes')" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ quotesSummary().status === 'error' ? 'Quotations could not be loaded.' : 'Loading quotations.' }}</p>
+                    @if (quotesSummary().status === 'error') {
+                    <p class="pf-hint" role="status">Quotations could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="lines" [rows]="3" label="Loading quotations." />
+                  }
                   }
                 </section>
               }
@@ -134,7 +153,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (movements().data; as points) {
                     <app-movement-chart [points]="points" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ movements().status === 'error' ? 'The chart could not be loaded.' : 'Loading the chart.' }}</p>
+                    @if (movements().status === 'error') {
+                    <p class="pf-hint" role="status">The chart could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="chart" [rows]="3" label="Loading the chart." />
+                  }
                   }
                 </section>
               }
@@ -144,7 +167,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (activity().data; as items) {
                     <app-activity-list [items]="items" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ activity().status === 'error' ? 'Recent activity could not be loaded.' : 'Loading recent activity.' }}</p>
+                    @if (activity().status === 'error') {
+                    <p class="pf-hint" role="status">Recent activity could not be loaded.</p>
+                  } @else {
+                    <app-skeleton kind="lines" [rows]="3" label="Loading recent activity." />
+                  }
                   }
                 </section>
               }
@@ -154,7 +181,11 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
                   @if (kpis().data; as counts) {
                     <app-attention-panel [out]="counts.outVariants ?? 0" [low]="counts.lowVariants ?? 0" [stockLink]="tenants.link('/home/stock')" />
                   } @else {
-                    <p class="pf-hint" role="status">{{ kpis().status === 'error' ? 'Stock counts could not be loaded. Open Stock to see the list.' : 'Loading stock counts.' }}</p>
+                    @if (kpis().status === 'error') {
+                    <p class="pf-hint" role="status">Stock counts could not be loaded. Open Stock to see the list.</p>
+                  } @else {
+                    <app-skeleton kind="lines" [rows]="3" label="Loading stock counts." />
+                  }
                   }
                 </section>
               }
@@ -189,52 +220,79 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
     }
   `,
   styles: `
+    /* Backdrop: a faint blueprint grid and a brand-colored glow that fade out downward. Pure CSS, derived from the brand color. */
     .hero {
+      --grid: light-dark(rgb(16 24 40 / 6%), rgb(255 255 255 / 5%));
+      position: relative;
+      isolation: isolate;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 0.25rem;
-      margin-block-end: 1.5rem;
+      margin-block-end: 1.25rem;
+      &::before {
+        content: '';
+        position: absolute;
+        inset: -1.5rem -1rem auto;
+        z-index: -1;
+        block-size: 13rem;
+        pointer-events: none;
+        background:
+          radial-gradient(34rem 11rem at 6% 0, color-mix(in srgb, var(--p-primary-color) 20%, transparent), transparent 70%),
+          linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px;
+        mask-image: linear-gradient(180deg, #000 20%, transparent), linear-gradient(90deg, transparent, #000 3rem, #000 calc(100% - 3rem), transparent);
+        mask-composite: intersect;
+      }
+    }
+    .hero-head {
+      min-inline-size: 0;
+      margin: 0 0 0.5rem;
+    }
+    .today {
+      padding: 0.1875rem 0.5rem;
+      border: 1px solid var(--platform-border);
+      border-radius: 999px;
+      background: var(--platform-card);
+      font-family: var(--platform-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.04em;
+      color: var(--platform-muted);
+      white-space: nowrap;
     }
     .new-bill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-block-size: 2.75rem;
-      padding-inline: 1.125rem;
-      border-radius: 10px;
+      min-block-size: 2.25rem;
+      padding-inline: 0.875rem;
+      border-radius: var(--platform-radius-md);
       background: var(--p-primary-color);
       color: var(--p-primary-contrast-color, #1c1500);
+      font-size: 0.875rem;
       font-weight: 650;
       text-decoration: none;
-      transition: transform 140ms ease, background-color 140ms ease;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--p-primary-color) 55%, transparent), 0 6px 18px -6px color-mix(in srgb, var(--p-primary-color) 65%, transparent);
+      transition: background-color 120ms ease, box-shadow 120ms ease;
       &:hover {
         background: var(--p-primary-600, var(--p-primary-color));
-        transform: translateY(-1px);
       }
       &:focus-visible {
         outline: 2px solid var(--p-primary-color);
         outline-offset: 3px;
       }
-      &:active {
-        transform: scale(0.98);
-      }
-    }
-    .hero-head {
-      min-inline-size: 0;
-      margin: 0;
     }
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-      gap: 0.875rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+      gap: 0.625rem;
       min-inline-size: 0;
-      margin-block-start: 0.5rem;
+      margin-block-start: 0.25rem;
     }
     .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1rem;
-      margin-block-end: 2rem;
+      gap: 0.75rem;
+      margin-block-end: 1.5rem;
       @media (max-width: 1023.98px) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -260,44 +318,44 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       align-content: start;
-      gap: 1rem;
+      gap: 0.75rem;
       block-size: 100%;
-      padding: 1.25rem;
+      padding: 1rem;
       border: 1px solid var(--platform-border);
-      border-radius: 14px;
-      background: var(--platform-card);
-      box-shadow: 0 1px 2px light-dark(rgb(24 33 43 / 4%), rgb(0 0 0 / 20%));
+      border-radius: var(--platform-radius-md);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--p-primary-color) 5%, var(--platform-card)), var(--platform-card) 6rem);
+      box-shadow: var(--platform-shadow-card);
     }
     .panel-title {
       margin: 0;
       font-family: inherit;
-      font-size: 1rem;
-      font-weight: 680;
-      letter-spacing: -0.015em;
+      font-size: 0.875rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
     }
     .panel-head {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 0.75rem 1rem;
+      gap: 0.5rem 1rem;
     }
     .range {
       display: inline-flex;
       max-inline-size: 100%;
-      padding: 0.1875rem;
+      padding: 0.125rem;
       border: 1px solid var(--platform-border);
-      border-radius: 999px;
+      border-radius: var(--platform-radius-md);
       background: var(--platform-hover);
       button {
-        min-block-size: 2.125rem;
-        padding-inline: 0.75rem;
+        min-block-size: 1.75rem;
+        padding-inline: 0.625rem;
         border: 0;
-        border-radius: 999px;
+        border-radius: var(--platform-radius-sm);
         background: transparent;
         color: var(--p-text-muted-color);
         font: inherit;
-        font-size: 0.8125rem;
+        font-size: 0.75rem;
         white-space: nowrap;
         cursor: pointer;
         &:hover {
@@ -315,15 +373,15 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
       }
     }
     .panel-sub {
-      margin: 0.25rem 0 0;
-      font-size: 0.8125rem;
+      margin: 0.125rem 0 0;
+      font-size: 0.75rem;
       line-height: 1.45;
       color: var(--platform-muted);
     }
     .tiles {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-      gap: 0.875rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+      gap: 0.625rem;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -331,72 +389,61 @@ const loading = <T>(): Loadable<T> => ({ status: 'loading', data: null });
     .tile {
       display: flex;
       align-items: flex-start;
-      gap: 0.875rem;
+      gap: 0.75rem;
       block-size: 100%;
-      padding: 1rem;
+      padding: 0.75rem 0.875rem;
       border: 1px solid var(--platform-border);
-      border-radius: 12px;
+      border-radius: var(--platform-radius-md);
       background: var(--platform-card);
       color: inherit;
       text-decoration: none;
-      transition: border-color 140ms ease, background-color 140ms ease;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
       &:hover {
-        border-color: color-mix(in srgb, var(--p-primary-color) 30%, var(--platform-border));
-        background: var(--platform-hover);
+        border-color: color-mix(in srgb, var(--p-primary-color) 45%, var(--platform-border));
+        box-shadow: 0 8px 24px -14px color-mix(in srgb, var(--p-primary-color) 55%, transparent);
       }
       &:focus-visible {
         outline: 2px solid var(--p-primary-color);
         outline-offset: 2px;
-      }
-      &:active {
-        transform: scale(0.99);
       }
     }
     .tile-icon {
       display: grid;
       flex: none;
       place-items: center;
-      inline-size: 2.375rem;
-      block-size: 2.375rem;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--p-primary-color) 10%, var(--platform-card));
-      color: var(--p-primary-color);
+      inline-size: 2rem;
+      block-size: 2rem;
+      border-radius: var(--platform-radius-sm);
+      background: color-mix(in srgb, var(--p-primary-color) 12%, var(--platform-card));
+      color: var(--platform-accent);
       svg {
-        inline-size: 1.125rem;
-        block-size: 1.125rem;
+        inline-size: 1rem;
+        block-size: 1rem;
       }
     }
     .tile-text {
       display: grid;
-      gap: 0.1875rem;
+      gap: 0.125rem;
       min-inline-size: 0;
     }
     .tile-name {
       font-family: inherit;
-      font-weight: 650;
+      font-weight: 600;
     }
     .tile-hint {
-      font-size: 0.8125rem;
+      font-size: 0.75rem;
       line-height: 1.45;
       color: var(--p-text-muted-color);
     }
     @media (max-width: 767.98px) {
-      .panel {
-        padding: 1rem;
-      }
-      .hero {
-        margin-block-end: 1.25rem;
+      .range button {
+        min-block-size: 2.25rem;
       }
     }
     @media (prefers-reduced-motion: reduce) {
       .new-bill,
       .tile {
         transition: none;
-      }
-      .new-bill:hover,
-      .new-bill:active,
-      .tile:active {
-        transform: none;
       }
     }
   `
@@ -407,6 +454,7 @@ export class TenantDashboardComponent implements OnInit {
   private readonly dashboardData = inject(DashboardService);
   private readonly quotes = inject(QuotesService);
   private readonly referrals = inject(ReferralsService);
+  readonly today = formatWeekdayDate(new Date());
   readonly shortcuts = computed(() => availableNav(permission => this.auth.can(permission)).filter(item => item.id !== 'dashboard'));
   readonly dashboard = computed(() => resolveDashboard(permission => this.auth.can(permission)));
   readonly kpis = signal<Loadable<DashboardKpis>>(loading());

@@ -43,12 +43,7 @@ interface MarkupRow {
           }
           <div class="qr-field">
             <label for="qrReferrer">Contractor owed the fee</label>
-            <select id="qrReferrer" class="qr-select" [(ngModel)]="referrerId">
-              <option value="">No referral fee</option>
-              @for (contractor of contractors; track contractor.id) {
-                <option [value]="contractor.id">{{ contractor.name }}{{ contractor.phone ? ' (' + contractor.phone + ')' : '' }}</option>
-              }
-            </select>
+            <p-select inputId="qrReferrer" [options]="referrerOptions" optionLabel="label" optionValue="value" [(ngModel)]="referrerId" appendTo="body" [ngModelOptions]="{ standalone: true }" styleClass="qr-select" />
           </div>
           <div class="qr-scroll">
             <table class="qr-table">
@@ -131,17 +126,7 @@ interface MarkupRow {
       max-inline-size: 24rem;
     }
     .qr-select {
-      min-block-size: 2.5rem;
-      padding: 0 0.75rem;
-      border: 1px solid var(--platform-border);
-      border-radius: 8px;
-      background: var(--platform-card);
-      color: inherit;
-      font: inherit;
-      &:focus-visible {
-        outline: 2px solid var(--p-primary-color);
-        outline-offset: 2px;
-      }
+      inline-size: 100%;
     }
     .qr-scroll {
       overflow-x: auto;
@@ -226,6 +211,12 @@ export class QuoteReferralComponent implements OnInit, OnChanges {
   readonly money = formatMoney;
   contractors: PartyRow[] = [];
   referrerId = '';
+  get referrerOptions(): { value: string; label: string }[] {
+    return [
+      { value: '', label: 'No referral fee' },
+      ...this.contractors.map(contractor => ({ value: contractor.id, label: contractor.name + (contractor.phone ? ` (${contractor.phone})` : '') }))
+    ];
+  }
   rows: MarkupRow[] = [];
   saving = false;
   touched = false;

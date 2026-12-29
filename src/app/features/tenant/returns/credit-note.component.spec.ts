@@ -3,6 +3,7 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import { TenantService } from '../../../core/tenant/tenant.service';
 import { CreditNoteComponent } from './credit-note.component';
 import { CreditNoteDetail, ReturnsService } from './returns.service';
+const PREFS: Record<string, string> = { BUSINESS_ADDRESS: 'Shop 4, Market Road\nPune', BUSINESS_PHONE: '98200 11111', BILL_FOOTER: 'Visit again', BILL_TERMS: 'No returns after 7 days.' };
 describe('CreditNoteComponent', () => {
   let returns: jasmine.SpyObj<ReturnsService>;
   const note: CreditNoteDetail = {
@@ -19,7 +20,7 @@ describe('CreditNoteComponent', () => {
       providers: [
         provideRouter([]),
         { provide: ReturnsService, useValue: returns },
-        { provide: TenantService, useValue: { link: (path: string) => `/acme${path}` } },
+        { provide: TenantService, useValue: { current: () => ({ preferences: PREFS }), link: (path: string) => `/acme${path}` } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'n1' } } } }
       ]
     });
@@ -61,7 +62,7 @@ describe('CreditNoteComponent', () => {
       providers: [
         provideRouter([]),
         { provide: ReturnsService, useValue: returns },
-        { provide: TenantService, useValue: { link: (path: string) => `/acme${path}` } },
+        { provide: TenantService, useValue: { current: () => ({ preferences: PREFS }), link: (path: string) => `/acme${path}` } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'n1' } } } }
       ]
     });

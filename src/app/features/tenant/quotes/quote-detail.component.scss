@@ -6,7 +6,9 @@
 }
 .bd-back {
   justify-self: start;
-  color: inherit;
+  color: var(--platform-muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
   &:focus-visible {
     outline: 2px solid var(--p-primary-color);
     outline-offset: 2px;
@@ -24,7 +26,7 @@
 .bd-void {
   padding: 0.75rem 1rem;
   border: 1px solid var(--platform-tone-bad);
-  border-radius: 10px;
+  border-radius: var(--platform-radius-md);
   color: var(--platform-tone-bad);
   .bd-hint {
     color: inherit;
@@ -56,7 +58,7 @@
   gap: 1rem;
   padding: 1.25rem;
   border: 1px solid var(--platform-border);
-  border-radius: 12px;
+  border-radius: var(--platform-radius-md);
   background: var(--platform-card);
 }
 .bs-head {
@@ -142,7 +144,7 @@
 .bd-info {
   padding: 0.875rem 1rem;
   border: 1px solid color-mix(in srgb, var(--p-primary-color) 24%, var(--platform-border));
-  border-radius: var(--tenant-radius, 14px);
+  border-radius: var(--platform-radius-md);
   background: color-mix(in srgb, var(--p-primary-color) 7%, var(--platform-card));
 }
 .bd-paylist {
@@ -160,13 +162,7 @@
   }
 }
 .bd-select {
-  min-block-size: 2.75rem;
-  padding: 0 0.5rem;
-  border: 1px solid var(--platform-border);
-  border-radius: 8px;
-  background: var(--platform-card);
-  color: inherit;
-  font: inherit;
+  inline-size: 100%;
 }
 .bd-remove {
   display: grid;
@@ -191,4 +187,14 @@
   margin: 0.5rem 0 0;
   padding-inline-start: 1.25rem;
   color: var(--platform-tone-bad);
+}
+
+.bs-address,
+.bs-terms {
+  white-space: pre-line;
+}
+.bs-terms {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color);
 }

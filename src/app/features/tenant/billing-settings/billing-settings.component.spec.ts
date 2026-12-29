@@ -1,26 +1,39 @@
 import { TestBed } from '@angular/core/testing';
 import { Notifier } from '../../../core/notifier.service';
+import { PreferencesService } from '../settings/preferences.service';
 import { BillingSettingsComponent } from './billing-settings.component';
-import { BillingSettings, BillingSettingsService, billingSettingsErrorMessage, timeZoneNames } from './billing-settings.service';
+import { BillingSettings, BillingSettingsService, billingSettingsErrorMessage } from './billing-settings.service';
 
-describe('BillingSettingsComponent', () => {
+describe('BillingSettingsComponent (the Business tab)', () => {
   let service: jasmine.SpyObj<BillingSettingsService>;
+  let preferences: jasmine.SpyObj<PreferencesService>;
   let notifier: jasmine.SpyObj<Notifier>;
   let component: BillingSettingsComponent;
   const stored: BillingSettings = { gstin: '', fyStartMonth: 4, timezone: 'Asia/Kolkata', monthlySalesTarget: null };
 
   beforeEach(async () => {
-    service = jasmine.createSpyObj<BillingSettingsService>('BillingSettingsService', ['load', 'save']);
+    service = jasmine.createSpyObj<BillingSettingsService>('BillingSettingsService', ['load', 'savePartial']);
     service.load.and.resolveTo(stored);
-    service.save.and.resolveTo();
+    service.savePartial.and.callFake(changes => Promise.resolve({ ...stored, ...changes }));
+    preferences = jasmine.createSpyObj<PreferencesService>('PreferencesService', ['current', 'save']);
+    preferences.current.and.returnValue({ BUSINESS_PHONE: '98200 11111', BUSINESS_ADDRESS: 'Shop 4, Market Road' });
+    preferences.save.and.resolveTo();
     notifier = jasmine.createSpyObj<Notifier>('Notifier', ['info', 'error']);
-    TestBed.configureTestingModule({ providers: [{ provide: BillingSettingsService, useValue: service }, { provide: Notifier, useValue: notifier }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: BillingSettingsService, useValue: service },
+        { provide: PreferencesService, useValue: preferences },
+        { provide: Notifier, useValue: notifier }
+      ]
+    });
     component = TestBed.runInInjectionContext(() => new BillingSettingsComponent());
     await component.load();
   });
 
-  it('loads the stored settings into the form', () => {
-    expect(component.form.value).toEqual({ gstin: '', fyStartMonth: 4, timezone: 'Asia/Kolkata', monthlySalesTarget: null });
+  it('loads the stored settings and the saved contact details into the form', () => {
+    expect(component.form.value).toEqual({
+      gstin: '', fyStartMonth: 4, monthlySalesTarget: null, phone: '98200 11111', email: '', address: 'Shop 4, Market Road'
+    });
     expect(component.loading).toBeFalse();
   });
 
@@ -28,57 +41,60 @@ describe('BillingSettingsComponent', () => {
     spyOn(console, 'error');
     service.load.and.rejectWith(new Error('offline'));
     await component.load();
-    expect(component.loadError).toBe('The billing settings could not be loaded. Try again.');
+    expect(component.loadError).toBe('The business settings could not be loaded. Try again.');
   });
 
-  it('saves a GSTIN in upper case, a month and a time zone, trimmed', async () => {
-    component.form.patchValue({ gstin: ' 27aapfu0939f1zv ', fyStartMonth: '1', timezone: ' Asia/Dubai ' });
+  it('saves a GSTIN in upper case and a month, without sending the time zone', async () => {
+    component.form.patchValue({ gstin: ' 27aapfu0939f1zv ', fyStartMonth: '1' });
     await component.save();
-    expect(service.save).toHaveBeenCalledOnceWith({ gstin: '27AAPFU0939F1ZV', fyStartMonth: 1, timezone: 'Asia/Dubai', monthlySalesTarget: null });
-    expect(notifier.info).toHaveBeenCalledWith('The billing settings were saved.');
-    expect(component.current).toEqual({ gstin: '27AAPFU0939F1ZV', fyStartMonth: 1, timezone: 'Asia/Dubai', monthlySalesTarget: null });
+    expect(service.savePartial).toHaveBeenCalledOnceWith({ gstin: '27AAPFU0939F1ZV', fyStartMonth: 1, monthlySalesTarget: null });
+    expect(notifier.info).toHaveBeenCalledWith('The business settings were saved.');
   });
+
+  it('saves the phone, email and address as preferences, and an empty one clears it', async () => {
+    component.form.patchValue({ phone: ' 98200 22222 ', email: '', address: 'Shop 4' });
+    await component.save();
+    expect(preferences.save).toHaveBeenCalledOnceWith({ BUSINESS_PHONE: ' 98200 22222 ', BUSINESS_EMAIL: '', BUSINESS_ADDRESS: 'Shop 4' });
+  });
+
   it('saves a monthly sales target as a number, and a blank as none', async () => {
     component.form.patchValue({ monthlySalesTarget: '250000' });
     await component.save();
-    expect(service.save.calls.mostRecent().args[0].monthlySalesTarget).toBe(250000);
+    expect(service.savePartial.calls.mostRecent().args[0].monthlySalesTarget).toBe(250000);
     component.form.patchValue({ monthlySalesTarget: null });
     await component.save();
-    expect(service.save.calls.mostRecent().args[0].monthlySalesTarget).toBeNull();
+    expect(service.savePartial.calls.mostRecent().args[0].monthlySalesTarget).toBeNull();
   });
-  it('does not save a negative target', async () => {
+
+  it('does not save a negative target, a bad GSTIN or a bad email', async () => {
     component.form.patchValue({ monthlySalesTarget: -1 });
     await component.save();
     expect(component.fieldError('monthlySalesTarget')).toBe('Use an amount of 0 or more. Leave it blank for no target.');
-    expect(service.save).not.toHaveBeenCalled();
-  });
-
-  it('does not save a bad GSTIN or an empty time zone', async () => {
-    component.form.patchValue({ gstin: '12345' });
+    component.form.patchValue({ monthlySalesTarget: null, gstin: '12345' });
     await component.save();
     expect(component.fieldError('gstin')).toContain('15 letters and digits');
-    component.form.patchValue({ gstin: '', timezone: '' });
+    component.form.patchValue({ gstin: '', email: 'not-an-email' });
     await component.save();
-    expect(component.fieldError('timezone')).toBe('This field is required.');
-    expect(service.save).not.toHaveBeenCalled();
+    expect(component.fieldError('email')).toBe('Enter a valid email address.');
+    expect(service.savePartial).not.toHaveBeenCalled();
   });
 
-  it('shows the database sentence when saving is refused', async () => {
+  it('shows the database sentence when saving is refused, and does not save the preferences', async () => {
     spyOn(console, 'error');
-    service.save.and.rejectWith({ code: 'P0001', message: 'Choose a time zone from the list, for example Asia/Kolkata.' });
-    component.form.patchValue({ timezone: 'Mars/Olympus' });
+    service.savePartial.and.rejectWith({ code: 'P0001', message: 'Choose the month your financial year starts, from 1 to 12.' });
     await component.save();
-    expect(component.saveError).toBe('Choose a time zone from the list, for example Asia/Kolkata.');
+    expect(component.saveError).toBe('Choose the month your financial year starts, from 1 to 12.');
+    expect(preferences.save).not.toHaveBeenCalled();
     expect(component.saving).toBeFalse();
   });
 
   it('refuses a second save while one is running', async () => {
-    let finish!: () => void;
-    service.save.and.returnValue(new Promise<void>(resolve => (finish = resolve)));
+    let finish!: (value: BillingSettings) => void;
+    service.savePartial.and.returnValue(new Promise<BillingSettings>(resolve => (finish = resolve)));
     const first = component.save();
     await component.save();
-    expect(service.save).toHaveBeenCalledTimes(1);
-    finish();
+    expect(service.savePartial).toHaveBeenCalledTimes(1);
+    finish(stored);
     await first;
   });
 
@@ -90,12 +106,6 @@ describe('BillingSettingsComponent', () => {
     component.form.patchValue({ fyStartMonth: 4 });
     expect(component.changedYearStart).toBeFalse();
     expect(component.financialYearExample).toMatch(/^\d{4}-\d{2}$/);
-  });
-
-  it('suggests time zones and always includes UTC', () => {
-    const names = timeZoneNames();
-    expect(names).toContain('UTC');
-    expect(names.length).toBeGreaterThan(5);
   });
 
   it('shows the database sentence, or a plain fallback', () => {

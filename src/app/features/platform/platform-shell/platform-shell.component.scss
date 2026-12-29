@@ -1,1 +1,57 @@
 @use '../../../shared/shell/shell-frame';
+.shell {
+  grid-template-rows: 3.5rem minmax(0, 1fr);
+}
+.user {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-inline-size: 15rem;
+  padding: 0.1875rem 0.5rem 0.1875rem 0.1875rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: var(--platform-border);
+    background: var(--platform-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--p-primary-color);
+    outline-offset: 2px;
+  }
+
+  .pf-avatar {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 8px;
+    font-size: 0.6875rem;
+  }
+}
+
+.user-text {
+  display: grid;
+  min-inline-size: 0;
+  line-height: 1.2;
+}
+
+.user-hello {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 620;
+}
+

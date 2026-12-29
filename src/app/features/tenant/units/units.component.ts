@@ -1,8 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { DialogModule } from '@openng/optimus-ui/dialog';
 import { ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
+import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { UnitRow, UnitsService, unitErrorMessage } from './units.service';
 
@@ -14,11 +19,12 @@ import { UnitRow, UnitsService, unitErrorMessage } from './units.service';
   selector: 'app-units',
   templateUrl: './units.component.html',
   styleUrls: ['./units.component.scss'],
-  imports: [ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
+  imports: [EmptyStateComponent, ReactiveFormsModule, DialogModule, FabActionsComponent, SkeletonComponent, PlatformPageHeaderComponent, ...UI]
 })
 export class UnitsComponent implements OnInit {
   private readonly units = inject(UnitsService);
   private readonly notifier = inject(Notifier);
+  private readonly confirmDialog = inject(ConfirmService);
   readonly auth = inject(AuthService);
 
   rows: UnitRow[] = [];
@@ -26,6 +32,7 @@ export class UnitsComponent implements OnInit {
   loadError: string | null = null;
 
   editing: UnitRow | null = null;
+  dialogOpen = false;
   readonly form: UntypedFormGroup = inject(UntypedFormBuilder).group({
     name: ['', [Validators.required, Validators.maxLength(60)]],
     symbol: ['', [Validators.required, Validators.maxLength(12)]],
@@ -94,7 +101,18 @@ export class UnitsComponent implements OnInit {
     }
   }
 
+  openNew(): void {
+    this.startNew();
+    this.dialogOpen = true;
+  }
+
+  closeDialog(): void {
+    this.dialogOpen = false;
+    this.startNew();
+  }
+
   edit(unit: UnitRow): void {
+    this.dialogOpen = true;
     this.editing = unit;
     this.form.reset({ name: unit.name, symbol: unit.symbol, localName: unit.localName ?? '', baseUnitId: unit.baseUnitId, factor: unit.factor });
     this.saveError = null;
@@ -134,7 +152,7 @@ export class UnitsComponent implements OnInit {
         await this.units.create(request);
       }
       this.notifier.info(`${request.name} was saved.`);
-      this.startNew();
+      this.closeDialog();
       await this.load();
     } catch (error) {
       console.error('Saving the unit failed.', error);
@@ -148,7 +166,13 @@ export class UnitsComponent implements OnInit {
     if (this.deleting.has(unit.id)) {
       return;
     }
-    if (!confirm(`Delete the unit "${unit.name}"? This cannot be undone.`)) {
+    const confirmed = await this.confirmDialog.ask({
+      title: 'Delete this unit?',
+      message: `${unit.name} will be deleted. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      danger: true
+    });
+    if (!confirmed) {
       return;
     }
     this.deleting.add(unit.id);

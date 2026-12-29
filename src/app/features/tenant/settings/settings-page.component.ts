@@ -1,0 +1,64 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TenantService } from '../../../core/tenant/tenant.service';
+import { SETTINGS_SECTIONS } from './settings-sections';
+import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
+
+export { SETTINGS_SECTIONS, SettingsSection } from './settings-sections';
+/**
+ * Settings: one page for everything a workspace admin sets once. A list of sections sits on top and the section below is a
+ * route of its own, so each can be opened and shared by address.
+ */
+@Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-settings-page',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, PlatformPageHeaderComponent],
+  template: `
+    <app-platform-page-header eyebrow="Workspace" heading="Settings"
+      intro="How your workspace looks, what it prints on bills, how dates, times and amounts are shown, and its stock and sign-in rules." />
+    <nav class="sections" aria-label="Settings sections">
+      @for (section of sections; track section.path) {
+        <a class="section" [routerLink]="tenants.link('/home/settings/' + section.path)" routerLinkActive="is-active"
+          ariaCurrentWhenActive="page" [attr.title]="section.hint">{{ section.label }}</a>
+      }
+    </nav>
+    <router-outlet />
+  `,
+  styles: `
+    :host {
+      display: grid;
+      gap: 1rem;
+    }
+    .sections {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      border-block-end: 1px solid var(--tenant-line);
+    }
+    .section {
+      margin-block-end: -1px;
+      padding: 0.5rem 0.875rem;
+      border-block-end: 2px solid transparent;
+      color: var(--p-text-muted-color);
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: none;
+      &:hover {
+        color: inherit;
+      }
+      &.is-active {
+        border-block-end-color: var(--p-primary-color);
+        color: inherit;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--p-primary-color);
+        outline-offset: -2px;
+        border-radius: 4px;
+      }
+    }
+  `
+})
+export class SettingsPageComponent {
+  readonly tenants = inject(TenantService);
+  readonly sections = SETTINGS_SECTIONS;
+}

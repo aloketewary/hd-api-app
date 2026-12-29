@@ -19,10 +19,14 @@ export interface NavItem {
 
 export type NavGroupId = 'overview' | 'catalog' | 'inventory' | 'sales' | 'people' | 'workspace';
 
+/** Primary holds the daily work. Secondary holds administration and sits apart at the foot of the sidebar. */
+export type NavSection = 'primary' | 'secondary';
+
 export interface NavGroup {
   id: NavGroupId;
   /** Null for the first group, which needs no heading. */
   label: string | null;
+  section: NavSection;
   items: NavItem[];
 }
 
@@ -33,6 +37,15 @@ const GROUP_LABELS: Record<NavGroupId, string | null> = {
   sales: 'Sales',
   people: 'People',
   workspace: 'Workspace'
+};
+
+const GROUP_SECTIONS: Record<NavGroupId, NavSection> = {
+  overview: 'primary',
+  catalog: 'primary',
+  inventory: 'primary',
+  sales: 'primary',
+  people: 'secondary',
+  workspace: 'secondary'
 };
 
 export const TENANT_NAV: readonly NavItem[] = [
@@ -66,10 +79,8 @@ export const TENANT_NAV: readonly NavItem[] = [
     permissions: ['users.manage'], description: 'Invite your team and manage who can sign in.' },
   { id: 'roles', label: 'Roles', path: '/home/roles', icon: 'key', group: 'people',
     permissions: ['roles.manage'], description: 'Choose what each role can see and do.' },
-  { id: 'billing-settings', label: 'Billing', path: '/home/billing-settings', icon: 'percentage', group: 'workspace',
-    permissions: ['settings.manage'], description: 'GST number, financial year and time zone.' },
-  { id: 'settings', label: 'Branding', path: '/home/settings', icon: 'palette', group: 'workspace',
-    permissions: ['settings.manage'], description: 'Name, colour and logo of your workspace.' }
+  { id: 'settings', label: 'Settings', path: '/home/settings', icon: 'cog', group: 'workspace',
+    permissions: ['settings.manage'], description: 'Name, colour, GST number, time zone, formats and what bills print.' }
 ];
 
 /** The items a person may open, given a permission check. */
@@ -81,8 +92,16 @@ export function visibleNav(can: (permission: string) => boolean, items: readonly
 export function groupNav(items: readonly NavItem[]): NavGroup[] {
   const order = Object.keys(GROUP_LABELS) as NavGroupId[];
   return order
-    .map(id => ({ id, label: GROUP_LABELS[id], items: items.filter(item => item.group === id) }))
+    .map(id => ({ id, label: GROUP_LABELS[id], section: GROUP_SECTIONS[id], items: items.filter(item => item.group === id) }))
     .filter(group => group.items.length > 0);
+}
+
+/** Groups split into the primary menu and the secondary (administration) menu, each in its original order. */
+export function splitNav(groups: readonly NavGroup[]): { primary: NavGroup[]; secondary: NavGroup[] } {
+  return {
+    primary: groups.filter(group => group.section === 'primary'),
+    secondary: groups.filter(group => group.section === 'secondary')
+  };
 }
 
 /** Pages in TENANT_NAV that have no route yet. They stay out of the sidebar and dashboard until the page ships. */

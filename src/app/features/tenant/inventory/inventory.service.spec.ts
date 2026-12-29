@@ -43,6 +43,26 @@ describe('InventoryService', () => {
     supabaseSpy.rpc.and.resolveTo({ data: null, error: { code: 'P0001', message: 'taken' } } as any);
     await expectAsync(service.setBillPrefix('l1', 'ms')).toBeRejected();
   });
+  it('receives a batch through the database function and reads the new buy price', async () => {
+    supabaseSpy.rpc.and.resolveTo({ data: { quantity: 100, buyPrice: 45 }, error: null } as any);
+    const result = await service.receiveStock({ variantId: 'v1', locationId: 'l1', quantity: 50, unitCost: 50, sellingPrice: null, note: 'Lot 2' });
+    expect(supabaseSpy.rpc).toHaveBeenCalledWith('receive_stock', {
+      p_variant_id: 'v1', p_location_id: 'l1', p_quantity: 50, p_unit_cost: 50, p_selling_price: null, p_note: 'Lot 2'
+    });
+    expect(result).toEqual({ quantity: 100, buyPrice: 45 });
+    supabaseSpy.rpc.and.resolveTo({ data: { quantity: 100, buyPrice: null }, error: null } as any);
+    expect((await service.receiveStock({ variantId: 'v1', locationId: 'l1', quantity: 5, unitCost: null, sellingPrice: null, note: '' })).buyPrice).toBeNull();
+  });
+  it('reads recent lots, with no cost for a person who may not see it', async () => {
+    supabaseSpy.rpc.and.resolveTo({ data: [
+      { received_at: '2027-01-12T10:00:00Z', location_name: 'Main store', quantity: '50.000', unit_cost: '50.0000', note: 'Lot 2' },
+      { received_at: '2027-01-02T10:00:00Z', location_name: 'Main store', quantity: '50.000', unit_cost: null, note: null }
+    ], error: null } as any);
+    const rows = await service.recentReceipts('v1');
+    expect(supabaseSpy.rpc).toHaveBeenCalledWith('recent_receipts', { p_variant_id: 'v1', p_limit: 5 });
+    expect(rows.map(row => row.unitCost)).toEqual([50, null]);
+    expect(rows[1].note).toBe('');
+  });
   it('reads an empty page', async () => {
     supabaseSpy.rpc.and.resolveTo({ data: [], error: null } as any);
     expect(await service.listStock({ search: '', locationId: null, status: 'out', limit: 25, offset: 0 })).toEqual({ rows: [], total: 0 });
