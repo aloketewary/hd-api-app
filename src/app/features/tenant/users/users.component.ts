@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { DialogModule } from '@openng/optimus-ui/dialog';
 import { FormsModule, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Busy } from '../../../core/busy/busy.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UI } from '../../../core/ui';
 import { trimmedEmail } from '../../../core/validators';
+import { FabActionsComponent } from '../../../shared/fab-actions/fab-actions.component';
 import { PlatformPageHeaderComponent } from '../../platform/platform-page-header/platform-page-header.component';
 import { avatarHue, initials } from '../../platform/platform-stats';
 import { changeErrorMessage, RoleOption, TenantUser, UsersService } from './users.service';
@@ -19,12 +22,13 @@ import { SkeletonComponent } from '../../../shared/skeleton/skeleton.component';
   selector: 'app-users',
   templateUrl: './users.component.html',
   styleUrls: ['./users.component.scss'],
-  imports: [SkeletonComponent, FormsModule, ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
+  imports: [SkeletonComponent, FabActionsComponent, DialogModule, FormsModule, ReactiveFormsModule, PlatformPageHeaderComponent, ...UI]
 })
 export class UsersComponent implements OnInit {
   private readonly users = inject(UsersService);
   private readonly notifier = inject(Notifier);
   private readonly busy = inject(Busy);
+  private readonly confirmDialog = inject(ConfirmService);
   readonly auth = inject(AuthService);
 
   readonly initials = initials;
@@ -39,6 +43,7 @@ export class UsersComponent implements OnInit {
     email: ['', [Validators.required, trimmedEmail]],
     roleId: ['', [Validators.required]]
   });
+  dialogOpen = false;
   creating = false;
   submitted = false;
   createError: string | null = null;
@@ -60,6 +65,22 @@ export class UsersComponent implements OnInit {
   /** The role pre-selected for a new user: Warehouse, a starting role with no cost or money access, else the last one in the list. */
   private defaultRoleId(): string {
     return (this.roles.find(role => role.name === 'Warehouse') ?? this.roles[this.roles.length - 1])?.id ?? '';
+  }
+
+  openNew(): void {
+    this.resetForm();
+    this.dialogOpen = true;
+  }
+
+  closeDialog(): void {
+    this.dialogOpen = false;
+    this.resetForm();
+  }
+
+  resetForm(): void {
+    this.form.reset({ fullName: '', email: '', roleId: this.defaultRoleId() });
+    this.submitted = false;
+    this.createError = null;
   }
 
   fieldError(name: 'fullName' | 'email'): string | null {
@@ -126,8 +147,7 @@ export class UsersComponent implements OnInit {
       const { fullName, email, roleId } = this.form.value;
       await this.users.create({ fullName: fullName.trim(), email: email.trim(), roleId });
       this.notifier.info(`Invitation sent to ${email.trim()}.`);
-      this.form.reset({ fullName: '', email: '', roleId: this.defaultRoleId() });
-      this.submitted = false;
+      this.closeDialog();
       await this.load();
     } catch (error) {
       this.createError = (error as { message?: string })?.message || 'The user could not be created. Try again.';
@@ -153,6 +173,21 @@ export class UsersComponent implements OnInit {
       this.notifier.error(changeErrorMessage(error));
     } finally {
       this.changing.delete(user.id);
+    }
+  }
+
+  /** Asks first, then switches the person's sign-in on or off. */
+  async confirmToggle(user: TenantUser): Promise<void> {
+    if (this.changing.has(user.id)) {
+      return;
+    }
+    const confirmed = await this.confirmDialog.ask(
+      user.enabled
+        ? { title: 'Disable this person?', message: `${user.fullName} will no longer be able to sign in. Their bills and history stay. You can enable them again at any time.`, confirmLabel: 'Disable', danger: true }
+        : { title: 'Enable this person?', message: `${user.fullName} will be able to sign in again.`, confirmLabel: 'Enable' }
+    );
+    if (confirmed) {
+      await this.toggleEnabled(user);
     }
   }
 

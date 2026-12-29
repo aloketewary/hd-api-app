@@ -613,6 +613,7 @@ app-tenant-shell .shell {
 // Selects match text inputs: same height, same 14px text. The select's own label carries the padding.
 app-tenant-shell .pf-toolbar .p-select,
 app-tenant-shell .pf-panel .p-select,
+app-tenant-shell .pf-table .p-select,
 .tenant-dialog .p-select {
   align-items: center;
   min-block-size: 2.25rem;

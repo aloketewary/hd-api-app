@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ConfirmService } from '../../../core/confirm/confirm.service';
 import { Notifier } from '../../../core/notifier.service';
 import { UsersComponent } from './users.component';
 import { RoleOption, TenantUser, UsersService } from './users.service';
@@ -124,5 +125,15 @@ describe('UsersComponent', () => {
     release();
     await first;
     expect(usersSpy.setEnabled).toHaveBeenCalledTimes(1);
+  });
+  it('asks before disabling someone, and does nothing when the answer is no', async () => {
+    const ask = spyOn(TestBed.inject(ConfirmService), 'ask').and.returnValues(Promise.resolve(false), Promise.resolve(true));
+    await component.load();
+    const kiran = component.rows[1];
+    await component.confirmToggle(kiran);
+    expect(usersSpy.setEnabled).not.toHaveBeenCalled();
+    await component.confirmToggle(kiran);
+    expect(ask.calls.mostRecent().args[0].title).toBe('Disable this person?');
+    expect(usersSpy.setEnabled).toHaveBeenCalledWith('u2', false);
   });
 });
